@@ -24,10 +24,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const navItems = [
-  { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
   { label: 'Inbox', icon: Inbox, href: '/inbox' },
-  { label: 'Analytics', icon: BarChart3, href: '/analytics' },
-  { label: 'Profile', icon: User, href: '/profile' },
   { label: 'Settings', icon: Settings, href: '/settings' },
 ];
 
