@@ -10,43 +10,63 @@ const config: Config = {
   theme: {
   	extend: {
   		colors: {
-  			background: '#F5F7FA',
-  			surface: '#FFFFFF',
-  			primary: '#111827',
-  			secondary: '#6B7280',
-  			border: '#E5E7EB',
+  			background: 'var(--background)',
+  			foreground: 'var(--foreground)',
+  			card: {
+  				DEFAULT: 'var(--card)',
+  				foreground: 'var(--card-foreground)'
+  			},
+  			popover: {
+  				DEFAULT: 'var(--popover)',
+  				foreground: 'var(--popover-foreground)'
+  			},
+  			primary: {
+  				DEFAULT: 'var(--primary)',
+  				foreground: 'var(--primary-foreground)'
+  			},
+  			secondary: {
+  				DEFAULT: 'var(--secondary)',
+  				foreground: 'var(--secondary-foreground)'
+  			},
+  			muted: {
+  				DEFAULT: 'var(--muted)',
+  				foreground: 'var(--muted-foreground)'
+  			},
   			accent: {
-  				DEFAULT: '#3B82F6', // Standard blue accent
-  				foreground: '#FFFFFF'
-  			}
+  				DEFAULT: 'var(--accent)',
+  				foreground: 'var(--accent-foreground)'
+  			},
+  			destructive: {
+  				DEFAULT: 'var(--destructive)',
+  				foreground: 'var(--destructive-foreground)'
+  			},
+  			border: 'var(--border)',
+  			input: 'var(--input)',
+  			ring: 'var(--ring)'
   		},
   		borderRadius: {
-  			input: '16px',
-  			button: '16px',
-  			card: '24px',
-  			dialog: '28px',
-  			sheet: '32px'
+  			sm: 'var(--radius-sm)',
+  			md: 'var(--radius-md)',
+  			lg: 'var(--radius-lg)',
+  			xl: 'var(--radius-xl)'
   		},
   		fontFamily: {
-  			sans: ['var(--font-sf-pro)', 'Inter', 'sans-serif'],
+  			sans: ['SF Pro Display', 'Inter', 'system-ui', 'sans-serif'],
   		},
+      spacing: {
+        '4': '4px',
+        '8': '8px',
+        '12': '12px',
+        '16': '16px',
+        '24': '24px',
+        '32': '32px',
+        '48': '48px',
+        '64': '64px',
+      },
   		boxShadow: {
-  			'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 10px -2px rgba(0, 0, 0, 0.03)',
+  			'ios': '0 1px 3px rgba(0,0,0,0.02), 0 12px 24px -4px rgba(0,0,0,0.04)',
+        'ios-lg': '0 2px 4px rgba(0,0,0,0.04), 0 20px 40px -8px rgba(0,0,0,0.08)',
   		},
-      animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-      },
-      keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-      },
   	}
   },
   plugins: [require("tailwindcss-animate")],

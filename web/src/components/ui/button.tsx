@@ -4,22 +4,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-button text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95 hover:-translate-y-0.5",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-[14px] text-[15px] font-semibold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] select-none",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
-        outline: "border border-border bg-background hover:bg-accent/5 hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-sm",
-        ghost: "hover:bg-accent/5 hover:text-accent-foreground",
+        default: "bg-primary text-primary-foreground hover:opacity-90 shadow-[0_1px_2px_rgba(0,0,0,0.1)]",
+        destructive: "bg-destructive text-destructive-foreground hover:opacity-90 shadow-[0_1px_2px_rgba(0,0,0,0.1)]",
+        outline: "border border-border bg-white hover:bg-[#F2F2F7] hover:text-accent-foreground",
+        secondary: "bg-[#E5E5EA] text-[#1C1C1E] hover:bg-[#D1D1D6]",
+        ghost: "hover:bg-[#F2F2F7] hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-11 px-6 py-2.5",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-12 rounded-md px-8",
-        icon: "h-10 w-10",
+        sm: "h-9 rounded-[10px] px-3 text-[13px]",
+        lg: "h-14 rounded-[16px] px-8 text-[17px]",
+        icon: "h-11 w-11",
       },
     },
     defaultVariants: {
