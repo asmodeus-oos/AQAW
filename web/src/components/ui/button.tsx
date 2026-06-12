@@ -4,22 +4,23 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "ios-button select-none",
+  "premium-button select-none active:scale-[0.96] transition-all",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-ios hover:opacity-90",
-        destructive: "bg-destructive text-destructive-foreground shadow-ios hover:opacity-90",
-        outline: "border-[1.5px] border-border bg-white text-foreground hover:bg-secondary",
-        secondary: "bg-muted text-secondary-foreground hover:bg-[#D1D1D6]",
-        ghost: "hover:bg-muted text-foreground",
+        default: "bg-primary text-primary-foreground shadow-premium hover:shadow-premium-hover",
+        destructive: "bg-destructive text-destructive-foreground shadow-premium hover:shadow-premium-hover",
+        outline: "border-2 border-border bg-white text-foreground hover:bg-secondary hover:border-primary/20",
+        secondary: "bg-accent text-accent-foreground hover:opacity-90",
+        ghost: "hover:bg-secondary text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        gradient: "bg-gradient-to-br from-primary to-[#818CF8] text-white shadow-premium hover:shadow-premium-hover hover:scale-[1.02]",
       },
       size: {
-        default: "h-[48px] px-6 text-[16px]",
-        sm: "h-[36px] rounded-[12px] px-3 text-[14px]",
-        lg: "h-[56px] rounded-[20px] px-8 text-[18px]",
-        icon: "h-[48px] w-[48px]",
+        default: "h-[56px] px-10 text-[16px]",
+        sm: "h-[40px] rounded-[14px] px-4 text-[14px]",
+        lg: "h-[64px] rounded-[24px] px-12 text-[18px]",
+        icon: "h-[56px] w-[56px]",
       },
     },
     defaultVariants: {

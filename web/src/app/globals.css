@@ -4,36 +4,36 @@
 
 @layer base {
   :root {
-    /* Pure iOS System Palette */
-    --background: #F2F2F7;
-    --foreground: #000000;
+    /* Sophisticated Pastel Palette */
+    --background: #FFFFFF;
+    --foreground: #0F172A;
     
     --card: #FFFFFF;
-    --card-foreground: #000000;
+    --card-foreground: #0F172A;
     
     --popover: #FFFFFF;
-    --popover-foreground: #000000;
+    --popover-foreground: #0F172A;
     
-    --primary: #007AFF;
+    --primary: #6366F1; /* Indigo */
     --primary-foreground: #FFFFFF;
     
-    --secondary: #FFFFFF;
-    --secondary-foreground: #3C3C43;
+    --secondary: #F8FAFC;
+    --secondary-foreground: #475569;
     
-    --muted: #E5E5EA;
-    --muted-foreground: #8E8E93;
+    --muted: #F1F5F9;
+    --muted-foreground: #64748B;
     
-    --accent: #007AFF;
-    --accent-foreground: #FFFFFF;
+    --accent: #EEF2FF;
+    --accent-foreground: #4F46E5;
     
-    --destructive: #FF3B30;
+    --destructive: #EF4444;
     --destructive-foreground: #FFFFFF;
 
-    --border: #C6C6C8;
-    --input: #C6C6C8;
-    --ring: #007AFF;
+    --border: #E2E8F0;
+    --input: #F1F5F9;
+    --ring: #6366F1;
 
-    --radius: 1.25rem;
+    --radius: 1.5rem; /* 24px */
   }
 }
 
@@ -45,111 +45,117 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
   }
 
   ::selection {
-    background-color: rgba(0, 122, 255, 0.15);
+    background-color: rgba(99, 102, 241, 0.15);
     color: var(--primary);
   }
 }
 
 @layer components {
-  /* Premium iOS-style Card */
-  .ios-card {
-    background-color: white;
-    border-radius: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01), 
-                0 10px 40px -4px rgba(0, 0, 0, 0.04);
-    border: none;
-    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  
-  .ios-card:hover {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01), 
-                0 14px 48px -4px rgba(0, 0, 0, 0.08);
-    transform: translateY(-2px);
+  /* Premium Mesh Gradient Background */
+  .bg-mesh {
+    background-color: #ffffff;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.05) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.05) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
   }
 
-  /* Interactive Components */
-  .ios-input {
-    height: 48px;
+  /* Sophisticated Floating Card */
+  .premium-card {
+    background: white;
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 1);
+    box-shadow: 
+      0 1px 2px rgba(0, 0, 0, 0.02),
+      0 10px 30px -5px rgba(0, 0, 0, 0.03),
+      0 20px 60px -10px rgba(0, 0, 0, 0.02);
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  
+  .premium-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 
+      0 1px 2px rgba(0, 0, 0, 0.02),
+      0 15px 45px -5px rgba(0, 0, 0, 0.05),
+      0 30px 80px -10px rgba(0, 0, 0, 0.04);
+  }
+
+  /* Glass Input */
+  .premium-input {
+    height: 56px;
     width: 100%;
-    background-color: #E3E3E8;
-    border: none;
-    border-radius: 14px;
-    padding: 0 16px;
+    background: #F8FAFC;
+    border: 1px solid #F1F5F9;
+    border-radius: 20px;
+    padding: 0 20px;
     font-size: 16px;
     font-weight: 500;
-    transition: all 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     outline: none;
   }
   
-  .ios-input:focus {
-    background-color: white;
-    box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+  .premium-input:focus {
+    background: white;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.08);
   }
 
-  .ios-button {
-    height: 48px;
-    padding: 0 24px;
-    border-radius: 16px;
-    font-weight: 600;
+  /* Morphing Button */
+  .premium-button {
+    height: 56px;
+    padding: 0 32px;
+    border-radius: 22px;
+    font-weight: 700;
     font-size: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-    white-space: nowrap;
+    gap: 10px;
+    transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
     cursor: pointer;
+    overflow: hidden;
+    position: relative;
   }
   
-  .ios-button:active {
-    transform: scale(0.96);
-    opacity: 0.8;
-  }
-
-  /* Typography */
-  .ios-display {
-    font-size: 40px;
-    line-height: 1.1;
-    font-weight: 800;
-    letter-spacing: -0.04em;
+  .premium-button::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to bottom right, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
   }
   
-  .ios-heading {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+  .premium-button:hover::before {
+    opacity: 1;
   }
   
-  .ios-section-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: #8E8E93;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+  .premium-button:active {
+    transform: scale(0.94);
   }
 }
 
-/* Custom Scrollbar - Minimal iOS style */
+/* Custom Scrollbar - Elegant & Thin */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.1);
-  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.1);
+  border-radius: 20px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(99, 102, 241, 0.3);
 }
 
 html {

@@ -45,15 +45,15 @@ const config: Config = {
   			ring: 'var(--ring)'
   		},
   		borderRadius: {
-  			sm: '0.5rem',
-  			md: '0.75rem',
-  			lg: '1rem',
-  			xl: '1.5rem',
-        '2xl': '2rem',
-        '3xl': '3rem'
+  			sm: '0.75rem', /* 12px */
+  			md: '1rem',    /* 16px */
+  			lg: '1.5rem',  /* 24px */
+  			xl: '2rem',    /* 32px */
+        '2xl': '2.5rem',
+        '3xl': '3.5rem'
   		},
   		fontFamily: {
-  			sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Inter', 'sans-serif'],
+  			sans: ['SF Pro Display', 'Inter', 'system-ui', 'sans-serif'],
   		},
       spacing: {
         '0': '0px',
@@ -67,10 +67,12 @@ const config: Config = {
         '10': '40px',
         '12': '48px',
         '16': '64px',
+        '20': '80px',
+        '24': '96px',
       },
   		boxShadow: {
-  			'ios': '0 1px 3px rgba(0, 0, 0, 0.01), 0 10px 40px -4px rgba(0, 0, 0, 0.04)',
-        'ios-hover': '0 1px 3px rgba(0, 0, 0, 0.01), 0 14px 48px -4px rgba(0, 0, 0, 0.08)',
+  			'premium': '0 1px 2px rgba(0, 0, 0, 0.02), 0 10px 30px -5px rgba(0, 0, 0, 0.03), 0 20px 60px -10px rgba(0, 0, 0, 0.02)',
+        'premium-hover': '0 1px 2px rgba(0, 0, 0, 0.02), 0 15px 45px -5px rgba(0, 0, 0, 0.05), 0 30px 80px -10px rgba(0, 0, 0, 0.04)',
   		},
   	}
   },

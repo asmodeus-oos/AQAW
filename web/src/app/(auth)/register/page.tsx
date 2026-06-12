@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { User, AtSign, Mail, Lock, AlertCircle, Zap } from 'lucide-react';
+import { User, AtSign, Mail, Lock, AlertCircle, Zap, Sparkles } from 'lucide-react';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -46,71 +46,77 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-6 bg-[#F2F2F7]">
+    <div className="flex items-center justify-center min-h-screen p-8 bg-mesh overflow-hidden relative">
+      {/* Immersive Background */}
+      <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden">
+         <div className="absolute top-[10%] right-[5%] w-[40%] h-[40%] bg-blue-500/5 rounded-full blur-[100px] animate-pulse" />
+         <div className="absolute bottom-[10%] left-[5%] w-[40%] h-[40%] bg-indigo-500/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '2s' }} />
+      </div>
+
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-        className="w-full max-w-[480px]"
+        initial={{ opacity: 0, y: 40, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+        className="w-full max-w-[540px] relative z-10"
       >
-        <div className="flex flex-col items-center mb-10 text-center">
-          <div className="h-16 w-16 bg-primary rounded-[20px] flex items-center justify-center mb-6 shadow-2xl shadow-primary/20">
-            <Zap className="text-white h-8 w-8 fill-current" />
+        <div className="flex flex-col items-center mb-12 text-center">
+          <div className="h-20 w-20 bg-gradient-to-br from-primary to-[#818CF8] rounded-[24px] flex items-center justify-center mb-8 shadow-3xl shadow-primary/30 -rotate-3">
+            <Sparkles className="text-white h-10 w-10 fill-current" />
           </div>
-          <h1 className="text-3xl font-black tracking-tighter">Create account.</h1>
-          <p className="text-[#8E8E93] text-[15px] font-bold mt-2">Join the community of elite creators.</p>
+          <h1 className="text-4xl font-black tracking-tighter text-[#0F172A]">Join the Studio.</h1>
+          <p className="text-slate-400 text-lg font-bold mt-2">Start your premium Q&A journey today.</p>
         </div>
 
-        <Card className="ios-card overflow-hidden">
-          <CardHeader className="pb-0">
+        <Card className="premium-card overflow-visible">
+          <CardHeader className="pb-4">
             {error && (
               <motion.div 
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                className="mb-8 p-4 rounded-2xl bg-destructive/10 border border-destructive/10 flex items-start gap-3"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="mb-6 p-5 rounded-[20px] bg-red-50 border border-red-100 flex items-start gap-4 shadow-sm"
               >
-                <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
-                <p className="text-sm font-black text-destructive leading-tight">{error}</p>
+                <AlertCircle className="h-6 w-6 text-red-500 shrink-0" />
+                <p className="text-[14px] font-black text-red-600 leading-tight">{error}</p>
               </motion.div>
             )}
           </CardHeader>
           <form onSubmit={handleRegister}>
-            <CardContent className="space-y-5 px-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="space-y-2">
-                  <Label htmlFor="displayName" className="ios-section-title px-0 ml-1">Full Name</Label>
-                  <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E8E93]" />
+            <CardContent className="space-y-6 px-10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-2.5">
+                  <Label htmlFor="displayName" className="ios-section-title px-0 ml-1 text-[11px]">Full Name</Label>
+                  <div className="relative group">
+                    <User className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300 group-focus-within:text-primary transition-colors" />
                     <Input
                       id="displayName"
                       placeholder="John Doe"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       required
-                      className="pl-11 ios-input"
+                      className="pl-14 premium-input"
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="username" className="ios-section-title px-0 ml-1">Username</Label>
-                  <div className="relative">
-                    <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E8E93]" />
+                <div className="space-y-2.5">
+                  <Label htmlFor="username" className="ios-section-title px-0 ml-1 text-[11px]">Unique ID</Label>
+                  <div className="relative group">
+                    <AtSign className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300 group-focus-within:text-primary transition-colors" />
                     <Input
                       id="username"
                       placeholder="johndoe"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
-                      className="pl-11 ios-input"
+                      className="pl-14 premium-input"
                     />
                   </div>
                 </div>
               </div>
               
-              <div className="space-y-2">
-                <Label htmlFor="email" className="ios-section-title px-0 ml-1">Email Address</Label>
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E8E93]" />
+              <div className="space-y-2.5">
+                <Label htmlFor="email" className="ios-section-title px-0 ml-1 text-[11px]">Email Address</Label>
+                <div className="relative group">
+                  <Mail className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300 group-focus-within:text-primary transition-colors" />
                   <Input
                     id="email"
                     type="email"
@@ -118,15 +124,15 @@ export default function RegisterPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="pl-11 ios-input"
+                    className="pl-14 premium-input"
                   />
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password" className="ios-section-title px-0 ml-1">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E8E93]" />
+              <div className="space-y-2.5">
+                <Label htmlFor="password" className="ios-section-title px-0 ml-1 text-[11px]">Encrypted Key</Label>
+                <div className="relative group">
+                  <Lock className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300 group-focus-within:text-primary transition-colors" />
                   <Input
                     id="password"
                     type="password"
@@ -134,22 +140,26 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pl-11 ios-input"
+                    className="pl-14 premium-input"
                   />
                 </div>
               </div>
             </CardContent>
-            <CardFooter className="flex flex-col space-y-6 pt-4 px-8 pb-8">
-              <Button className="w-full h-14 rounded-[20px] text-lg font-black shadow-2xl shadow-primary/20 transition-all hover:scale-[1.01] active:scale-95" type="submit" disabled={loading}>
+            <CardFooter className="flex flex-col space-y-8 pt-6 px-10 pb-10">
+              <Button variant="gradient" className="w-full h-16 rounded-[22px] text-xl font-black shadow-3xl group" type="submit" disabled={loading}>
                 {loading ? (
-                  <span className="flex items-center gap-3">
-                    <div className="h-5 w-5 border-3 border-white/30 border-t-white rounded-full animate-spin" />
-                    Creating account...
+                  <span className="flex items-center gap-4">
+                    <div className="h-6 w-6 border-4 border-white/30 border-t-white rounded-full animate-spin" />
+                    Syncing...
                   </span>
-                ) : 'Get Started'}
+                ) : (
+                  <span className="flex items-center gap-3">
+                    Initialize Workspace <Zap className="h-5 w-5 fill-current" />
+                  </span>
+                )}
               </Button>
-              <div className="text-[14px] text-center text-[#8E8E93] font-bold">
-                Already have an account?{' '}
+              <div className="text-[15px] text-center text-slate-400 font-bold">
+                Already part of the league?{' '}
                 <Link href="/login" className="text-primary font-black hover:underline">
                   Sign in
                 </Link>
@@ -157,6 +167,10 @@ export default function RegisterPage() {
             </CardFooter>
           </form>
         </Card>
+
+        <p className="mt-12 text-center text-[11px] text-slate-300 font-black px-12 leading-relaxed uppercase tracking-[0.25em]">
+          Powered by AQA Studio Cloud
+        </p>
       </motion.div>
     </div>
   );
