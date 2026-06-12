@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Copy, Share2, ExternalLink, MessageSquare, Eye, CheckCircle, TrendingUp, Instagram, Twitter, ArrowUpRight, Sparkles, Activity } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<any>(null);
