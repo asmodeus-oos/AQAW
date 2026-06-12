@@ -8,7 +8,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { 
   MessageSquare, 
   Trash2, 
-  Reply, 
   ExternalLink, 
   Copy, 
   CheckCircle, 
@@ -22,7 +21,8 @@ import {
   X as CloseIcon, 
   Download,
   Flame,
-  Star
+  Star,
+  Undo
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
@@ -190,10 +190,15 @@ export default function InboxPage() {
     await supabase.from('questions').update({ is_read: true }).in('id', unreadIds);
   };
 
-  const markAsRead = async (id: string) => {
-    const q = questions.find(q => q.id === id);
-    if (!q || q.is_read) return;
+  const toggleReadStatus = async (q: any) => {
+    const newStatus = !q.is_read;
+    setQuestions(prev => prev.map(item => item.id === q.id ? { ...item, is_read: newStatus } : item));
+    await supabase.from('questions').update({ is_read: newStatus }).eq('id', q.id);
+  };
 
+  const markAsRead = async (id: string) => {
+    const q = questions.find(item => item.id === id);
+    if (!q || q.is_read) return;
     setQuestions(prev => prev.map(item => item.id === id ? { ...item, is_read: true } : item));
     await supabase.from('questions').update({ is_read: true }).eq('id', id);
   };
@@ -255,8 +260,8 @@ export default function InboxPage() {
     setIsShareModalOpen(true);
   };
 
-  // Export card creator image generator
-  const downloadShareImage = async () => {
+  // Redesigned direct Share as Image function
+  const shareAsImage = async (platformName: string) => {
     const exportEl = shareFormat === 'story' ? exportStoryRef.current : exportPostRef.current;
     if (!exportEl) return;
     
@@ -269,16 +274,55 @@ export default function InboxPage() {
         useCORS: true,
         allowTaint: true
       });
-      const image = canvas.toDataURL("image/png");
-      const link = document.createElement('a');
-      link.href = image;
-      const filename = activeShareQuestion?.isProfileShare 
-        ? `aqa-profile-${profile?.username}.png`
-        : `aqa-reply-${activeShareQuestion?.id}.png`;
-      link.download = filename;
-      link.click();
+      
+      canvas.toBlob(async (blob) => {
+        if (!blob) throw new Error("Blob generation failed");
+        
+        const file = new File([blob], `aqa-note-${activeShareQuestion?.id || 'profile'}.png`, { type: 'image/png' });
+        
+        // 1. Try Native Web Share API first (supported on mobile browsers like Safari iOS / Chrome Android)
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'AQA Anonymous Note',
+              text: `Check out my anonymous note on AQA!`
+            });
+            return;
+          } catch (shareErr) {
+            console.log("Native share cancelled or failed, falling back", shareErr);
+          }
+        }
+        
+        // 2. Try copying image directly to clipboard
+        let copiedToClipboard = false;
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ [file.type]: blob })
+            ]);
+            copiedToClipboard = true;
+          } catch (clipErr) {
+            console.error("Clipboard image copy failed", clipErr);
+          }
+        }
+        
+        // 3. Download the image file as fallback / addition
+        const image = canvas.toDataURL("image/png");
+        const link = document.createElement('a');
+        link.href = image;
+        link.download = activeShareQuestion?.isProfileShare 
+          ? `aqa-profile-${profile?.username}.png`
+          : `aqa-reply-${activeShareQuestion?.id}.png`;
+        link.click();
+        
+        // 4. Show success toast message
+        setCopiedPlatform(copiedToClipboard ? `${platformName} (Image copied & downloaded!)` : `${platformName} (Image downloaded!)`);
+        setTimeout(() => setCopiedPlatform(null), 4000);
+        
+      }, 'image/png');
     } catch (err) {
-      console.error("Failed to generate image", err);
+      console.error("Failed to share image", err);
     } finally {
       setIsGeneratingImage(false);
     }
@@ -670,7 +714,7 @@ export default function InboxPage() {
                       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-1 bg-gradient-to-r from-primary to-[#7C3AED] rounded-full" />
                     )}
                     
-                    {/* Header */}
+                    {/* Header: Badge updated to say Message and subtitle is Anonymous */}
                     <div className="flex items-center justify-between mb-6">
                       <div className="flex items-center gap-2.5">
                         <div className={cn(
@@ -680,8 +724,8 @@ export default function InboxPage() {
                           <ShieldCheck className="h-4.5 w-4.5" />
                         </div>
                         <div>
-                          <span className="text-sm font-extrabold text-[#111827] block leading-none mb-0.5">Anonymous</span>
-                          <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">Received Note</span>
+                          <span className="text-sm font-extrabold text-[#111827] block leading-none mb-0.5">Message</span>
+                          <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">Anonymous</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -701,7 +745,7 @@ export default function InboxPage() {
                       </p>
                     </div>
 
-                    {/* Actions */}
+                    {/* Actions: Removed Reply button, kept Share, added Mark as Read/Unread Toggle */}
                     <div className="pt-5 border-t border-slate-50 flex items-center justify-between mt-auto">
                       <div className="flex gap-1.5">
                         <Button 
@@ -709,7 +753,7 @@ export default function InboxPage() {
                           size="icon" 
                           className="h-10 w-10 rounded-full hover:bg-danger/10 hover:text-danger text-[#6B7280] transition-colors" 
                           onClick={(e) => { e.stopPropagation(); deleteMessage(q.id); }}
-                          title="Delete Note"
+                          title="Delete Message"
                         >
                           <Trash2 className="h-5 w-5" />
                         </Button>
@@ -722,7 +766,7 @@ export default function InboxPage() {
                               ? "bg-rose-50 text-rose-500 shadow-sm" 
                               : "hover:bg-slate-50 text-[#6B7280]"
                           )}
-                          title="Favorite Note"
+                          title="Favorite Message"
                         >
                           <Heart className={cn("h-5 w-5 transition-transform", isLiked && "fill-rose-500 scale-110")} />
                         </motion.button>
@@ -730,13 +774,19 @@ export default function InboxPage() {
                       
                       <div className="flex gap-2">
                         <Button 
-                          onClick={(e) => { e.stopPropagation(); handleShareClick(q); }}
+                          onClick={(e) => { e.stopPropagation(); toggleReadStatus(q); }}
                           variant="outline" 
-                          className="h-10 rounded-full px-5 font-bold text-xs border-slate-100 text-[#111827] hover:bg-slate-50 hover:border-slate-200 transition-all flex items-center gap-1.5"
+                          className={cn(
+                            "h-10 rounded-full px-4 font-bold text-[11px] border-slate-100 transition-all flex items-center gap-1.5 active:scale-95 shadow-sm",
+                            !q.is_read 
+                              ? "text-primary bg-primary/5 border-primary/20 hover:bg-primary/10" 
+                              : "text-[#6B7280] hover:bg-slate-50"
+                          )}
                         >
-                          <Reply className="h-4 w-4 text-[#6B7280]" />
-                          Reply
+                          {q.is_read ? <Undo className="h-3.5 w-3.5" /> : <CheckCircle className="h-3.5 w-3.5" />}
+                          {q.is_read ? 'Mark Unread' : 'Mark Read'}
                         </Button>
+                        
                         <Button 
                           onClick={(e) => { e.stopPropagation(); handleShareClick(q); }} 
                           variant="default" 
@@ -755,122 +805,88 @@ export default function InboxPage() {
         </div>
       )}
 
-      {/* 5. Custom Image Share Modal / Instagram Customizer */}
+      {/* 5. Custom Image Share Modal / Instagram Customizer (Fully Centered, Responsive layout-safe redesigned from scratch) */}
       <AnimatePresence>
         {isShareModalOpen && activeShareQuestion && (
-          <>
+          <div 
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 overflow-y-auto bg-[#111827]/40 backdrop-blur-sm"
+            onClick={() => setIsShareModalOpen(false)}
+          >
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-[#111827]/40 backdrop-blur-sm z-[100]"
-              onClick={() => setIsShareModalOpen(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[550px] z-[110] p-4 md:p-0 overflow-y-auto max-h-[95vh]"
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+              className="relative bg-white rounded-[32px] shadow-2xl border border-slate-100 w-full max-w-[500px] overflow-hidden my-auto flex flex-col"
+              onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-white rounded-[32px] shadow-2xl border border-slate-100 overflow-hidden flex flex-col">
+              {/* Close Button */}
+              <button 
+                className="absolute top-5 right-5 h-9 w-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center transition-colors z-20 shadow-sm border border-slate-100"
+                onClick={() => setIsShareModalOpen(false)}
+              >
+                <CloseIcon className="h-4.5 w-4.5 text-[#6B7280]" />
+              </button>
+
+              {/* Modal Body */}
+              <div className="p-6 sm:p-8 space-y-6">
                 
-                {/* Modal Header */}
-                <div className="px-8 py-5 border-b border-slate-100 flex items-center justify-between">
-                  <div>
-                    <h3 className="text-xl font-black text-[#111827]">
-                      {activeShareQuestion.isProfileShare ? 'Share Ask Link' : 'Reply & Share'}
-                    </h3>
-                    <p className="text-xs font-semibold text-[#6B7280] mt-0.5">Customize and export a beautiful card</p>
-                  </div>
-                  <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" onClick={() => setIsShareModalOpen(false)}>
-                    <CloseIcon className="h-5 w-5 text-[#6B7280]" />
-                  </Button>
+                {/* Header */}
+                <div>
+                  <h3 className="text-2xl font-black text-[#111827] tracking-tight">
+                    {activeShareQuestion.isProfileShare ? 'Share Ask Link' : 'Share as Image'}
+                  </h3>
+                  <p className="text-sm font-semibold text-[#6B7280] mt-1">Design a premium card to post on socials</p>
                 </div>
 
-                {/* Format Tabs & Settings */}
-                <div className="px-8 pt-6 flex flex-col gap-4">
-                  {/* Share Card Format Toggle */}
-                  <div className="flex gap-2 p-1 bg-[#F4F6FA] rounded-xl">
-                    <button
-                      onClick={() => setShareFormat('story')}
-                      className={cn(
-                        "flex-1 py-2 text-center text-xs font-extrabold rounded-lg transition-all",
-                        shareFormat === 'story' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280]"
-                      )}
-                    >
-                      Instagram Story (9:16)
-                    </button>
-                    <button
-                      onClick={() => setShareFormat('post')}
-                      className={cn(
-                        "flex-1 py-2 text-center text-xs font-extrabold rounded-lg transition-all",
-                        shareFormat === 'post' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280]"
-                      )}
-                    >
-                      Social Feed / OG (1.91:1)
-                    </button>
-                  </div>
-
-                  {/* Gradient Background Presets */}
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#6B7280]">Select Background Theme</label>
-                    <div className="flex gap-2 flex-wrap">
-                      {GRADIENTS.map((gradient, idx) => (
-                        <button
-                          key={gradient.name}
-                          onClick={() => setSelectedGradient(idx)}
-                          className={cn(
-                            "w-7 h-7 rounded-full bg-gradient-to-br transition-all relative border border-black/5 hover:scale-110",
-                            gradient.class,
-                            selectedGradient === idx && "ring-2 ring-primary ring-offset-2 scale-105"
-                          )}
-                          title={gradient.name}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Optional Reply input (only for question shares) */}
-                  {!activeShareQuestion.isProfileShare && (
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#6B7280]">Write a Reply (Optional)</label>
-                      <textarea
-                        rows={2}
-                        placeholder="Type a reply to overlay on the image..."
-                        value={replyText}
-                        onChange={(e) => setReplyText(e.target.value)}
-                        className="w-full rounded-xl border border-slate-100 p-3 text-sm font-semibold text-[#111827] placeholder:text-[#6B7280] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none shadow-inner"
-                      />
-                    </div>
-                  )}
+                {/* Format Toggle */}
+                <div className="flex gap-2 p-1 bg-[#F4F6FA] rounded-2xl">
+                  <button
+                    onClick={() => setShareFormat('story')}
+                    className={cn(
+                      "flex-1 py-2.5 text-center text-xs font-black rounded-xl transition-all duration-300",
+                      shareFormat === 'story' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                    )}
+                  >
+                    Insta Story (9:16)
+                  </button>
+                  <button
+                    onClick={() => setShareFormat('post')}
+                    className={cn(
+                      "flex-1 py-2.5 text-center text-xs font-black rounded-xl transition-all duration-300",
+                      shareFormat === 'post' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                    )}
+                  >
+                    Social Post / OG
+                  </button>
                 </div>
 
-                {/* LIVE PREVIEW CONTAINER */}
-                <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col items-center justify-center min-h-[300px]">
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#6B7280] mb-3">Card Preview</span>
+                {/* Live Preview Panel */}
+                <div className="bg-slate-50/50 border border-slate-100 p-4 rounded-3xl flex flex-col items-center justify-center relative min-h-[260px]">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#6B7280] mb-3 select-none">Live Card Preview</span>
                   
                   {shareFormat === 'story' ? (
                     /* Story Preview Layout */
                     <div 
                       className={cn(
-                        "w-full max-w-[260px] aspect-[9/16] rounded-[24px] p-5 flex flex-col justify-between shadow-lg relative bg-gradient-to-br transition-all duration-300",
+                        "w-full max-w-[210px] aspect-[9/16] rounded-[22px] p-4 flex flex-col justify-between shadow-lg relative bg-gradient-to-br transition-all duration-300 select-none",
                         GRADIENTS[selectedGradient].class
                       )}
                     >
-                      <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[24px]" />
+                      <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[22px]" />
                       
-                      <div className="flex items-center gap-1.5 z-10 text-white">
-                        <Sparkles className="h-4 w-4" />
-                        <span className="text-[9px] font-black tracking-widest uppercase">AQA</span>
+                      <div className="flex items-center gap-1 z-10 text-white leading-none">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span className="text-[8px] font-black tracking-wider uppercase">AQA</span>
                       </div>
 
-                      <div className="flex flex-col gap-3 my-auto z-10">
-                        <div className="bg-white rounded-xl p-4 shadow-md flex flex-col">
-                          <div className="flex items-center gap-1.5 mb-2">
-                            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                            <span className="text-[9px] font-black text-[#111827] uppercase">Anonymous</span>
+                      <div className="flex flex-col gap-2.5 my-auto z-10">
+                        <div className="bg-white rounded-xl p-3 shadow-md flex flex-col">
+                          <div className="flex items-center gap-1.5 mb-1.5">
+                            <ShieldCheck className="h-3 w-3 text-primary" />
+                            <span className="text-[8px] font-black text-[#111827] uppercase">Anonymous</span>
                           </div>
-                          <p className="text-[12px] font-bold leading-normal text-[#111827] break-words">
+                          <p className="text-[10px] font-bold leading-normal text-[#111827] break-words line-clamp-4">
                             {activeShareQuestion?.isProfileShare 
                               ? "💬 Send me anonymous messages! Ask me anything, I won't know who you are."
                               : activeShareQuestion?.message}
@@ -879,30 +895,30 @@ export default function InboxPage() {
 
                         {!activeShareQuestion?.isProfileShare && replyText.trim() && (
                           <div className="flex justify-end">
-                            <div className="max-w-[90%] bg-primary rounded-xl rounded-tr-sm px-3 py-1.5 text-white text-[11px] font-extrabold leading-normal break-words shadow-sm">
+                            <div className="max-w-[90%] bg-primary rounded-xl rounded-tr-sm px-2.5 py-1 text-white text-[9px] font-extrabold leading-normal break-words shadow-sm">
                               {replyText}
                             </div>
                           </div>
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-white/20 pt-2.5 mt-2 z-10">
-                        <div className="flex items-center gap-1.5">
-                          <Avatar className="h-6 w-6 border border-white">
+                      <div className="flex items-center justify-between border-t border-white/20 pt-2 mt-1 z-10">
+                        <div className="flex items-center gap-1">
+                          <Avatar className="h-5.5 w-5.5 border border-white shrink-0">
                             <AvatarImage src={profile?.avatar_url} className="object-cover" />
-                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[9px] font-black flex items-center justify-center">
+                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[8px] font-black flex items-center justify-center">
                               {profile?.username?.[0]?.toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
-                          <div className="leading-none text-white">
-                            <p className="text-[9px] font-black">{profile?.display_name || profile?.username}</p>
-                            <p className="text-[7px] font-bold text-white/80">@{profile?.username}</p>
+                          <div className="leading-none text-white min-w-0">
+                            <p className="text-[8px] font-black truncate max-w-[65px]">{profile?.display_name || profile?.username}</p>
+                            <p className="text-[6.5px] font-bold text-white/80">@{profile?.username}</p>
                           </div>
                         </div>
                         
-                        <div className="h-8 w-8 bg-white p-0.5 rounded-lg flex items-center justify-center shrink-0">
+                        <div className="h-7 w-7 bg-white p-0.5 rounded-lg flex items-center justify-center shrink-0">
                           <img 
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=${encodeURIComponent(
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=50x50&data=${encodeURIComponent(
                               appUrl.startsWith('http') ? `${appUrl}/ask/${profile?.username}` : `https://${appUrl}/ask/${profile?.username}`
                             )}&color=111827`} 
                             className="w-full h-full object-contain"
@@ -915,28 +931,28 @@ export default function InboxPage() {
                     /* Post Preview Layout */
                     <div 
                       className={cn(
-                        "w-full max-w-[360px] aspect-[1.91/1] rounded-[24px] p-5 flex flex-col justify-between shadow-lg relative bg-gradient-to-br transition-all duration-300",
+                        "w-full max-w-[340px] aspect-[1.91/1] rounded-[22px] p-4 flex flex-col justify-between shadow-lg relative bg-gradient-to-br transition-all duration-300 select-none",
                         GRADIENTS[selectedGradient].class
                       )}
                     >
-                      <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[24px]" />
+                      <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[22px]" />
                       
-                      <div className="flex justify-between items-center text-white text-[9px] font-bold z-10">
+                      <div className="flex justify-between items-center text-white text-[8px] font-bold z-10 leading-none">
                         <div className="flex items-center gap-1">
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <Sparkles className="h-3 w-3" />
                           <span className="font-black">AQA</span>
                         </div>
                         <span className="opacity-85">aqa.app/ask/{profile?.username}</span>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-3 items-center my-auto z-10">
+                      <div className="grid grid-cols-3 gap-2.5 items-center my-auto z-10">
                         <div className="col-span-2 flex flex-col gap-2">
-                          <div className="bg-white rounded-xl p-3 shadow-md flex flex-col">
-                            <div className="flex items-center gap-1.5 mb-1">
+                          <div className="bg-white rounded-xl p-2.5 shadow-md flex flex-col">
+                            <div className="flex items-center gap-1 mb-1">
                               <ShieldCheck className="h-3 w-3 text-primary" />
-                              <span className="text-[8px] font-black text-[#111827]">Anonymous Note</span>
+                              <span className="text-[8px] font-black text-[#111827] uppercase">Anonymous</span>
                             </div>
-                            <p className="text-[9px] font-bold leading-normal text-[#111827] break-words">
+                            <p className="text-[8.5px] font-bold leading-normal text-[#111827] break-words line-clamp-3">
                               {activeShareQuestion?.isProfileShare 
                                 ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                                 : activeShareQuestion?.message}
@@ -945,27 +961,27 @@ export default function InboxPage() {
 
                           {!activeShareQuestion?.isProfileShare && replyText.trim() && (
                             <div className="flex justify-end">
-                              <div className="max-w-[90%] bg-primary rounded-xl rounded-tr-sm px-2.5 py-1 text-white text-[9px] font-black leading-normal break-words shadow-sm">
+                              <div className="max-w-[90%] bg-primary rounded-xl rounded-tr-sm px-2.5 py-1 text-white text-[8px] font-black leading-normal break-words shadow-sm">
                                 {replyText}
                               </div>
                             </div>
                           )}
                         </div>
 
-                        <div className="flex flex-col items-center text-center gap-2 text-white">
-                          <Avatar className="h-7 w-7 border border-white">
+                        <div className="flex flex-col items-center text-center gap-1.5 text-white">
+                          <Avatar className="h-6.5 w-6.5 border border-white shrink-0">
                             <AvatarImage src={profile?.avatar_url} className="object-cover" />
-                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[9px] font-black flex items-center justify-center">
+                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[8px] font-black flex items-center justify-center">
                               {profile?.username?.[0]?.toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
-                          <div className="leading-none">
-                            <p className="text-[9px] font-black truncate max-w-[80px]">{profile?.display_name || profile?.username}</p>
-                            <p className="text-[7px] font-bold text-white/80">@{profile?.username}</p>
+                          <div className="leading-none min-w-0">
+                            <p className="text-[8px] font-black truncate max-w-[65px]">{profile?.display_name || profile?.username}</p>
+                            <p className="text-[6.5px] font-bold text-white/80">@{profile?.username}</p>
                           </div>
-                          <div className="h-6 w-6 bg-white p-0.5 rounded flex items-center justify-center">
+                          <div className="h-5.5 w-5.5 bg-white p-0.5 rounded flex items-center justify-center shrink-0">
                             <img 
-                              src={`https://api.qrserver.com/v1/create-qr-code/?size=40x40&data=${encodeURIComponent(
+                              src={`https://api.qrserver.com/v1/create-qr-code/?size=30x30&data=${encodeURIComponent(
                                 appUrl.startsWith('http') ? `${appUrl}/ask/${profile?.username}` : `https://${appUrl}/ask/${profile?.username}`
                               )}&color=111827`} 
                               className="w-full h-full object-contain"
@@ -975,7 +991,7 @@ export default function InboxPage() {
                         </div>
                       </div>
 
-                      <div className="border-t border-white/20 pt-1.5 flex justify-between items-center text-white/70 text-[8px] z-10">
+                      <div className="border-t border-white/20 pt-1 flex justify-between items-center text-white/70 text-[7px] z-10 leading-none">
                         <span>Send anonymous questions</span>
                         <span className="font-bold text-white">AQA</span>
                       </div>
@@ -983,33 +999,96 @@ export default function InboxPage() {
                   )}
                 </div>
 
-                {/* Modal Footer CTA */}
-                <div className="p-8 border-t border-slate-100 flex flex-col gap-3 bg-white">
-                  <Button 
-                    onClick={downloadShareImage}
-                    disabled={isGeneratingImage}
-                    className="w-full h-14 rounded-2xl text-[16px] font-bold bg-[#111827] text-white hover:bg-black transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow active:scale-95"
-                  >
-                    {isGeneratingImage ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        Generating Premium Card...
-                      </>
-                    ) : (
-                      <>
-                        <Download className="h-5 w-5" />
-                        Save Image for Socials
-                      </>
-                    )}
-                  </Button>
-                  <Button variant="ghost" onClick={() => setIsShareModalOpen(false)} className="w-full h-12 rounded-2xl text-[15px] font-semibold text-[#6B7280]">
-                    Cancel
-                  </Button>
+                {/* Theme Selector Presets */}
+                <div className="space-y-2.5">
+                  <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Choose Theme Background</label>
+                  <div className="flex gap-2 flex-wrap">
+                    {GRADIENTS.map((gradient, idx) => (
+                      <button
+                        key={gradient.name}
+                        onClick={() => setSelectedGradient(idx)}
+                        className={cn(
+                          "w-8 h-8 rounded-full bg-gradient-to-br transition-all relative border border-black/5 hover:scale-110 active:scale-90",
+                          gradient.class,
+                          selectedGradient === idx && "ring-2 ring-primary ring-offset-2 scale-105"
+                        )}
+                        title={gradient.name}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Optional Reply input */}
+                {!activeShareQuestion.isProfileShare && (
+                  <div className="space-y-2.5">
+                    <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Write a Reply (Optional)</label>
+                    <textarea
+                      rows={2}
+                      placeholder="Write your response to embed inside the card image..."
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      className="w-full rounded-2xl border border-slate-100 p-3 text-sm font-semibold text-[#111827] placeholder:text-[#6B7280] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none shadow-inner"
+                    />
+                  </div>
+                )}
+
+                {/* Platform Sharing Buttons Grid (Trigger Share as Image flow directly) */}
+                <div className="space-y-3">
+                  <label className="text-xs font-black uppercase tracking-wider text-[#6B7280] block">Share image directly to:</label>
+                  <div className="grid grid-cols-4 gap-2.5">
+                    {sharePlatforms.filter(p => p.name !== 'Copy Link').map((platform) => (
+                      <button
+                        key={platform.name}
+                        onClick={() => shareAsImage(platform.name)}
+                        className="group flex flex-col items-center justify-center p-2 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100 hover:border-slate-200 transition-all duration-300 active:scale-95 h-16 relative"
+                        title={`Share image on ${platform.name}`}
+                      >
+                        <div 
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-white transition-all duration-300 shadow-sm"
+                          style={{ background: platform.color }}
+                        >
+                          <platform.icon className="w-4.5 h-4.5 flex-shrink-0 text-white" />
+                        </div>
+                        <span className="text-[10px] font-bold text-[#6B7280] mt-1.5 truncate w-full text-center">
+                          {platform.name.split(' ')[0]}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
               </div>
+
+              {/* Modal Footer CTA */}
+              <div className="px-8 py-6 border-t border-slate-100 flex flex-col gap-3 bg-slate-50/50">
+                <Button 
+                  onClick={() => shareAsImage('Device Download')}
+                  disabled={isGeneratingImage}
+                  className="w-full h-14 rounded-2xl text-[16px] font-bold bg-[#111827] text-white hover:bg-black transition-all flex items-center justify-center gap-2 shadow-lg active:scale-95"
+                >
+                  {isGeneratingImage ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      Generating High-Res Image...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-5 w-5" />
+                      Download Image
+                    </>
+                  )}
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  onClick={() => setIsShareModalOpen(false)} 
+                  className="w-full h-11 rounded-2xl text-sm font-semibold text-[#6B7280] hover:bg-slate-100"
+                >
+                  Cancel
+                </Button>
+              </div>
+
             </motion.div>
-          </>
+          </div>
         )}
       </AnimatePresence>
 
@@ -1026,8 +1105,8 @@ export default function InboxPage() {
               <CheckCircle className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-bold">Link Copied to Clipboard!</p>
-              <p className="text-xs font-semibold text-slate-400">Share it directly on {copiedPlatform}</p>
+              <p className="text-sm font-bold">Share Action Successful!</p>
+              <p className="text-xs font-semibold text-slate-400">{copiedPlatform}</p>
             </div>
           </motion.div>
         )}
@@ -1053,7 +1132,7 @@ export default function InboxPage() {
               <Sparkles className="h-8 w-8 text-white" />
             </div>
             <div>
-              <p className="text-[20px] font-black text-white/70 uppercase tracking-widest leading-none mb-1.5">Anonymous Note</p>
+              <p className="text-[20px] font-black text-white/70 uppercase tracking-widest leading-none mb-1.5">Anonymous Message</p>
               <p className="text-[24px] font-bold text-white">Sent via AQA</p>
             </div>
           </div>
@@ -1066,8 +1145,8 @@ export default function InboxPage() {
                   <ShieldCheck className="h-7 w-7" />
                 </div>
                 <div>
-                  <span className="text-[24px] font-black text-[#111827] block">Anonymous</span>
-                  <span className="text-[18px] font-bold text-[#6B7280]">Received Note</span>
+                  <span className="text-[24px] font-black text-[#111827] block">Message</span>
+                  <span className="text-[18px] font-bold text-[#6B7280]">Anonymous</span>
                 </div>
               </div>
 
@@ -1144,7 +1223,7 @@ export default function InboxPage() {
               <div className="h-12 w-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/30">
                 <Sparkles className="h-6 w-6 text-white" />
               </div>
-              <p className="text-[18px] font-black text-white tracking-widest">AQA ANONYMOUS</p>
+              <p className="text-[18px] font-black text-white tracking-widest">AQA MESSAGE</p>
             </div>
             <p className="text-[16px] font-bold text-white/80">aqa.app/ask/{profile?.username}</p>
           </div>
@@ -1157,7 +1236,7 @@ export default function InboxPage() {
                   <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
-                  <span className="text-[16px] font-black text-[#111827]">Anonymous Note</span>
+                  <span className="text-[16px] font-black text-[#111827]">Message</span>
                 </div>
                 <p className="text-[26px] font-bold leading-snug text-[#111827] whitespace-pre-wrap break-words">
                   {activeShareQuestion?.isProfileShare 
