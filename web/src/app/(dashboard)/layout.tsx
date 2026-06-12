@@ -5,18 +5,15 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Inbox, Settings, Search, Bell, LogOut, Command, LifeBuoy } from 'lucide-react';
+import { Inbox, Settings, Search, Bell, LogOut, LifeBuoy, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-
-const navItems = [
-  { label: 'Inbox', icon: Inbox, href: '/inbox' },
-  { label: 'Settings', icon: Settings, href: '/settings' },
-];
+import { Button } from '@/components/ui/button';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<any>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -59,129 +56,111 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex flex-col min-h-[100dvh] bg-background text-textPrimary">
-      {/* Apple-style Floating Top Navigation */}
-      <div className="w-full px-4 pt-4 md:px-8 md:pt-6 sticky top-0 z-50">
-        <header className="h-[64px] md:h-[72px] lg:h-[80px] w-full max-w-[1280px] mx-auto bg-white/80 backdrop-blur-xl border border-border shadow-[0_4px_24px_-8px_rgba(0,0,0,0.04)] rounded-[24px] flex items-center justify-between px-6 transition-all duration-300">
-          
-          {/* Left: Logo */}
-          <div className="flex items-center gap-3 w-1/3">
-            <Link href="/inbox" className="flex items-center gap-3 group outline-none rounded-xl focus-visible:ring-2 focus-visible:ring-info transition-transform active:scale-95">
-              <div className="h-10 w-10 bg-primary rounded-[14px] flex items-center justify-center shadow-sm">
-                <span className="text-white font-bold text-xl leading-none">A</span>
-              </div>
-              <span className="font-bold text-xl tracking-tight hidden md:block">AQA</span>
-            </Link>
-          </div>
-
-          {/* Center: Segmented Navigation */}
-          <nav className="hidden md:flex items-center justify-center bg-surface-secondary p-1 rounded-full border border-border shadow-inner">
-            {navItems.map((item) => {
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "relative px-6 py-2 text-[15px] font-semibold transition-colors outline-none rounded-full focus-visible:ring-2 focus-visible:ring-info",
-                    isActive ? "text-textPrimary" : "text-textSecondary hover:text-textPrimary"
-                  )}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="top-nav-active"
-                      className="absolute inset-0 bg-white rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.05)] border border-border/50"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2">
-                    {item.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Right: Actions & Profile */}
-          <div className="flex items-center justify-end gap-3 w-1/3">
-            <button className="hidden lg:flex items-center gap-3 h-10 px-4 rounded-[14px] bg-surface-secondary border border-border text-textSecondary hover:text-textPrimary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info shadow-sm hover:shadow-md">
-              <Search className="h-4 w-4" />
-              <span className="text-[14px] font-medium">Search commands</span>
-              <kbd className="ml-4 flex h-5 items-center gap-1 rounded bg-white px-1.5 font-mono text-[11px] font-bold text-textSecondary shadow-sm border border-border">
-                <Command className="h-3 w-3" /> K
-              </kbd>
-            </button>
-            
-            <button className="relative h-10 w-10 flex items-center justify-center rounded-[14px] text-textSecondary hover:text-textPrimary hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info active:scale-95">
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-info rounded-full ring-2 ring-white" />
-            </button>
-
-            {/* Profile Dropdown */}
-            <div className="relative" ref={dropdownRef}>
-              <button 
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex items-center gap-2 h-10 pl-1 pr-3 rounded-full hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info active:scale-95"
-              >
-                <Avatar className="h-8 w-8 border border-border shadow-sm">
-                  <AvatarImage src={profile?.avatar_url} className="object-cover" />
-                  <AvatarFallback className="bg-textPrimary text-white text-xs font-bold">
-                    {profile?.username?.[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              </button>
-
-              <AnimatePresence>
-                {isDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 12, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                    transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-                    className="absolute right-0 top-full mt-3 w-72 bg-white rounded-[24px] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.12)] border border-border overflow-hidden z-50 p-2"
-                  >
-                    <div className="p-4 bg-surface-secondary rounded-[16px] mb-2 flex items-center gap-3">
-                      <Avatar className="h-10 w-10 border border-white shadow-sm">
-                        <AvatarImage src={profile?.avatar_url} className="object-cover" />
-                        <AvatarFallback className="bg-primary text-white text-sm font-bold">
-                          {profile?.username?.[0]?.toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-bold text-[15px] truncate text-textPrimary">{profile?.display_name || profile?.username}</p>
-                        <p className="text-[13px] font-medium text-textSecondary truncate">@{profile?.username}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      <Link 
-                        href="/settings" 
-                        onClick={() => setIsDropdownOpen(false)}
-                        className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary rounded-[14px] transition-colors"
-                      >
-                        <Settings className="h-5 w-5" /> Settings & Profile
-                      </Link>
-                      <button 
-                        className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary rounded-[14px] transition-colors"
-                      >
-                        <LifeBuoy className="h-5 w-5" /> Help & Support
-                      </button>
-                    </div>
-                    
-                    <div className="mt-2 pt-2 border-t border-border">
-                      <button 
-                        onClick={() => { setIsDropdownOpen(false); handleLogout(); }}
-                        className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-danger hover:bg-danger/10 rounded-[14px] transition-colors"
-                      >
-                        <LogOut className="h-5 w-5" /> Sign Out
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+      {/* Full-width Top Navigation */}
+      <header className="sticky top-0 z-50 h-[72px] lg:h-[80px] w-full bg-white/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 md:px-8 transition-all duration-300">
+        
+        {/* Left: Logo */}
+        <div className="flex items-center gap-3 w-auto md:w-1/3">
+          <Link href="/inbox" className="flex items-center gap-3 group outline-none rounded-xl focus-visible:ring-2 focus-visible:ring-info transition-transform active:scale-95">
+            <div className="h-10 w-10 bg-primary rounded-[14px] flex items-center justify-center shadow-sm">
+              <span className="text-white font-bold text-xl leading-none">A</span>
             </div>
+            <span className="font-bold text-xl tracking-tight hidden md:block">AQA</span>
+          </Link>
+        </div>
+
+        {/* Center: Removed old nav, can be empty or hold search on desktop */}
+        <div className="hidden md:flex items-center justify-center flex-1">
+          <button 
+            onClick={() => setIsSearchOpen(true)}
+            className="flex items-center gap-3 h-11 w-full max-w-md px-4 rounded-[16px] bg-surface-secondary border border-border text-textSecondary hover:text-textPrimary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info shadow-sm hover:shadow-md"
+          >
+            <Search className="h-5 w-5 text-textSecondary" />
+            <span className="text-[15px] font-medium flex-1 text-left">Search messages...</span>
+          </button>
+        </div>
+
+        {/* Right: Actions & Profile */}
+        <div className="flex items-center justify-end gap-3 w-auto md:w-1/3">
+          
+          <button 
+            onClick={() => setIsSearchOpen(true)}
+            className="md:hidden relative h-10 w-10 flex items-center justify-center rounded-[14px] text-textSecondary hover:text-textPrimary hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info active:scale-95"
+          >
+            <Search className="h-5 w-5" />
+          </button>
+          
+          <button className="relative h-10 w-10 flex items-center justify-center rounded-[14px] text-textSecondary hover:text-textPrimary hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info active:scale-95">
+            <Bell className="h-5 w-5" />
+            <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-info rounded-full ring-2 ring-white" />
+          </button>
+
+          {/* Profile Dropdown Trigger */}
+          <div className="relative" ref={dropdownRef}>
+            <button 
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="flex items-center gap-3 h-12 pl-1.5 pr-4 rounded-[16px] hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info active:scale-95"
+            >
+              <Avatar className="h-9 w-9 border border-border shadow-sm">
+                <AvatarImage src={profile?.avatar_url} className="object-cover" />
+                <AvatarFallback className="bg-primary text-white text-sm font-bold">
+                  {profile?.username?.[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="hidden sm:flex flex-col items-start text-left">
+                <span className="text-[13px] font-bold text-textPrimary leading-none mb-0.5">{profile?.display_name || profile?.username}</span>
+                <span className="text-[11px] font-semibold text-primary leading-none">@{profile?.username}</span>
+              </div>
+            </button>
+
+            <AnimatePresence>
+              {isDropdownOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                  transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+                  className="absolute right-0 top-full mt-3 w-64 bg-white rounded-[24px] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.12)] border border-border overflow-hidden z-50 p-2"
+                >
+                  <div className="space-y-1">
+                    <Link 
+                      href="/profile" 
+                      onClick={() => setIsDropdownOpen(false)}
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary rounded-[14px] transition-colors"
+                    >
+                      <Avatar className="h-5 w-5">
+                        <AvatarFallback className="bg-textPrimary text-white text-[10px]">P</AvatarFallback>
+                      </Avatar>
+                      Profile
+                    </Link>
+                    <Link 
+                      href="/settings" 
+                      onClick={() => setIsDropdownOpen(false)}
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary rounded-[14px] transition-colors"
+                    >
+                      <Settings className="h-5 w-5" /> Settings
+                    </Link>
+                    <button 
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary rounded-[14px] transition-colors"
+                    >
+                      <LifeBuoy className="h-5 w-5" /> Help
+                    </button>
+                  </div>
+                  
+                  <div className="mt-2 pt-2 border-t border-border">
+                    <button 
+                      onClick={() => { setIsDropdownOpen(false); handleLogout(); }}
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-danger hover:bg-danger/10 rounded-[14px] transition-colors"
+                    >
+                      <LogOut className="h-5 w-5" /> Sign Out
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </header>
-      </div>
+        </div>
+      </header>
 
       {/* Main Content Area */}
       <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 md:px-8 pt-8 pb-32">
@@ -195,9 +174,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </motion.div>
       </main>
 
-      {/* Mobile Bottom Navigation - Replaced Sidebar for Mobile */}
+      {/* Mobile Bottom Navigation */}
       <nav className="md:hidden fixed bottom-6 left-4 right-4 z-50 bg-white/90 backdrop-blur-xl border border-border shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-[24px] flex items-center justify-around px-2 py-2">
-        {navItems.map((item) => {
+        {[
+          { label: 'Inbox', icon: Inbox, href: '/inbox' },
+          { label: 'Profile', icon: UserCircleIcon, href: '/profile' },
+          { label: 'Settings', icon: Settings, href: '/settings' },
+        ].map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link
@@ -217,6 +200,67 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           );
         })}
       </nav>
+
+      {/* Search Popup Overlay */}
+      <AnimatePresence>
+        {isSearchOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60]"
+              onClick={() => setIsSearchOpen(false)}
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: -20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: -20 }}
+              transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+              className="fixed top-[15vh] left-1/2 -translate-x-1/2 w-full max-w-2xl bg-white rounded-[24px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] border border-border z-[70] overflow-hidden"
+            >
+              <div className="flex items-center px-4 py-4 border-b border-border">
+                <Search className="h-6 w-6 text-textSecondary ml-2" />
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder="Search messages..."
+                  className="flex-1 bg-transparent border-none outline-none px-4 text-lg font-medium text-textPrimary placeholder:text-textSecondary"
+                />
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => setIsSearchOpen(false)}>
+                  <X className="h-5 w-5 text-textSecondary" />
+                </Button>
+              </div>
+              <div className="p-8 text-center text-textSecondary bg-surface-secondary">
+                <p className="font-medium">Type to search your inbox...</p>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
+  );
+}
+
+// Minimal icon since it's not imported above
+function UserCircleIcon(props: any) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="10" r="3" />
+      <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" />
+    </svg>
   );
 }
