@@ -464,14 +464,16 @@ export default function InboxPage() {
           }
         }
         
-        // 3. Always download the image file on desktop for easy attachments / drag-and-drop
-        const image = canvas.toDataURL("image/png");
-        const link = document.createElement('a');
-        link.href = image;
-        link.download = activeShareQuestion?.isProfileShare 
-          ? `aqa-profile-${profile?.username}.png`
-          : `aqa-reply-${activeShareQuestion?.id}.png`;
-        link.click();
+        // 3. Download the image file ONLY if selected Device Download
+        if (platformName === 'Device Download') {
+          const image = canvas.toDataURL("image/png");
+          const link = document.createElement('a');
+          link.href = image;
+          link.download = activeShareQuestion?.isProfileShare 
+            ? `aqa-profile-${profile?.username}.png`
+            : `aqa-reply-${activeShareQuestion?.id}.png`;
+          link.click();
+        }
         
         // 4. Open social media share URL intent if available
         if (platform && platform.shareUrl) {
@@ -485,8 +487,8 @@ export default function InboxPage() {
           toastMsg = 'Image downloaded successfully!';
         } else {
           toastMsg = copiedToClipboard 
-            ? `${platformName} (Image copied & downloaded! Drag or Ctrl+V to attach on social)`
-            : `${platformName} (Image downloaded! Attach it in the social tab)`;
+            ? `${platformName} (Image copied! Paste Ctrl+V in the social tab to attach)`
+            : `${platformName} (Social sharing opened!)`;
         }
         setCopiedPlatform(toastMsg);
         setTimeout(() => setCopiedPlatform(null), 4500);
