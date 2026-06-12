@@ -432,6 +432,14 @@ export default function InboxPage() {
     return matchesSearch;
   });
 
+  // Determines column classes based on the number of filtered questions to keep few notes centered nicely
+  const getMasonryColumnClass = (count: number) => {
+    if (count === 1) return "columns-1 max-w-xl mx-auto w-full";
+    if (count === 2) return "columns-1 sm:columns-2 max-w-4xl mx-auto w-full gap-6";
+    if (count === 3) return "columns-1 sm:columns-2 lg:columns-3 max-w-6xl mx-auto w-full gap-6";
+    return "columns-1 sm:columns-2 lg:columns-3 xl:columns-4 min-[1600px]:columns-5 min-[2200px]:columns-6 w-full gap-6";
+  };
+
   return (
     <div className="w-full pb-20 px-2 md:px-6 relative">
       
@@ -623,7 +631,7 @@ export default function InboxPage() {
         </div>
       </div>
 
-      {/* 4. Received Messages Grid (Pure Flexbox wrapping - layout-safe, no empty columns spacing bug) */}
+      {/* 4. Received Messages Grid (Native CSS Columns Masonry - wraps side-by-side, items sized dynamically by content) */}
       {filteredQuestions.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-white/60 backdrop-blur-md rounded-[32px] border border-slate-100 shadow-xl max-w-2xl mx-auto">
           <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-[#7C3AED]/10 rounded-[32px] flex items-center justify-center mb-6 animate-bounce">
@@ -641,7 +649,7 @@ export default function InboxPage() {
           </Button>
         </div>
       ) : (
-        <div className="flex flex-wrap -mx-3 w-full">
+        <div className={cn(getMasonryColumnClass(filteredQuestions.length))}>
           <AnimatePresence mode="popLayout">
             {filteredQuestions.map((q) => {
               const isLiked = !!likedMessages[q.id];
@@ -653,13 +661,13 @@ export default function InboxPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-                  className="w-full sm:w-1/2 lg:w-1/3 xl:w-1/4 min-[1600px]:w-1/5 min-[2200px]:w-1/6 px-3 mb-6 shrink-0"
+                  className="inline-block w-full break-inside-avoid mb-6 shrink-0"
                   onViewportEnter={() => markAsRead(q.id)}
                 >
                   <Card 
                     onClick={() => markAsRead(q.id)}
                     className={cn(
-                      "relative border h-full transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-white hover:-translate-y-1 hover:shadow-xl",
+                      "relative border transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-white hover:-translate-y-1 hover:shadow-xl",
                       !q.is_read 
                         ? "border-primary/20 shadow-[0_10px_35px_-8px_rgba(79,70,229,0.15)] bg-gradient-to-b from-white to-[#F8F9FF]" 
                         : "border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.02)] bg-white"
@@ -694,7 +702,7 @@ export default function InboxPage() {
                       </div>
                     </div>
 
-                    {/* Content (Fully Visible, No Truncation) */}
+                    {/* Content (Fully Visible, sized dynamically by its text) */}
                     <div className="flex-1 mb-8">
                       <p className="text-[17px] leading-[1.7] text-[#111827] font-medium whitespace-pre-wrap break-words selection:bg-primary/20">
                         {q.message}
