@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { MessageSquare, Clock, Trash2, Reply, MoreHorizontal, ExternalLink, Copy, CheckCircle, ShieldCheck } from 'lucide-react';
+import { MessageSquare, Clock, Trash2, ExternalLink, Copy, CheckCircle, Instagram, Twitter, Facebook, Bell, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -23,7 +23,7 @@ export default function InboxPage() {
 
       const [profileRes, questionsRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', user.id).single(),
-        supabase.from('questions').select('*, replies(*)').eq('receiver_id', user.id).order('created_at', { ascending: false })
+        supabase.from('questions').select('*').eq('receiver_id', user.id).order('created_at', { ascending: false })
       ]);
 
       if (profileRes.data) setProfile(profileRes.data);
@@ -39,12 +39,42 @@ export default function InboxPage() {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'questions' }, (payload) => {
         setQuestions((prev) => [payload.new, ...prev]);
       })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'questions' }, (payload) => {
+        setQuestions((prev) => prev.map(q => q.id === payload.new.id ? payload.new : q));
+      })
       .subscribe();
 
     return () => {
       supabase.removeChannel(subscription);
     };
   }, [supabase]);
+
+  const markAllAsRead = async () => {
+    if (!profile) return;
+    const unreadIds = questions.filter(q => !q.is_read).map(q => q.id);
+    if (unreadIds.length === 0) return;
+
+    // Optimistic UI update
+    setQuestions(prev => prev.map(q => ({ ...q, is_read: true })));
+
+    await supabase
+      .from('questions')
+      .update({ is_read: true })
+      .in('id', unreadIds);
+  };
+
+  const markAsRead = async (id: string) => {
+    const q = questions.find(q => q.id === id);
+    if (!q || q.is_read) return;
+
+    setQuestions(prev => prev.map(item => item.id === id ? { ...item, is_read: true } : item));
+    await supabase.from('questions').update({ is_read: true }).eq('id', id);
+  };
+
+  const deleteMessage = async (id: string) => {
+    setQuestions(prev => prev.filter(q => q.id !== id));
+    await supabase.from('questions').delete().eq('id', id);
+  };
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'aqaw.vercel.app';
   const shareLink = `${appUrl.replace(/^https?:\/\//, '')}/ask/${profile?.username}`;
@@ -72,47 +102,99 @@ export default function InboxPage() {
   return (
     <div className="space-y-8 pb-12">
       
-      {/* Page Header Area */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-display mb-2">Inbox</h1>
-          <p className="text-body">You have {unreadCount} unread message{unreadCount !== 1 ? 's' : ''}.</p>
-        </div>
-      </div>
+      {/* Unread Alert Banner */}
+      <AnimatePresence>
+        {unreadCount > 0 && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: 'auto' }}
+            exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+            className="bg-blue-50/80 backdrop-blur-md border border-blue-200 p-4 md:p-5 rounded-[20px] flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm"
+          >
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
+                <Bell className="h-5 w-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-[15px] font-bold text-blue-900 leading-tight">You have {unreadCount} unread message{unreadCount !== 1 ? 's' : ''}</p>
+                <p className="text-[13px] font-medium text-blue-700">Check them out below.</p>
+              </div>
+            </div>
+            <Button 
+              onClick={markAllAsRead} 
+              variant="outline" 
+              className="w-full sm:w-auto h-10 px-6 rounded-full border-blue-300 text-blue-700 hover:bg-blue-100 hover:border-blue-400 font-semibold bg-white"
+            >
+              <CheckCircle className="h-4 w-4 mr-2" /> Mark all as read
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Shareable Link Context Control */}
-      <Card className="aqa-card bg-white p-6">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex-1 w-full flex items-center gap-3 px-4 py-3 bg-background rounded-xl border border-border">
-            <ExternalLink className="h-4 w-4 text-textSecondary shrink-0" />
-            <span className="font-mono text-[14px] text-textPrimary truncate">{shareLink}</span>
+      {/* Share Section Redesign */}
+      <Card className="aqa-card bg-white p-6 md:p-8 overflow-visible">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="h-8 w-8 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600">
+            <ExternalLink className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-h3">Your unique link</h2>
+            <p className="text-caption">Share this everywhere to receive anonymous messages.</p>
+          </div>
+        </div>
+
+        <div className="flex flex-col md:flex-row items-center gap-4 mb-6">
+          <div className="flex-1 w-full flex items-center gap-3 px-5 py-4 bg-background rounded-2xl border border-border">
+            <span className="font-mono text-[15px] font-medium text-textPrimary truncate">{shareLink}</span>
           </div>
           <Button
             size="lg"
-            variant="default"
-            className="w-full sm:w-auto h-[44px] rounded-xl px-8"
+            className="w-full md:w-auto h-[54px] rounded-2xl px-10 font-bold shadow-md shadow-primary/20"
             onClick={copyToClipboard}
           >
             {copied ? (
-              <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4" /> Copied</span>
+              <span className="flex items-center gap-2"><CheckCircle className="h-5 w-5" /> Copied</span>
             ) : (
-              <span className="flex items-center gap-2"><Copy className="h-4 w-4" /> Copy Link</span>
+              <span className="flex items-center gap-2"><Copy className="h-5 w-5" /> Copy Link</span>
             )}
           </Button>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <a 
+            href={`https://twitter.com/intent/tweet?text=Send%20me%20anonymous%20messages!&url=https://${shareLink}`} 
+            target="_blank" rel="noopener noreferrer"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-black text-white font-semibold hover:bg-black/80 transition-colors shadow-sm"
+          >
+            <Twitter className="h-4 w-4 fill-current" /> X (Twitter)
+          </a>
+          <a 
+            href={`https://www.facebook.com/sharer/sharer.php?u=https://${shareLink}`} 
+            target="_blank" rel="noopener noreferrer"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[#1877F2] text-white font-semibold hover:bg-[#1877F2]/90 transition-colors shadow-sm"
+          >
+            <Facebook className="h-4 w-4 fill-current" /> Facebook
+          </a>
+          <button 
+            onClick={copyToClipboard}
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white font-semibold hover:opacity-90 transition-opacity shadow-sm"
+          >
+            <Instagram className="h-4 w-4" /> Instagram
+          </button>
         </div>
       </Card>
 
       {/* Message Feed */}
       {questions.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="h-16 w-16 bg-white rounded-full shadow-sm border border-border flex items-center justify-center mb-6">
+          <div className="h-20 w-20 bg-white rounded-full shadow-sm border border-border flex items-center justify-center mb-6">
             <MessageSquare className="h-8 w-8 text-textSecondary" />
           </div>
           <h3 className="text-h2 mb-2">No messages yet</h3>
           <p className="text-body max-w-sm">Share your link on social media to start receiving anonymous feedback.</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <AnimatePresence mode="popLayout">
             {questions.map((q) => (
               <motion.div
@@ -122,76 +204,71 @@ export default function InboxPage() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+                onViewportEnter={() => markAsRead(q.id)} // Mark as read when it comes into view
               >
-                <Card className={cn(
-                  "aqa-card aqa-card-hover group relative p-6",
-                  !q.is_read ? "border-info/30 shadow-[0_0_0_1px_rgba(37,99,235,0.1)]" : ""
-                )}>
-                  {!q.is_read && (
-                    <div className="absolute top-6 left-0 w-1 h-6 bg-info rounded-r-full" />
+                <Card 
+                  onClick={() => markAsRead(q.id)}
+                  className={cn(
+                    "aqa-card overflow-hidden transition-all duration-300",
+                    !q.is_read ? "border-primary/20 shadow-[0_8px_30px_-4px_rgba(79,70,229,0.15)] bg-gradient-to-b from-white to-primary/[0.02]" : "bg-white"
                   )}
-                  
-                  <div className="flex flex-col sm:flex-row gap-6">
-                    {/* Message Content */}
-                    <div className="flex-1 space-y-4">
-                      <div className="flex items-center gap-3">
-                        <span className="px-2.5 py-1 bg-background text-textPrimary text-[12px] font-semibold rounded-md border border-border">
-                          {q.category || 'General'}
-                        </span>
-                        <div className="flex items-center gap-1.5 text-caption">
-                          <Clock className="h-3.5 w-3.5" />
-                          {formatDistanceToNow(new Date(q.created_at), { addSuffix: true })}
+                >
+                  <CardContent className="p-0">
+                    <div className="p-6 md:p-8 space-y-5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className={cn(
+                            "px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase",
+                            q.category === 'Funny' ? "bg-amber-100 text-amber-700" :
+                            q.category === 'Love' ? "bg-rose-100 text-rose-700" :
+                            q.category === 'Work' ? "bg-emerald-100 text-emerald-700" :
+                            "bg-blue-100 text-blue-700"
+                          )}>
+                            {q.category || 'General'}
+                          </div>
+                          <div className="flex items-center gap-1.5 text-caption">
+                            <Clock className="h-3.5 w-3.5" />
+                            {formatDistanceToNow(new Date(q.created_at), { addSuffix: true })}
+                          </div>
                         </div>
-                        {!q.is_read && (
-                          <span className="text-[12px] font-semibold text-info flex items-center gap-1.5 ml-1">
-                            <span className="h-1.5 w-1.5 bg-info rounded-full animate-pulse" /> New
-                          </span>
-                        )}
+                        
+                        <div className="flex items-center gap-2">
+                          {!q.is_read && (
+                            <span className="flex items-center gap-1.5 px-2.5 py-1 bg-primary text-white text-[11px] font-bold rounded-full">
+                              New
+                            </span>
+                          )}
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-textSecondary hover:bg-danger/10 hover:text-danger rounded-full"
+                            onClick={(e) => { e.stopPropagation(); deleteMessage(q.id); }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                       
-                      <p className="text-[18px] sm:text-[20px] font-medium leading-relaxed text-textPrimary max-w-3xl">
-                        {q.message}
-                      </p>
-
-                      {/* Reply Box (If exists) */}
-                      {q.replies && q.replies.length > 0 && (
-                        <div className="mt-4 p-4 bg-background rounded-xl border border-border">
-                          <p className="text-label mb-1 flex items-center gap-2">
-                            <Reply className="h-3.5 w-3.5" /> Your Reply
-                          </p>
-                          <p className="text-body text-textPrimary">{q.replies[0].reply}</p>
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Desktop Actions */}
-                    <div className="hidden sm:flex flex-col justify-start items-end gap-2 border-l border-border pl-6">
-                      <Button variant="outline" size="sm" className="w-full justify-start">
-                        <Reply className="h-4 w-4 mr-2" /> Reply
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-textSecondary hover:text-danger">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-textSecondary">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </div>
-
-                    {/* Mobile Actions */}
-                    <div className="flex sm:hidden items-center justify-between pt-4 border-t border-border w-full">
-                      <div className="flex items-center gap-1.5 text-success text-[12px] font-semibold bg-success/10 px-2 py-1 rounded-md">
-                         <ShieldCheck className="h-3.5 w-3.5" /> Verified
+                      <div className="relative">
+                        <MessageSquare className="absolute -left-2 -top-2 h-10 w-10 text-primary/[0.03] rotate-180 pointer-events-none" />
+                        <p className="text-[18px] md:text-[22px] font-medium leading-relaxed text-[#111827] whitespace-pre-wrap relative z-10 pl-2 border-l-[3px] border-primary/20">
+                          {q.message}
+                        </p>
                       </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" className="h-8 rounded-lg">
-                          <Reply className="h-3.5 w-3.5 mr-1.5" /> Reply
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-textSecondary">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
+                      
+                      <div className="flex justify-end pt-2">
+                        {q.is_read ? (
+                          <div className="flex items-center gap-1.5 text-success text-[12px] font-semibold">
+                            <Eye className="h-3.5 w-3.5" /> Viewed
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5 text-textSecondary text-[12px] font-medium">
+                            <Eye className="h-3.5 w-3.5" /> Tap to mark viewed
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </div>
+                  </CardContent>
                 </Card>
               </motion.div>
             ))}
