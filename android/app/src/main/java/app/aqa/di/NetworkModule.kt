@@ -15,7 +15,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = "https://your-project.supabase.co/" // Replace with actual URL
+    private const val BASE_URL = "https://dfoougtclwbalrfmaevs.supabase.co/"
 
     @Provides
     @Singleton
