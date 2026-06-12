@@ -432,14 +432,6 @@ export default function InboxPage() {
     return matchesSearch;
   });
 
-  // Determines column classes based on the number of filtered questions to keep few notes centered nicely
-  const getMasonryColumnClass = (count: number) => {
-    if (count === 1) return "columns-1 max-w-xl mx-auto w-full";
-    if (count === 2) return "columns-1 sm:columns-2 max-w-4xl mx-auto w-full gap-6";
-    if (count === 3) return "columns-1 sm:columns-2 lg:columns-3 max-w-6xl mx-auto w-full gap-6";
-    return "columns-1 sm:columns-2 lg:columns-3 xl:columns-4 min-[1600px]:columns-5 min-[2200px]:columns-6 w-full gap-6";
-  };
-
   return (
     <div className="w-full pb-20 px-2 md:px-6 relative">
       
@@ -631,7 +623,7 @@ export default function InboxPage() {
         </div>
       </div>
 
-      {/* 4. Received Messages Grid (Native CSS Columns Masonry - wraps side-by-side, items sized dynamically by content) */}
+      {/* 4. Received Messages Grid (Pure CSS Grid with items-start layout - no column stacking or empty margin bugs) */}
       {filteredQuestions.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-white/60 backdrop-blur-md rounded-[32px] border border-slate-100 shadow-xl max-w-2xl mx-auto">
           <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-[#7C3AED]/10 rounded-[32px] flex items-center justify-center mb-6 animate-bounce">
@@ -649,7 +641,7 @@ export default function InboxPage() {
           </Button>
         </div>
       ) : (
-        <div className={cn(getMasonryColumnClass(filteredQuestions.length))}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1600px]:grid-cols-5 min-[2200px]:grid-cols-6 gap-6 w-full items-start">
           <AnimatePresence mode="popLayout">
             {filteredQuestions.map((q) => {
               const isLiked = !!likedMessages[q.id];
@@ -661,7 +653,7 @@ export default function InboxPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-                  className="inline-block w-full break-inside-avoid mb-6 shrink-0"
+                  className="w-full shrink-0"
                   onViewportEnter={() => markAsRead(q.id)}
                 >
                   <Card 
