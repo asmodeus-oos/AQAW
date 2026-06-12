@@ -177,29 +177,29 @@ export default function AskPage() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.4 }}
-                  className="relative -mt-16"
+                  className="relative pt-20"
                 >
-                  {/* Profile Header Block */}
-                  <div className="flex items-end gap-6 mb-8">
+                  {/* Centered Profile Header Block */}
+                  <div className="absolute -top-16 left-1/2 -translate-x-1/2">
                     <Avatar className="h-32 w-32 border-[6px] border-white shadow-md bg-white">
                       <AvatarImage src={profile.avatar_url} className="object-cover" />
                       <AvatarFallback className="text-4xl font-black bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
                         {profile.display_name?.[0] || profile.username?.[0]}
                       </AvatarFallback>
                     </Avatar>
-                    
-                    <div className="pb-2">
-                      <h1 className="text-3xl font-black tracking-tighter text-[#0F172A] leading-none mb-3">
-                        {profile.display_name}
-                      </h1>
-                      <div className="flex items-center gap-2">
-                        <span className="px-4 py-1.5 bg-[#EEF2FF] text-primary text-[13px] font-bold rounded-full">
-                          @{profile.username}
-                        </span>
-                        <span className="px-4 py-1.5 bg-amber-50 text-amber-600 text-[13px] font-bold rounded-full">
-                          Receiver
-                        </span>
-                      </div>
+                  </div>
+                  
+                  <div className="text-center mb-10 mt-4">
+                    <h1 className="text-3xl font-black tracking-tighter text-[#0F172A] leading-none mb-3">
+                      {profile.display_name}
+                    </h1>
+                    <div className="flex items-center justify-center gap-2">
+                      <span className="px-4 py-1.5 bg-[#EEF2FF] text-primary text-[13px] font-bold rounded-full">
+                        @{profile.username}
+                      </span>
+                      <span className="px-4 py-1.5 bg-amber-50 text-amber-600 text-[13px] font-bold rounded-full">
+                        Receiver
+                      </span>
                     </div>
                   </div>
 
