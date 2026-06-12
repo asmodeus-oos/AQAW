@@ -115,7 +115,10 @@ const getStoryMessageStyle = (messageText: string, hasReply: boolean) => {
   let fontSize = 'text-[14px]';
   let padding = 'p-4.5';
   
-  if (len > 350) {
+  if (len > 450) {
+    fontSize = hasReply ? 'text-[7px]' : 'text-[8px]';
+    padding = 'p-1.5';
+  } else if (len > 350) {
     fontSize = hasReply ? 'text-[8px]' : 'text-[9px]';
     padding = 'p-2';
   } else if (len > 220) {
@@ -131,11 +134,16 @@ const getStoryMessageStyle = (messageText: string, hasReply: boolean) => {
   return { fontSize, padding };
 };
 
-const getStoryReplyStyle = (replyText: string) => {
+const getStoryReplyStyle = (replyText: string, messageLength: number) => {
   const len = replyText.length;
-  if (len > 80) return 'text-[8px] px-2.5 py-1.5';
-  if (len > 40) return 'text-[10px] px-3 py-2';
-  return 'text-[12.5px] px-3.5 py-2.5';
+  if (messageLength > 350) {
+    if (len > 80) return 'text-[7px] px-2 py-1 rounded-lg';
+    if (len > 40) return 'text-[8.5px] px-2.5 py-1.5 rounded-lg';
+    return 'text-[10px] px-3 py-2 rounded-xl';
+  }
+  if (len > 80) return 'text-[8px] px-2.5 py-1.5 rounded-lg';
+  if (len > 40) return 'text-[10px] px-3 py-2 rounded-xl';
+  return 'text-[12.5px] px-3.5 py-2.5 rounded-2xl';
 };
 
 const getExportStoryMessageStyle = (messageText: string, hasReply: boolean) => {
@@ -143,7 +151,10 @@ const getExportStoryMessageStyle = (messageText: string, hasReply: boolean) => {
   let fontSize = 'text-[36px]';
   let padding = 'p-10';
   
-  if (len > 350) {
+  if (len > 450) {
+    fontSize = hasReply ? 'text-[13px]' : 'text-[15px]';
+    padding = 'p-3';
+  } else if (len > 350) {
     fontSize = hasReply ? 'text-[15px]' : 'text-[17px]';
     padding = 'p-4';
   } else if (len > 220) {
@@ -159,8 +170,13 @@ const getExportStoryMessageStyle = (messageText: string, hasReply: boolean) => {
   return { fontSize, padding };
 };
 
-const getExportStoryReplyStyle = (replyText: string) => {
+const getExportStoryReplyStyle = (replyText: string, messageLength: number) => {
   const len = replyText.length;
+  if (messageLength > 350) {
+    if (len > 80) return 'text-[13px] p-3 rounded-[12px]';
+    if (len > 40) return 'text-[16px] p-4 rounded-[14px]';
+    return 'text-[19px] p-4.5 rounded-[16px]';
+  }
   if (len > 80) return 'text-[15px] p-4 rounded-[16px]';
   if (len > 40) return 'text-[19px] p-5 rounded-[20px]';
   return 'text-[24px] p-6 rounded-[28px]';
@@ -171,27 +187,35 @@ const getPostMessageStyle = (messageText: string, hasReply: boolean) => {
   let fontSize = 'text-[14px]';
   let padding = 'p-3';
   
-  if (len > 350) {
-    fontSize = hasReply ? 'text-[8.5px]' : 'text-[10px]';
+  if (len > 450) {
+    fontSize = hasReply ? 'text-[7px]' : 'text-[8.5px]';
+    padding = 'p-1.5';
+  } else if (len > 350) {
+    fontSize = hasReply ? 'text-[8px]' : 'text-[10px]';
     padding = 'p-2';
   } else if (len > 220) {
-    fontSize = hasReply ? 'text-[10px]' : 'text-[11.5px]';
+    fontSize = hasReply ? 'text-[9.5px]' : 'text-[11.5px]';
     padding = 'p-2.5';
   } else if (len > 120) {
-    fontSize = hasReply ? 'text-[12px]' : 'text-[13.5px]';
+    fontSize = hasReply ? 'text-[11.5px]' : 'text-[13.5px]';
     padding = 'p-3';
   } else if (len > 60) {
-    fontSize = hasReply ? 'text-[15px]' : 'text-[16.5px]';
+    fontSize = hasReply ? 'text-[14.5px]' : 'text-[16.5px]';
     padding = 'p-3.5';
   }
   return { fontSize, padding };
 };
 
-const getPostReplyStyle = (replyText: string) => {
+const getPostReplyStyle = (replyText: string, messageLength: number) => {
   const len = replyText.length;
-  if (len > 80) return 'text-[8.5px] px-2.5 py-1.5';
-  if (len > 40) return 'text-[10px] px-3 py-2';
-  return 'text-[12.5px] px-3.5 py-2.5';
+  if (messageLength > 350) {
+    if (len > 80) return 'text-[7.5px] px-2 py-1 rounded-lg';
+    if (len > 40) return 'text-[8.5px] px-2.5 py-1.5 rounded-lg';
+    return 'text-[10px] px-3 py-2 rounded-xl';
+  }
+  if (len > 80) return 'text-[8.5px] px-2.5 py-1.5 rounded-lg';
+  if (len > 40) return 'text-[10px] px-3 py-2 rounded-xl';
+  return 'text-[12.5px] px-3.5 py-2.5 rounded-2xl';
 };
 
 const getExportPostMessageStyle = (messageText: string, hasReply: boolean) => {
@@ -199,7 +223,10 @@ const getExportPostMessageStyle = (messageText: string, hasReply: boolean) => {
   let fontSize = 'text-[36px]';
   let padding = 'p-10';
   
-  if (len > 350) {
+  if (len > 450) {
+    fontSize = hasReply ? 'text-[18px]' : 'text-[22px]';
+    padding = 'p-4';
+  } else if (len > 350) {
     fontSize = hasReply ? 'text-[21px]' : 'text-[25px]';
     padding = 'p-5';
   } else if (len > 220) {
@@ -215,8 +242,13 @@ const getExportPostMessageStyle = (messageText: string, hasReply: boolean) => {
   return { fontSize, padding };
 };
 
-const getExportPostReplyStyle = (replyText: string) => {
+const getExportPostReplyStyle = (replyText: string, messageLength: number) => {
   const len = replyText.length;
+  if (messageLength > 350) {
+    if (len > 80) return 'text-[18px] px-5 py-2.5 rounded-[12px]';
+    if (len > 40) return 'text-[21px] px-6 py-3 rounded-[14px]';
+    return 'text-[24px] px-8 py-4 rounded-[18px]';
+  }
   if (len > 80) return 'text-[20px] px-6 py-3 rounded-[16px]';
   if (len > 40) return 'text-[25px] px-8 py-4 rounded-[20px]';
   return 'text-[32px] px-10 py-5 rounded-[24px]';
@@ -1004,7 +1036,7 @@ export default function InboxPage() {
                         : activeShareQuestion?.message || '',
                       !activeShareQuestion?.isProfileShare && replyText.trim().length > 0
                     );
-                    const storyReplyClass = getStoryReplyStyle(replyText);
+                    const storyReplyClass = getStoryReplyStyle(replyText, activeShareQuestion?.message?.length || 0);
                     return (
                       <div 
                         className="w-full max-w-[280px] aspect-[9/16] rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
@@ -1071,7 +1103,7 @@ export default function InboxPage() {
                         : activeShareQuestion?.message || '',
                       !activeShareQuestion?.isProfileShare && replyText.trim().length > 0
                     );
-                    const postReplyClass = getPostReplyStyle(replyText);
+                    const postReplyClass = getPostReplyStyle(replyText, activeShareQuestion?.message?.length || 0);
                     return (
                       <div 
                         className="w-full max-w-[280px] aspect-square rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
@@ -1491,7 +1523,7 @@ export default function InboxPage() {
                 : activeShareQuestion?.message || '',
               !activeShareQuestion?.isProfileShare && replyText.trim().length > 0
             );
-            const expStoryReplyClass = getExportStoryReplyStyle(replyText);
+            const expStoryReplyClass = getExportStoryReplyStyle(replyText, activeShareQuestion?.message?.length || 0);
             return (
               <div className="flex flex-col gap-8 items-center justify-center z-10 flex-1 w-full">
                 <div className={cn("w-[600px] bg-white rounded-[32px] shadow-[0_20px_60px_-10px_rgba(0,0,0,0.1)] border border-white/20 flex flex-col relative", expStoryMsgStyle.padding)}>
@@ -1600,7 +1632,7 @@ export default function InboxPage() {
                 : activeShareQuestion?.message || '',
               !activeShareQuestion?.isProfileShare && replyText.trim().length > 0
             );
-            const expPostReplyClass = getExportPostReplyStyle(replyText);
+            const expPostReplyClass = getExportPostReplyStyle(replyText, activeShareQuestion?.message?.length || 0);
             return (
               <div className="flex flex-col gap-8 items-center justify-center z-10 flex-1 my-4 w-full">
                 <div className={cn("w-[94%] bg-white rounded-[32px] shadow-lg border border-white/10 flex flex-col relative", expPostMsgStyle.padding)}>
