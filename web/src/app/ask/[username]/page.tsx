@@ -232,10 +232,10 @@ export default function AskPage() {
                       onClick={handleEmpty}
                       disabled={!message}
                       className={cn(
-                        "h-16 w-16 rounded-full flex items-center justify-center border-2 transition-all active:scale-95 shrink-0",
+                        "h-16 w-16 rounded-full flex items-center justify-center transition-all active:scale-95 shrink-0 shadow-sm",
                         message 
-                          ? "border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300" 
-                          : "border-slate-100 text-slate-300 cursor-not-allowed opacity-50"
+                          ? "bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-600 hover:shadow-md border border-red-100" 
+                          : "bg-[#F8FAFC] text-slate-300 cursor-not-allowed border border-slate-100"
                       )}
                       aria-label="Empty message"
                     >
