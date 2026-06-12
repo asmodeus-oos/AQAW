@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #F5F7FA;
+  --foreground: #111827;
+  --card: #FFFFFF;
+  --card-foreground: #111827;
+  --popover: #FFFFFF;
+  --popover-foreground: #111827;
+  --primary: #111827;
+  --primary-foreground: #F5F7FA;
+  --secondary: #6B7280;
+  --secondary-foreground: #111827;
+  --muted: #E5E7EB;
+  --muted-foreground: #6B7280;
+  --accent: #3B82F6;
+  --accent-foreground: #FFFFFF;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --border: #E5E7EB;
+  --input: #E5E7EB;
+  --ring: #111827;
+  --radius: 16px;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sf-pro), Inter, sans-serif;
+}
+
+@layer components {
+  .card-premium {
+    @apply bg-white rounded-card shadow-soft border border-border;
+  }
+  
+  .btn-premium {
+    @apply rounded-button px-6 py-3 font-medium transition-all active:scale-95 hover:-translate-y-0.5;
+  }
+  
+  .input-premium {
+    @apply rounded-input border-border focus:ring-2 focus:ring-accent outline-none px-4 py-3;
+  }
+}
