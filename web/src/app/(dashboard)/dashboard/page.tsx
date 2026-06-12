@@ -29,10 +29,12 @@ export default function DashboardPage() {
     fetchData();
   }, [supabase]);
 
-  const shareLink = `aqa.app/ask/${profile?.username}`;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'aqaw.vercel.app';
+  const shareLink = `${appUrl.replace(/^https?:\/\//, '')}/ask/${profile?.username}`;
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(`https://${shareLink}`);
+    const fullUrl = appUrl.startsWith('http') ? `${appUrl}/ask/${profile?.username}` : `https://${appUrl}/ask/${profile?.username}`;
+    navigator.clipboard.writeText(fullUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
