@@ -1295,6 +1295,17 @@ export default function InboxPage() {
                       </button>
                     ))}
                   </div>
+
+                  {/* Image Copied Tip Callout Alert */}
+                  <div className="p-4 bg-emerald-50/50 border border-emerald-100/80 rounded-2xl flex items-start gap-3 shadow-sm mt-3">
+                    <CheckCircle className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+                    <div className="text-left">
+                      <p className="text-xs font-extrabold text-emerald-950">Image Copied to Clipboard!</p>
+                      <p className="text-[10px] font-semibold text-emerald-800 leading-relaxed mt-0.5">
+                        Paste (<kbd className="bg-emerald-100 px-1 py-0.5 rounded text-[9px] font-mono">Ctrl+V</kbd> or long-press) directly in the opened social tab to attach and share your card image!
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Download and Cancel CTAs (Redesigned with animations, padding, and hover actions) */}
