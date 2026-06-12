@@ -27,7 +27,6 @@ import {
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import Masonry from 'react-masonry-css';
 import html2canvas from 'html2canvas';
 
 // Custom Social Icon Components for high-fidelity branding
@@ -38,7 +37,7 @@ const XIcon = (props: any) => (
 );
 
 const InstagramIcon = (props: any) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
     <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
@@ -235,7 +234,6 @@ export default function InboxPage() {
     const shareText = `💬 Send me anonymous questions on AQA! Ask me anything here:`;
 
     if (platform.name === 'Instagram') {
-      // For Instagram, we launch the story/card customizer
       handleProfileShareSetup();
     } else if (platform.name === 'Copy Link') {
       copyToClipboard();
@@ -243,7 +241,6 @@ export default function InboxPage() {
       const url = platform.shareUrl(fullUrl, shareText);
       window.open(url, '_blank', 'noopener,noreferrer');
     } else {
-      // Discord, Snapchat, Messenger fallback: copy link and show custom toast
       navigator.clipboard.writeText(fullUrl);
       setCopiedPlatform(platform.name);
       setTimeout(() => setCopiedPlatform(null), 3000);
@@ -265,7 +262,6 @@ export default function InboxPage() {
     
     setIsGeneratingImage(true);
     try {
-      // High quality png render with CORS bypass
       const canvas = await html2canvas(exportEl, {
         scale: 2,
         backgroundColor: null,
@@ -344,7 +340,6 @@ export default function InboxPage() {
     {
       name: 'Snapchat',
       color: '#FFFC00',
-      textColor: '#000000',
       icon: SnapchatIcon
     },
     {
@@ -359,7 +354,6 @@ export default function InboxPage() {
     }
   ];
 
-  // Beautiful layout skeletons
   if (loading) {
     return (
       <div className="w-full pb-20 px-4 md:px-8">
@@ -425,15 +419,6 @@ export default function InboxPage() {
   }
 
   const unreadCount = questions.filter(q => !q.is_read).length;
-
-  const masonryBreakpoints = {
-    default: 6,
-    2200: 5,
-    1600: 4,
-    1200: 3,
-    900: 2,
-    640: 1
-  };
 
   const filteredQuestions = questions.filter(q => {
     const matchesSearch = q.message.toLowerCase().includes(searchQuery.toLowerCase());
@@ -558,26 +543,24 @@ export default function InboxPage() {
             </div>
           </div>
 
-          {/* Right: Quick Social Grid */}
+          {/* Right: Quick Social Grid (Clean icon button row, no names, big logos, no crushing) */}
           <div className="lg:col-span-6 space-y-4">
             <h3 className="text-lg font-extrabold tracking-tight text-[#111827]">Quick Share Socials</h3>
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            <div className="flex flex-wrap gap-3.5 items-center justify-start w-full">
               {sharePlatforms.map((platform) => {
                 return (
                   <button
                     key={platform.name}
                     onClick={() => handlePlatformShare(platform)}
-                    className="group flex flex-col items-center justify-center p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all duration-300 active:scale-95 h-20 relative overflow-hidden"
+                    className="group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-[22px] text-white transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-1 active:scale-95 shrink-0 overflow-hidden"
+                    style={{ background: platform.color }}
+                    title={platform.name}
                   >
-                    <div 
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:scale-110"
-                      style={{ background: platform.color }}
-                    >
-                      <platform.icon className="h-5 w-5" />
-                    </div>
-                    <span className="text-[12px] font-bold text-[#111827] mt-2 group-hover:text-primary transition-colors">
-                      {platform.name}
-                    </span>
+                    {/* Subtle hover overlay */}
+                    <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-300" />
+                    
+                    {/* Explicitly sized SVG icon (flex-shrink-0 to prevent vertical crushing) */}
+                    <platform.icon className="w-7 h-7 sm:w-8 sm:h-8 flex-shrink-0 text-white transition-transform duration-300 group-hover:scale-110" />
                   </button>
                 );
               })}
@@ -640,7 +623,7 @@ export default function InboxPage() {
         </div>
       </div>
 
-      {/* 4. Received Messages Grid (Pinterest Masonry) */}
+      {/* 4. Received Messages Grid (Pure Flexbox wrapping - layout-safe, no empty columns spacing bug) */}
       {filteredQuestions.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-white/60 backdrop-blur-md rounded-[32px] border border-slate-100 shadow-xl max-w-2xl mx-auto">
           <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-[#7C3AED]/10 rounded-[32px] flex items-center justify-center mb-6 animate-bounce">
@@ -658,11 +641,7 @@ export default function InboxPage() {
           </Button>
         </div>
       ) : (
-        <Masonry
-          breakpointCols={masonryBreakpoints}
-          className="flex w-auto -ml-6"
-          columnClassName="pl-6 bg-clip-padding"
-        >
+        <div className="flex flex-wrap -mx-3 w-full">
           <AnimatePresence mode="popLayout">
             {filteredQuestions.map((q) => {
               const isLiked = !!likedMessages[q.id];
@@ -674,13 +653,13 @@ export default function InboxPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-                  className="mb-6"
+                  className="w-full sm:w-1/2 lg:w-1/3 xl:w-1/4 min-[1600px]:w-1/5 min-[2200px]:w-1/6 px-3 mb-6 shrink-0"
                   onViewportEnter={() => markAsRead(q.id)}
                 >
                   <Card 
                     onClick={() => markAsRead(q.id)}
                     className={cn(
-                      "relative border transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-white hover:-translate-y-1 hover:shadow-xl",
+                      "relative border h-full transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-white hover:-translate-y-1 hover:shadow-xl",
                       !q.is_read 
                         ? "border-primary/20 shadow-[0_10px_35px_-8px_rgba(79,70,229,0.15)] bg-gradient-to-b from-white to-[#F8F9FF]" 
                         : "border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.02)] bg-white"
@@ -773,7 +752,7 @@ export default function InboxPage() {
               );
             })}
           </AnimatePresence>
-        </Masonry>
+        </div>
       )}
 
       {/* 5. Custom Image Share Modal / Instagram Customizer */}
