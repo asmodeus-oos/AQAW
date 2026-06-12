@@ -163,7 +163,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 md:px-8 pt-8 pb-32">
+      <main className={cn(
+        "flex-1 w-full pt-8 pb-32 px-4 md:px-8",
+        pathname === '/inbox' ? "max-w-none" : "max-w-[1280px] mx-auto"
+      )}>
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 15 }}

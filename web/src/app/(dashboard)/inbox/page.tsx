@@ -2,32 +2,151 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/lib/supabase';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { MessageSquare, Clock, Trash2, Reply, MoreHorizontal, ExternalLink, Copy, CheckCircle, ShieldCheck, Heart, Share, Sparkles, Loader2 } from 'lucide-react';
+import { 
+  MessageSquare, 
+  Trash2, 
+  Reply, 
+  ExternalLink, 
+  Copy, 
+  CheckCircle, 
+  ShieldCheck, 
+  Heart, 
+  Share, 
+  Sparkles, 
+  Loader2, 
+  Link2, 
+  Search, 
+  X as CloseIcon, 
+  Download,
+  Flame,
+  Star
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import Masonry from 'react-masonry-css';
-
-// Import html2canvas to generate shareable images
 import html2canvas from 'html2canvas';
+
+// Custom Social Icon Components for high-fidelity branding
+const XIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+
+const InstagramIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+  </svg>
+);
+
+const FacebookIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+  </svg>
+);
+
+const BlueskyIcon = (props: any) => (
+  <svg viewBox="0 0 512 512" fill="currentColor" {...props}>
+    <path d="M111.8 62.2C170.2 105.9 233 189.7 256 224c23-34.3 85.8-118.1 144.2-161.8C448.5 26.1 512 40.7 512 99.7c0 23.3-15.1 155.6-24.1 190.2-13.4 51.5-62.1 66.2-110.3 56.6-43-8.6-105.3-25.2-121.6-29.4-16.3 4.2-78.6 20.8-121.6 29.4-48.2 9.6-96.9-5.1-110.3-56.6C15.1 255.4 0 123 0 99.7c0-59 63.5-73.6 111.8-37.5zM256 320c17.7 0 32 14.3 32 32v12.8c0 47-38.3 85.1-85.3 85.1-10.4 0-20.7-3.9-28.7-10.8L144 416H96v-48h160z" />
+  </svg>
+);
+
+const ThreadsIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm2.146 13.916c-.462.193-.974.316-1.52.365-.183.017-.367.025-.55.025-2.072 0-3.72-1.396-3.72-3.564 0-2.203 1.637-3.612 3.821-3.612 1.488 0 2.584.779 2.584 1.834 0 .746-.462 1.258-1.107 1.258-.33 0-.61-.174-.727-.471l-.107-.29c-.198-.53-.562-.845-1.124-.845-.893 0-1.554.811-1.554 1.954 0 1.093.62 1.888 1.48 1.888.52 0 .934-.24 1.157-.646.124-.223.23-.554.23-1.018V9.123h1.124v3.13c0 2.658-1.545 4.314-3.87 4.314-2.827 0-4.945-1.921-4.945-4.78 0-3.048 2.24-5.118 5.482-5.118 3.125 0 5.143 1.954 5.176 4.67-.025 3.031-1.745 5.093-4.225 5.093-.24 0-.472-.016-.695-.049z" />
+  </svg>
+);
+
+const WhatsAppIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.18 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.97C16.59 2.028 14.11 1.002 11.99 1.002c-5.436 0-9.859 4.37-9.863 9.8c0 1.902.5 3.754 1.458 5.378L2.52 21.053l4.127-1.899zm11.758-5.326c-.328-.164-1.945-.96-2.245-1.07-.3-.109-.519-.164-.738.164-.219.329-.848 1.07-1.039 1.29-.19.219-.382.246-.71.082-1.128-.567-2.128-1.156-2.92-2.527-.208-.36.208-.335.596-.712.3-.29.382-.41.574-.683.19-.274.096-.519-.048-.683-.144-.164-1.285-3.093-1.757-4.227-.46-.1.109-.82-.246-1.15-.328-.33-.656-.33-.875-.33-.219-.01-.47-.01-.738-.01-.268 0-.705.109-1.07.502-.364.393-1.39 1.356-1.39 3.308 0 1.952 1.42 3.837 1.62 4.11.2 2.73 1.258 4.167 2.766 4.82.784.34 1.396.543 1.875.696.885.28 1.69.24 2.327.145.71-.106 2.19-.894 2.5-1.76.31-.865.31-1.609.218-1.76-.092-.15-.328-.242-.656-.406z" />
+  </svg>
+);
+
+const TelegramIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-1-.65-.35-1 .22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.38-.49 1.07-.76 4.17-1.82 6.96-3.02 8.35-3.59 3.96-1.62 4.78-1.9 5.32-1.9.12 0 .38.03.55.17.14.12.18.28.2.45-.02.07 0 .15-.02.22z" />
+  </svg>
+);
+
+const MessengerIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 2C6.36 2 2 6.13 2 11.4c0 2.9 1.31 5.52 3.4 7.23V22l3.24-1.78c1.04.29 2.16.45 3.36.45 5.64 0 10-4.13 10-9.4S17.64 2 12 2zm1.2 12.5L10.5 11.7l-4.1 3.2 4.5-4.8 2.7 2.8 4.1-3.2-4.5 4.8z" />
+  </svg>
+);
+
+const LinkedInIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z" />
+  </svg>
+);
+
+const DiscordIcon = (props: any) => (
+  <svg viewBox="0 0 127.14 96.36" fill="currentColor" {...props}>
+    <path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.95,54.65,1,77.53a105.53,105.53,0,0,0,32,16.29,80.7,80.7,0,0,0,6.85-11.19,68.44,68.44,0,0,1-10.85-5.22c.91-.67,1.8-1.37,2.65-2.1a75.14,75.14,0,0,0,62.82,0c.85.73,1.74,1.43,2.65,2.1a68.7,68.7,0,0,1-10.85,5.22,80.74,80.74,0,0,0,6.85,11.19,105.37,105.37,0,0,0,32-16.29C129.24,48.26,123.32,25.43,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.9,46,53.9,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.14,46,96.14,53,91,65.69,84.69,65.69Z" />
+  </svg>
+);
+
+const SnapchatIcon = (props: any) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 2c-.93 0-1.81.16-2.58.45C6.72 3.39 4.5 5.86 4.5 9.07c0 1.25.32 2.37.89 3.28.18.29.28.62.28.96 0 1.35-1.09 2.05-2.45 2.05-.18 0-.35-.02-.52-.06-.5-.12-.91.27-.91.78 0 .43.29.8.69.95.83.31 1.77.5 2.77.56.24.01.45.16.53.39.46 1.31 1.62 2.35 3.07 2.76.73.2 1.48.29 2.22.31.25.01.5.01.76.01s.51 0 .76-.01c.74-.02 1.49-.11 2.22-.31 1.45-.41 2.61-1.45 3.07-2.76.08-.23.29-.38.53-.39 1-.06 1.94-.25 2.77-.56.4-.15.69-.52.69-.95 0-.51-.41-.9-.91-.78-.17.04-.34.06-.52.06-1.36 0-2.45-.7-2.45-2.05 0-.34.1-.67.28-.96.57-.91.89-2.03.89-3.28 0-3.21-2.22-5.68-4.92-6.62C13.81 2.16 12.93 2 12 2z" />
+  </svg>
+);
+
+// Gradient presets for sharing card creation
+const GRADIENTS = [
+  { name: 'Sunset Glow', class: 'from-pink-500 via-rose-500 to-amber-500', text: 'text-white' },
+  { name: 'Midnight Neon', class: 'from-indigo-900 via-purple-900 to-pink-800', text: 'text-white' },
+  { name: 'Cyberpunk', class: 'from-violet-600 via-fuchsia-600 to-cyan-500', text: 'text-white' },
+  { name: 'Mint Breeze', class: 'from-emerald-400 via-teal-500 to-cyan-600', text: 'text-white' },
+  { name: 'Minimal Ink', class: 'from-slate-900 via-slate-800 to-black', text: 'text-white' },
+  { name: 'Sweet Candy', class: 'from-pink-300 via-purple-300 to-indigo-400', text: 'text-slate-900' },
+  { name: 'Glass Ice', class: 'from-white via-slate-50 to-slate-100 border border-slate-200', text: 'text-slate-900' }
+];
 
 export default function InboxPage() {
   const [profile, setProfile] = useState<any>(null);
   const [questions, setQuestions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
-  
-  // Share Card States
+  const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
+
+  // Filter States
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'liked'>('all');
+  const [likedMessages, setLikedMessages] = useState<Record<string, boolean>>({});
+
+  // Share Card Creator States
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [activeShareQuestion, setActiveShareQuestion] = useState<any>(null);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
-  const shareCardRef = useRef<HTMLDivElement>(null);
+  const [shareFormat, setShareFormat] = useState<'story' | 'post'>('story');
+  const [replyText, setReplyText] = useState('');
+  const [selectedGradient, setSelectedGradient] = useState(0);
 
+  const exportStoryRef = useRef<HTMLDivElement>(null);
+  const exportPostRef = useRef<HTMLDivElement>(null);
   const supabase = createClient();
 
+  // Load favorites from local storage
+  useEffect(() => {
+    const saved = localStorage.getItem('aqa_liked_messages');
+    if (saved) {
+      try {
+        setLikedMessages(JSON.parse(saved));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }, []);
+
+  // Fetch initial notes & profile details
   useEffect(() => {
     const fetchInitialData = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -46,6 +165,7 @@ export default function InboxPage() {
 
     fetchInitialData();
 
+    // Listen to real-time additions & updates in Supabase
     const subscription = supabase
       .channel('inbox_changes')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'questions' }, (payload) => {
@@ -61,6 +181,7 @@ export default function InboxPage() {
     };
   }, [supabase]);
 
+  // Database operations
   const markAllAsRead = async () => {
     if (!profile) return;
     const unreadIds = questions.filter(q => !q.is_read).map(q => q.id);
@@ -83,26 +204,20 @@ export default function InboxPage() {
     await supabase.from('questions').delete().eq('id', id);
   };
 
-  const handleShareClick = (question: any) => {
-    setActiveShareQuestion(question);
-    setIsShareModalOpen(true);
+  const toggleLike = (id: string) => {
+    setLikedMessages(prev => {
+      const updated = { ...prev, [id]: !prev[id] };
+      localStorage.setItem('aqa_liked_messages', JSON.stringify(updated));
+      return updated;
+    });
   };
 
-  const downloadShareImage = async () => {
-    if (!shareCardRef.current) return;
-    setIsGeneratingImage(true);
-    try {
-      const canvas = await html2canvas(shareCardRef.current, { scale: 2, backgroundColor: null });
-      const image = canvas.toDataURL("image/png");
-      const link = document.createElement('a');
-      link.href = image;
-      link.download = `aqa-message-${activeShareQuestion.id}.png`;
-      link.click();
-    } catch (err) {
-      console.error("Failed to generate image", err);
-    } finally {
-      setIsGeneratingImage(false);
-    }
+  const handleShareClick = (question: any) => {
+    setReplyText('');
+    setSelectedGradient(0);
+    setShareFormat('story');
+    setActiveShareQuestion(question);
+    setIsShareModalOpen(true);
   };
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'aqaw.vercel.app';
@@ -115,15 +230,196 @@ export default function InboxPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handlePlatformShare = (platform: any) => {
+    const fullUrl = appUrl.startsWith('http') ? `${appUrl}/ask/${profile?.username}` : `https://${appUrl}/ask/${profile?.username}`;
+    const shareText = `💬 Send me anonymous questions on AQA! Ask me anything here:`;
+
+    if (platform.name === 'Instagram') {
+      // For Instagram, we launch the story/card customizer
+      handleProfileShareSetup();
+    } else if (platform.name === 'Copy Link') {
+      copyToClipboard();
+    } else if (platform.shareUrl) {
+      const url = platform.shareUrl(fullUrl, shareText);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
+      // Discord, Snapchat, Messenger fallback: copy link and show custom toast
+      navigator.clipboard.writeText(fullUrl);
+      setCopiedPlatform(platform.name);
+      setTimeout(() => setCopiedPlatform(null), 3000);
+    }
+  };
+
+  const handleProfileShareSetup = () => {
+    setReplyText('');
+    setSelectedGradient(0);
+    setShareFormat('story');
+    setActiveShareQuestion({ isProfileShare: true });
+    setIsShareModalOpen(true);
+  };
+
+  // Export card creator image generator
+  const downloadShareImage = async () => {
+    const exportEl = shareFormat === 'story' ? exportStoryRef.current : exportPostRef.current;
+    if (!exportEl) return;
+    
+    setIsGeneratingImage(true);
+    try {
+      // High quality png render with CORS bypass
+      const canvas = await html2canvas(exportEl, {
+        scale: 2,
+        backgroundColor: null,
+        logging: false,
+        useCORS: true,
+        allowTaint: true
+      });
+      const image = canvas.toDataURL("image/png");
+      const link = document.createElement('a');
+      link.href = image;
+      const filename = activeShareQuestion?.isProfileShare 
+        ? `aqa-profile-${profile?.username}.png`
+        : `aqa-reply-${activeShareQuestion?.id}.png`;
+      link.download = filename;
+      link.click();
+    } catch (err) {
+      console.error("Failed to generate image", err);
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  };
+
+  const sharePlatforms = [
+    {
+      name: 'Instagram',
+      color: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
+      icon: InstagramIcon
+    },
+    {
+      name: 'X / Twitter',
+      color: '#000000',
+      icon: XIcon,
+      shareUrl: (url: string, text: string) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`
+    },
+    {
+      name: 'Threads',
+      color: '#000000',
+      icon: ThreadsIcon,
+      shareUrl: (url: string, text: string) => `https://threads.net/intent/post?text=${encodeURIComponent(text + " " + url)}`
+    },
+    {
+      name: 'WhatsApp',
+      color: '#25D366',
+      icon: WhatsAppIcon,
+      shareUrl: (url: string, text: string) => `https://api.whatsapp.com/send?text=${encodeURIComponent(text + " " + url)}`
+    },
+    {
+      name: 'Telegram',
+      color: '#0088cc',
+      icon: TelegramIcon,
+      shareUrl: (url: string, text: string) => `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`
+    },
+    {
+      name: 'Bluesky',
+      color: '#0285FF',
+      icon: BlueskyIcon,
+      shareUrl: (url: string, text: string) => `https://bsky.app/intent/compose?text=${encodeURIComponent(text + " " + url)}`
+    },
+    {
+      name: 'Facebook',
+      color: '#1877F2',
+      icon: FacebookIcon,
+      shareUrl: (url: string, text: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+    },
+    {
+      name: 'LinkedIn',
+      color: '#0A66C2',
+      icon: LinkedInIcon,
+      shareUrl: (url: string, text: string) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`
+    },
+    {
+      name: 'Discord',
+      color: '#5865F2',
+      icon: DiscordIcon
+    },
+    {
+      name: 'Snapchat',
+      color: '#FFFC00',
+      textColor: '#000000',
+      icon: SnapchatIcon
+    },
+    {
+      name: 'Messenger',
+      color: 'linear-gradient(45deg, #006AFF 0%, #00E4FF 100%)',
+      icon: MessengerIcon
+    },
+    {
+      name: 'Copy Link',
+      color: '#6B7280',
+      icon: Link2
+    }
+  ];
+
+  // Beautiful layout skeletons
   if (loading) {
     return (
-      <div className="w-full">
-         <div className="h-40 w-full bg-white/50 rounded-[32px] animate-pulse border border-border mb-8" />
-         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-           {[1, 2, 3, 4, 5, 6].map((i) => (
-             <div key={i} className="h-64 bg-white/50 rounded-[24px] animate-pulse border border-border" />
-           ))}
-         </div>
+      <div className="w-full pb-20 px-4 md:px-8">
+        {/* Header Skeleton */}
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-8 mb-12 animate-pulse">
+          <div className="flex items-center gap-6">
+            <div className="h-20 w-20 bg-slate-200 rounded-full" />
+            <div className="space-y-2">
+              <div className="h-8 w-48 bg-slate-200 rounded-lg" />
+              <div className="h-5 w-24 bg-slate-200 rounded-lg" />
+            </div>
+          </div>
+          <div className="flex gap-4">
+            <div className="h-16 w-32 bg-slate-200 rounded-2xl" />
+            <div className="h-16 w-32 bg-slate-200 rounded-2xl" />
+            <div className="h-16 w-32 bg-slate-200 rounded-2xl" />
+          </div>
+        </div>
+
+        {/* Link Card Skeleton */}
+        <div className="h-44 w-full bg-slate-200 rounded-[32px] animate-pulse mb-12" />
+
+        {/* Feed Control Skeleton */}
+        <div className="flex justify-between items-center mb-8">
+          <div className="h-8 w-36 bg-slate-200 rounded-lg" />
+          <div className="h-10 w-80 bg-slate-200 rounded-full" />
+        </div>
+
+        {/* Grid Skeleton */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
+            <div key={i} className="bg-white border border-slate-100 rounded-[28px] p-6 flex flex-col gap-6 animate-pulse">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-9 w-9 bg-slate-200 rounded-full" />
+                  <div className="space-y-1">
+                    <div className="h-3 w-16 bg-slate-200 rounded" />
+                    <div className="h-2 w-12 bg-slate-200 rounded" />
+                  </div>
+                </div>
+                <div className="h-3 w-16 bg-slate-200 rounded" />
+              </div>
+              <div className="space-y-2 flex-1">
+                <div className="h-4 w-full bg-slate-200 rounded" />
+                <div className="h-4 w-5/6 bg-slate-200 rounded" />
+                <div className="h-4 w-4/6 bg-slate-200 rounded" />
+              </div>
+              <div className="pt-4 border-t border-slate-100 flex justify-between items-center">
+                <div className="flex gap-2">
+                  <div className="h-8 w-8 bg-slate-200 rounded-full" />
+                  <div className="h-8 w-8 bg-slate-200 rounded-full" />
+                </div>
+                <div className="flex gap-2">
+                  <div className="h-8 w-16 bg-slate-200 rounded-full" />
+                  <div className="h-8 w-16 bg-slate-200 rounded-full" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -131,62 +427,234 @@ export default function InboxPage() {
   const unreadCount = questions.filter(q => !q.is_read).length;
 
   const masonryBreakpoints = {
-    default: 4,
-    1440: 3,
-    1024: 2,
-    768: 1
+    default: 6,
+    2200: 5,
+    1600: 4,
+    1200: 3,
+    900: 2,
+    640: 1
   };
 
+  const filteredQuestions = questions.filter(q => {
+    const matchesSearch = q.message.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    if (filterTab === 'unread') {
+      return matchesSearch && !q.is_read;
+    }
+    if (filterTab === 'liked') {
+      return matchesSearch && !!likedMessages[q.id];
+    }
+    return matchesSearch;
+  });
+
   return (
-    <div className="w-full pb-20">
+    <div className="w-full pb-20 px-2 md:px-6 relative">
       
-      {/* 1. Universal Top Controls & Link Card */}
-      <div className="flex flex-col gap-6 mb-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* 1. Hero Section & Stats */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-8 mb-12">
+        <div className="flex items-center gap-6">
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-tr from-[#4F46E5] to-[#7C3AED] rounded-full blur-md opacity-75 group-hover:opacity-100 transition duration-500 animate-pulse" />
+            <Avatar className="h-20 w-20 border-4 border-white shadow-xl relative z-10 transition-transform duration-300 group-hover:scale-105">
+              <AvatarImage src={profile?.avatar_url} className="object-cover" />
+              <AvatarFallback className="bg-gradient-to-br from-[#4F46E5] to-[#7C3AED] text-white text-3xl font-extrabold shadow-inner flex items-center justify-center">
+                {profile?.username?.[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <span className="absolute bottom-1 right-1 h-5 w-5 bg-[#10B981] rounded-full border-4 border-white z-20 shadow-md animate-bounce" />
+          </div>
+          
           <div>
-            <h1 className="text-display tracking-tighter text-[#111827]">Messages</h1>
-            <p className="text-[16px] text-[#6B7280] font-medium mt-1">
-              You have {unreadCount} unread note{unreadCount !== 1 ? 's' : ''}.
+            <div className="flex items-center gap-3">
+              <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#111827]">
+                {profile?.display_name || profile?.username}
+              </h1>
+              <span className="px-3 py-1 bg-primary/10 text-primary text-[12px] font-extrabold rounded-full uppercase tracking-wider">
+                Creator
+              </span>
+            </div>
+            <p className="text-xl text-[#6B7280] font-semibold mt-1">
+              @{profile?.username}
             </p>
           </div>
+        </div>
+
+        {/* Dynamic Glassmorphic Stats Grid */}
+        <div className="grid grid-cols-3 gap-4 xl:w-auto w-full">
+          <div className="bg-white/70 backdrop-blur-md border border-white/60 p-5 rounded-[24px] shadow-sm flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-md hover:bg-white">
+            <div className="flex items-center justify-center xl:justify-start gap-1.5 text-[#6B7280]">
+              <MessageSquare className="h-4 w-4" />
+              <span className="text-[12px] font-bold uppercase tracking-wider">Notes</span>
+            </div>
+            <span className="text-3xl font-black text-[#111827] mt-1">{questions.length}</span>
+          </div>
+          
+          <div className="bg-white/70 backdrop-blur-md border border-white/60 p-5 rounded-[24px] shadow-sm flex flex-col justify-center min-w-[120px] text-center xl:text-left relative overflow-hidden transition-all hover:shadow-md hover:bg-white">
+            {unreadCount > 0 && (
+              <span className="absolute top-3 right-3 h-2.5 w-2.5 bg-primary rounded-full animate-pulse" />
+            )}
+            <div className="flex items-center justify-center xl:justify-start gap-1.5 text-primary">
+              <Flame className="h-4 w-4 fill-primary/10 animate-bounce" />
+              <span className="text-[12px] font-bold uppercase tracking-wider">Unread</span>
+            </div>
+            <span className="text-3xl font-black text-primary mt-1">{unreadCount}</span>
+          </div>
+          
+          <div className="bg-white/70 backdrop-blur-md border border-white/60 p-5 rounded-[24px] shadow-sm flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-md hover:bg-white">
+            <div className="flex items-center justify-center xl:justify-start gap-1.5 text-[#7C3AED]">
+              <Star className="h-4 w-4 text-[#7C3AED] fill-[#7C3AED]/10" />
+              <span className="text-[12px] font-bold uppercase tracking-wider">Starred</span>
+            </div>
+            <span className="text-3xl font-black text-[#7C3AED] mt-1">
+              {Object.values(likedMessages).filter(Boolean).length}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Personal Link Card & Quick Share Section */}
+      <div className="bg-white/60 backdrop-blur-lg border border-white/80 rounded-[32px] p-8 md:p-10 shadow-xl shadow-slate-100/40 mb-12 relative overflow-hidden">
+        <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-gradient-to-tr from-primary/10 to-[#7C3AED]/15 rounded-full blur-3xl -z-10" />
+        
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Left: Copy Link Container */}
+          <div className="lg:col-span-6 space-y-6">
+            <div>
+              <h2 className="text-2xl font-black tracking-tight text-[#111827] mb-2">Personal Ask Link</h2>
+              <p className="text-[15px] font-medium text-[#6B7280]">Share this link with your audience to get anonymous messages.</p>
+            </div>
+
+            <div className="relative group">
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-[#7C3AED] rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-300" />
+              <div className="relative flex items-center justify-between bg-white border border-slate-100 rounded-2xl p-5 shadow-inner">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="h-10 w-10 bg-[#F4F6FA] rounded-xl flex items-center justify-center text-primary shrink-0">
+                    <ExternalLink className="h-5 w-5" />
+                  </div>
+                  <span className="font-mono text-lg font-bold text-[#111827] truncate select-all">
+                    {shareLink}
+                  </span>
+                </div>
+                <Button
+                  onClick={copyToClipboard}
+                  className={cn(
+                    "h-12 px-6 rounded-xl font-bold transition-all duration-300 shadow-sm active:scale-95 shrink-0 ml-4",
+                    copied 
+                      ? "bg-[#10B981] text-white hover:bg-[#10B981]" 
+                      : "bg-[#111827] text-white hover:bg-black"
+                  )}
+                >
+                  {copied ? (
+                    <span className="flex items-center gap-2">
+                      <CheckCircle className="h-5 w-5" /> Copied
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <Copy className="h-5 w-5" /> Copy
+                    </span>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Quick Social Grid */}
+          <div className="lg:col-span-6 space-y-4">
+            <h3 className="text-lg font-extrabold tracking-tight text-[#111827]">Quick Share Socials</h3>
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+              {sharePlatforms.map((platform) => {
+                return (
+                  <button
+                    key={platform.name}
+                    onClick={() => handlePlatformShare(platform)}
+                    className="group flex flex-col items-center justify-center p-3 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all duration-300 active:scale-95 h-20 relative overflow-hidden"
+                  >
+                    <div 
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white transition-all duration-300 shadow-sm group-hover:scale-110"
+                      style={{ background: platform.color }}
+                    >
+                      <platform.icon className="h-5 w-5" />
+                    </div>
+                    <span className="text-[12px] font-bold text-[#111827] mt-2 group-hover:text-primary transition-colors">
+                      {platform.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Filter Controls & Tab Headers */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex items-center gap-4">
+          <h2 className="text-2xl md:text-3xl font-black tracking-tight text-[#111827]">
+            Notes Feed
+          </h2>
           {unreadCount > 0 && (
-            <Button onClick={markAllAsRead} variant="secondary" className="h-10 px-5 rounded-full font-semibold shadow-sm">
-              <CheckCircle className="h-4 w-4 mr-2 text-success" /> Mark all read
+            <Button 
+              onClick={markAllAsRead} 
+              variant="ghost" 
+              className="h-9 px-4 rounded-full font-bold text-xs text-primary bg-primary/10 hover:bg-primary/20 hover:text-primary transition-all flex items-center gap-1.5"
+            >
+              <CheckCircle className="h-3.5 w-3.5" /> Mark all read
             </Button>
           )}
         </div>
 
-        <Card className="aqa-card p-4 md:p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex-1 w-full flex items-center gap-3 px-5 py-3.5 bg-[#F6F7F9] rounded-2xl border border-border">
-            <ExternalLink className="h-5 w-5 text-primary shrink-0" />
-            <span className="font-mono text-[15px] font-medium text-[#111827] truncate">{shareLink}</span>
+        {/* Tab & Search controls */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Filter Tabs */}
+          <div className="bg-white/60 backdrop-blur-md border border-slate-100 p-1.5 rounded-full flex gap-1 shadow-sm">
+            {(['all', 'unread', 'liked'] as const).map((tab) => {
+              const isActive = filterTab === tab;
+              return (
+                <button
+                  key={tab}
+                  onClick={() => setFilterTab(tab)}
+                  className={cn(
+                    "px-5 py-2 rounded-full text-xs font-extrabold capitalize transition-all duration-300 active:scale-95",
+                    isActive 
+                      ? "bg-[#111827] text-white shadow-sm" 
+                      : "text-[#6B7280] hover:text-[#111827] hover:bg-slate-50"
+                  )}
+                >
+                  {tab === 'all' ? 'All Notes' : tab === 'unread' ? `Unread (${unreadCount})` : 'Starred'}
+                </button>
+              );
+            })}
           </div>
-          <Button
-            size="lg"
-            className="w-full sm:w-auto h-[52px] rounded-2xl px-10 font-bold bg-[#111827] text-white hover:bg-black transition-all shadow-md active:scale-95"
-            onClick={copyToClipboard}
-          >
-            {copied ? (
-              <span className="flex items-center gap-2"><CheckCircle className="h-5 w-5" /> Copied</span>
-            ) : (
-              <span className="flex items-center gap-2"><Copy className="h-5 w-5" /> Copy Link</span>
-            )}
-          </Button>
-        </Card>
+
+          {/* Search Field */}
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
+            <input
+              type="text"
+              placeholder="Search notes..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-10 pl-11 pr-4 w-full sm:w-60 bg-white border border-slate-100 rounded-full text-sm font-semibold text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm transition-all"
+            />
+          </div>
+        </div>
       </div>
 
-      {/* 2. Masonry Feed */}
-      {questions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-32 text-center bg-white rounded-[32px] border border-border shadow-sm">
-          <div className="w-24 h-24 bg-[#F6F7F9] rounded-[24px] flex items-center justify-center mb-6">
-            <MessageSquare className="h-10 w-10 text-[#6B7280]" />
+      {/* 4. Received Messages Grid (Pinterest Masonry) */}
+      {filteredQuestions.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-white/60 backdrop-blur-md rounded-[32px] border border-slate-100 shadow-xl max-w-2xl mx-auto">
+          <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-[#7C3AED]/10 rounded-[32px] flex items-center justify-center mb-6 animate-bounce">
+            <MessageSquare className="h-10 w-10 text-primary animate-pulse" />
           </div>
-          <h3 className="text-3xl font-bold tracking-tight mb-3">No messages yet</h3>
-          <p className="text-[16px] text-[#6B7280] max-w-sm leading-relaxed">
-            Share your link on Instagram, X, or Threads to start receiving anonymous notes.
+          <h3 className="text-3xl font-black tracking-tight mb-3 text-[#111827]">Your feed is empty</h3>
+          <p className="text-[16px] font-semibold text-[#6B7280] max-w-sm leading-relaxed mb-8">
+            No notes found. Share your personal link on Instagram, X, or Threads to get anonymous notes!
           </p>
-          <Button className="mt-8 rounded-full h-12 px-8" onClick={copyToClipboard}>
-            Copy Link
+          <Button 
+            className="rounded-2xl h-14 px-8 bg-primary hover:bg-primary/95 text-white font-extrabold text-[16px] shadow-lg shadow-primary/20 active:scale-95 transition-all flex items-center gap-2" 
+            onClick={copyToClipboard}
+          >
+            <Copy className="h-5 w-5" /> Copy Personal Link
           </Button>
         </div>
       ) : (
@@ -196,78 +664,119 @@ export default function InboxPage() {
           columnClassName="pl-6 bg-clip-padding"
         >
           <AnimatePresence mode="popLayout">
-            {questions.map((q) => (
-              <motion.div
-                key={q.id}
-                layout
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-                className="mb-6"
-                onViewportEnter={() => markAsRead(q.id)}
-              >
-                <Card 
-                  onClick={() => markAsRead(q.id)}
-                  className={cn(
-                    "aqa-card aqa-card-hover group relative overflow-hidden flex flex-col p-6 sm:p-7 border transition-all duration-300",
-                    !q.is_read ? "border-primary/20 shadow-[0_4px_24px_-4px_rgba(79,70,229,0.1)] bg-[#FAFAFF]" : "border-border bg-white"
-                  )}
+            {filteredQuestions.map((q) => {
+              const isLiked = !!likedMessages[q.id];
+              return (
+                <motion.div
+                  key={q.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+                  className="mb-6"
+                  onViewportEnter={() => markAsRead(q.id)}
                 >
-                  {/* Top Area: Badge & Time */}
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-2">
-                       <div className="h-8 w-8 bg-[#F6F7F9] rounded-full flex items-center justify-center shrink-0">
-                         <ShieldCheck className="h-4 w-4 text-primary" />
-                       </div>
-                       <span className="text-[14px] font-bold text-[#111827]">Anonymous</span>
+                  <Card 
+                    onClick={() => markAsRead(q.id)}
+                    className={cn(
+                      "relative border transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-white hover:-translate-y-1 hover:shadow-xl",
+                      !q.is_read 
+                        ? "border-primary/20 shadow-[0_10px_35px_-8px_rgba(79,70,229,0.15)] bg-gradient-to-b from-white to-[#F8F9FF]" 
+                        : "border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.02)] bg-white"
+                    )}
+                  >
+                    {/* Glowing Accent for Unread Notes */}
+                    {!q.is_read && (
+                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-1 bg-gradient-to-r from-primary to-[#7C3AED] rounded-full" />
+                    )}
+                    
+                    {/* Header */}
+                    <div className="flex items-center justify-between mb-6">
+                      <div className="flex items-center gap-2.5">
+                        <div className={cn(
+                          "h-9 w-9 rounded-full flex items-center justify-center shrink-0 shadow-inner",
+                          !q.is_read ? "bg-primary/10 text-primary" : "bg-slate-100 text-[#6B7280]"
+                        )}>
+                          <ShieldCheck className="h-4.5 w-4.5" />
+                        </div>
+                        <div>
+                          <span className="text-sm font-extrabold text-[#111827] block leading-none mb-0.5">Anonymous</span>
+                          <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">Received Note</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {!q.is_read && (
+                          <span className="h-2 w-2 bg-primary rounded-full animate-ping shadow-[0_0_8px_rgba(79,70,229,0.6)]" />
+                        )}
+                        <span className="text-[12px] font-bold text-[#6B7280]">
+                          {formatDistanceToNow(new Date(q.created_at), { addSuffix: true })}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {!q.is_read && (
-                         <span className="h-2 w-2 bg-primary rounded-full animate-pulse shadow-[0_0_8px_rgba(79,70,229,0.6)]" />
-                      )}
-                      <span className="text-[13px] font-medium text-[#6B7280]">
-                        {formatDistanceToNow(new Date(q.created_at), { addSuffix: true })}
-                      </span>
+
+                    {/* Content (Fully Visible, No Truncation) */}
+                    <div className="flex-1 mb-8">
+                      <p className="text-[17px] leading-[1.7] text-[#111827] font-medium whitespace-pre-wrap break-words selection:bg-primary/20">
+                        {q.message}
+                      </p>
                     </div>
-                  </div>
-                  
-                  {/* Message Content (No Truncation) */}
-                  <div className="flex-1 mb-8">
-                    <p className="text-[16px] leading-[1.6] text-[#111827] font-medium whitespace-pre-wrap break-words">
-                      {q.message}
-                    </p>
-                  </div>
-                  
-                  {/* Action Area */}
-                  <div className="pt-4 border-t border-[#F6F7F9] flex items-center justify-between mt-auto">
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-danger/10 hover:text-danger text-[#6B7280] transition-colors" onClick={(e) => { e.stopPropagation(); deleteMessage(q.id); }}>
-                        <Trash2 className="h-5 w-5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full hover:bg-[#F6F7F9] text-[#6B7280] transition-colors">
-                        <Heart className="h-5 w-5" />
-                      </Button>
+
+                    {/* Actions */}
+                    <div className="pt-5 border-t border-slate-50 flex items-center justify-between mt-auto">
+                      <div className="flex gap-1.5">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-10 w-10 rounded-full hover:bg-danger/10 hover:text-danger text-[#6B7280] transition-colors" 
+                          onClick={(e) => { e.stopPropagation(); deleteMessage(q.id); }}
+                          title="Delete Note"
+                        >
+                          <Trash2 className="h-5 w-5" />
+                        </Button>
+                        <motion.button 
+                          whileTap={{ scale: 0.8 }}
+                          onClick={(e) => { e.stopPropagation(); toggleLike(q.id); }}
+                          className={cn(
+                            "h-10 w-10 rounded-full flex items-center justify-center transition-all duration-300",
+                            isLiked 
+                              ? "bg-rose-50 text-rose-500 shadow-sm" 
+                              : "hover:bg-slate-50 text-[#6B7280]"
+                          )}
+                          title="Favorite Note"
+                        >
+                          <Heart className={cn("h-5 w-5 transition-transform", isLiked && "fill-rose-500 scale-110")} />
+                        </motion.button>
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <Button 
+                          onClick={(e) => { e.stopPropagation(); handleShareClick(q); }}
+                          variant="outline" 
+                          className="h-10 rounded-full px-5 font-bold text-xs border-slate-100 text-[#111827] hover:bg-slate-50 hover:border-slate-200 transition-all flex items-center gap-1.5"
+                        >
+                          <Reply className="h-4 w-4 text-[#6B7280]" />
+                          Reply
+                        </Button>
+                        <Button 
+                          onClick={(e) => { e.stopPropagation(); handleShareClick(q); }} 
+                          variant="default" 
+                          className="h-10 rounded-full px-5 font-bold text-xs bg-primary text-white hover:bg-primary-dark shadow-sm hover:shadow active:scale-95 transition-all flex items-center gap-1.5"
+                        >
+                          <Share className="h-4 w-4" />
+                          Share
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" className="h-10 rounded-full px-5 font-semibold text-[14px] border-border text-[#111827] hover:bg-[#F6F7F9]">
-                        <Reply className="h-4 w-4 mr-2 text-[#6B7280]" />
-                        Reply
-                      </Button>
-                      <Button onClick={(e) => { e.stopPropagation(); handleShareClick(q); }} variant="default" className="h-10 rounded-full px-5 font-semibold text-[14px] bg-primary text-white hover:bg-primary/90 shadow-sm">
-                        <Share className="h-4 w-4 mr-2" />
-                        Share
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
+                  </Card>
+                </motion.div>
+              );
+            })}
           </AnimatePresence>
         </Masonry>
       )}
 
-      {/* 3. Viral Share Modal */}
+      {/* 5. Custom Image Share Modal / Instagram Customizer */}
       <AnimatePresence>
         {isShareModalOpen && activeShareQuestion && (
           <>
@@ -282,66 +791,455 @@ export default function InboxPage() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[500px] z-[110] p-4 md:p-0"
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[550px] z-[110] p-4 md:p-0 overflow-y-auto max-h-[95vh]"
             >
-              <div className="bg-[#F6F7F9] rounded-[32px] shadow-2xl border border-white/50 overflow-hidden flex flex-col">
+              <div className="bg-white rounded-[32px] shadow-2xl border border-slate-100 overflow-hidden flex flex-col">
                 
-                {/* The exportable Canvas Area */}
-                <div className="p-8 pb-4 flex justify-center bg-[#F6F7F9]">
-                  <div 
-                    ref={shareCardRef}
-                    className="w-full bg-white rounded-[24px] shadow-[0_8px_30px_rgba(0,0,0,0.08)] overflow-hidden relative"
-                  >
-                     {/* Open Graph Style Background Pattern */}
-                     <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-br from-primary via-purple-500 to-pink-500 opacity-10" />
-                     
-                     <div className="p-8 relative z-10">
-                        <div className="flex items-center gap-3 mb-8">
-                           <div className="h-10 w-10 bg-primary rounded-xl flex items-center justify-center shadow-md shadow-primary/20">
-                             <Sparkles className="h-5 w-5 text-white" />
-                           </div>
-                           <div>
-                             <p className="text-[12px] font-bold text-primary uppercase tracking-widest leading-none mb-1">Anonymous Note</p>
-                             <p className="text-[14px] font-semibold text-[#6B7280]">Sent via AQA</p>
-                           </div>
-                        </div>
-
-                        <p className="text-[24px] font-bold leading-[1.4] text-[#111827] mb-10 whitespace-pre-wrap">
-                          "{activeShareQuestion.message}"
-                        </p>
-
-                        <div className="pt-6 border-t border-[#E5E7EB] flex items-center gap-4">
-                           <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
-                             <AvatarImage src={profile?.avatar_url} className="object-cover" />
-                             <AvatarFallback className="bg-primary text-white font-bold">{profile?.username?.[0]}</AvatarFallback>
-                           </Avatar>
-                           <div>
-                             <p className="text-[15px] font-bold text-[#111827] leading-none mb-1">Send me a message</p>
-                             <p className="text-[14px] font-medium text-primary">aqa.app/ask/{profile?.username}</p>
-                           </div>
-                        </div>
-                     </div>
+                {/* Modal Header */}
+                <div className="px-8 py-5 border-b border-slate-100 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-xl font-black text-[#111827]">
+                      {activeShareQuestion.isProfileShare ? 'Share Ask Link' : 'Reply & Share'}
+                    </h3>
+                    <p className="text-xs font-semibold text-[#6B7280] mt-0.5">Customize and export a beautiful card</p>
                   </div>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" onClick={() => setIsShareModalOpen(false)}>
+                    <CloseIcon className="h-5 w-5 text-[#6B7280]" />
+                  </Button>
                 </div>
 
-                <div className="p-8 pt-4 flex flex-col gap-3">
+                {/* Format Tabs & Settings */}
+                <div className="px-8 pt-6 flex flex-col gap-4">
+                  {/* Share Card Format Toggle */}
+                  <div className="flex gap-2 p-1 bg-[#F4F6FA] rounded-xl">
+                    <button
+                      onClick={() => setShareFormat('story')}
+                      className={cn(
+                        "flex-1 py-2 text-center text-xs font-extrabold rounded-lg transition-all",
+                        shareFormat === 'story' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280]"
+                      )}
+                    >
+                      Instagram Story (9:16)
+                    </button>
+                    <button
+                      onClick={() => setShareFormat('post')}
+                      className={cn(
+                        "flex-1 py-2 text-center text-xs font-extrabold rounded-lg transition-all",
+                        shareFormat === 'post' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280]"
+                      )}
+                    >
+                      Social Feed / OG (1.91:1)
+                    </button>
+                  </div>
+
+                  {/* Gradient Background Presets */}
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#6B7280]">Select Background Theme</label>
+                    <div className="flex gap-2 flex-wrap">
+                      {GRADIENTS.map((gradient, idx) => (
+                        <button
+                          key={gradient.name}
+                          onClick={() => setSelectedGradient(idx)}
+                          className={cn(
+                            "w-7 h-7 rounded-full bg-gradient-to-br transition-all relative border border-black/5 hover:scale-110",
+                            gradient.class,
+                            selectedGradient === idx && "ring-2 ring-primary ring-offset-2 scale-105"
+                          )}
+                          title={gradient.name}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Optional Reply input (only for question shares) */}
+                  {!activeShareQuestion.isProfileShare && (
+                    <div className="space-y-2">
+                      <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#6B7280]">Write a Reply (Optional)</label>
+                      <textarea
+                        rows={2}
+                        placeholder="Type a reply to overlay on the image..."
+                        value={replyText}
+                        onChange={(e) => setReplyText(e.target.value)}
+                        className="w-full rounded-xl border border-slate-100 p-3 text-sm font-semibold text-[#111827] placeholder:text-[#6B7280] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none shadow-inner"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* LIVE PREVIEW CONTAINER */}
+                <div className="p-8 bg-slate-50 border-t border-slate-100 flex flex-col items-center justify-center min-h-[300px]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#6B7280] mb-3">Card Preview</span>
+                  
+                  {shareFormat === 'story' ? (
+                    /* Story Preview Layout */
+                    <div 
+                      className={cn(
+                        "w-full max-w-[260px] aspect-[9/16] rounded-[24px] p-5 flex flex-col justify-between shadow-lg relative bg-gradient-to-br transition-all duration-300",
+                        GRADIENTS[selectedGradient].class
+                      )}
+                    >
+                      <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[24px]" />
+                      
+                      <div className="flex items-center gap-1.5 z-10 text-white">
+                        <Sparkles className="h-4 w-4" />
+                        <span className="text-[9px] font-black tracking-widest uppercase">AQA</span>
+                      </div>
+
+                      <div className="flex flex-col gap-3 my-auto z-10">
+                        <div className="bg-white rounded-xl p-4 shadow-md flex flex-col">
+                          <div className="flex items-center gap-1.5 mb-2">
+                            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                            <span className="text-[9px] font-black text-[#111827] uppercase">Anonymous</span>
+                          </div>
+                          <p className="text-[12px] font-bold leading-normal text-[#111827] break-words">
+                            {activeShareQuestion?.isProfileShare 
+                              ? "💬 Send me anonymous messages! Ask me anything, I won't know who you are."
+                              : activeShareQuestion?.message}
+                          </p>
+                        </div>
+
+                        {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+                          <div className="flex justify-end">
+                            <div className="max-w-[90%] bg-primary rounded-xl rounded-tr-sm px-3 py-1.5 text-white text-[11px] font-extrabold leading-normal break-words shadow-sm">
+                              {replyText}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-white/20 pt-2.5 mt-2 z-10">
+                        <div className="flex items-center gap-1.5">
+                          <Avatar className="h-6 w-6 border border-white">
+                            <AvatarImage src={profile?.avatar_url} className="object-cover" />
+                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[9px] font-black flex items-center justify-center">
+                              {profile?.username?.[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="leading-none text-white">
+                            <p className="text-[9px] font-black">{profile?.display_name || profile?.username}</p>
+                            <p className="text-[7px] font-bold text-white/80">@{profile?.username}</p>
+                          </div>
+                        </div>
+                        
+                        <div className="h-8 w-8 bg-white p-0.5 rounded-lg flex items-center justify-center shrink-0">
+                          <img 
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=${encodeURIComponent(
+                              appUrl.startsWith('http') ? `${appUrl}/ask/${profile?.username}` : `https://${appUrl}/ask/${profile?.username}`
+                            )}&color=111827`} 
+                            className="w-full h-full object-contain"
+                            alt="QR Code"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Post Preview Layout */
+                    <div 
+                      className={cn(
+                        "w-full max-w-[360px] aspect-[1.91/1] rounded-[24px] p-5 flex flex-col justify-between shadow-lg relative bg-gradient-to-br transition-all duration-300",
+                        GRADIENTS[selectedGradient].class
+                      )}
+                    >
+                      <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[24px]" />
+                      
+                      <div className="flex justify-between items-center text-white text-[9px] font-bold z-10">
+                        <div className="flex items-center gap-1">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span className="font-black">AQA</span>
+                        </div>
+                        <span className="opacity-85">aqa.app/ask/{profile?.username}</span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3 items-center my-auto z-10">
+                        <div className="col-span-2 flex flex-col gap-2">
+                          <div className="bg-white rounded-xl p-3 shadow-md flex flex-col">
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <ShieldCheck className="h-3 w-3 text-primary" />
+                              <span className="text-[8px] font-black text-[#111827]">Anonymous Note</span>
+                            </div>
+                            <p className="text-[9px] font-bold leading-normal text-[#111827] break-words">
+                              {activeShareQuestion?.isProfileShare 
+                                ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                                : activeShareQuestion?.message}
+                            </p>
+                          </div>
+
+                          {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+                            <div className="flex justify-end">
+                              <div className="max-w-[90%] bg-primary rounded-xl rounded-tr-sm px-2.5 py-1 text-white text-[9px] font-black leading-normal break-words shadow-sm">
+                                {replyText}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col items-center text-center gap-2 text-white">
+                          <Avatar className="h-7 w-7 border border-white">
+                            <AvatarImage src={profile?.avatar_url} className="object-cover" />
+                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[9px] font-black flex items-center justify-center">
+                              {profile?.username?.[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="leading-none">
+                            <p className="text-[9px] font-black truncate max-w-[80px]">{profile?.display_name || profile?.username}</p>
+                            <p className="text-[7px] font-bold text-white/80">@{profile?.username}</p>
+                          </div>
+                          <div className="h-6 w-6 bg-white p-0.5 rounded flex items-center justify-center">
+                            <img 
+                              src={`https://api.qrserver.com/v1/create-qr-code/?size=40x40&data=${encodeURIComponent(
+                                appUrl.startsWith('http') ? `${appUrl}/ask/${profile?.username}` : `https://${appUrl}/ask/${profile?.username}`
+                              )}&color=111827`} 
+                              className="w-full h-full object-contain"
+                              alt="QR"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="border-t border-white/20 pt-1.5 flex justify-between items-center text-white/70 text-[8px] z-10">
+                        <span>Send anonymous questions</span>
+                        <span className="font-bold text-white">AQA</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Modal Footer CTA */}
+                <div className="p-8 border-t border-slate-100 flex flex-col gap-3 bg-white">
                   <Button 
                     onClick={downloadShareImage}
                     disabled={isGeneratingImage}
-                    className="w-full h-14 rounded-2xl text-[16px] font-bold bg-[#111827] text-white hover:bg-black transition-all"
+                    className="w-full h-14 rounded-2xl text-[16px] font-bold bg-[#111827] text-white hover:bg-black transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow active:scale-95"
                   >
-                    {isGeneratingImage ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <Share className="h-5 w-5 mr-2" />}
-                    {isGeneratingImage ? 'Generating Image...' : 'Save Image for Socials'}
+                    {isGeneratingImage ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        Generating Premium Card...
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-5 w-5" />
+                        Save Image for Socials
+                      </>
+                    )}
                   </Button>
                   <Button variant="ghost" onClick={() => setIsShareModalOpen(false)} className="w-full h-12 rounded-2xl text-[15px] font-semibold text-[#6B7280]">
                     Cancel
                   </Button>
                 </div>
+
               </div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
+
+      {/* 6. Toast Alerts for clipboard copy */}
+      <AnimatePresence>
+        {copiedPlatform && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-4.5 rounded-[20px] shadow-2xl border border-slate-800 flex items-center gap-3 z-[200] max-w-sm w-full mx-4"
+          >
+            <div className="h-8 w-8 bg-[#10B981]/20 text-[#10B981] rounded-full flex items-center justify-center shrink-0">
+              <CheckCircle className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold">Link Copied to Clipboard!</p>
+              <p className="text-xs font-semibold text-slate-400">Share it directly on {copiedPlatform}</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ==================================================== */}
+      {/* HIDDEN EXPORTABLE CONTAINERS (Rendered off-screen at fixed scale for crisp, high-res downloads) */}
+      <div className="fixed top-0 left-[-9999px] pointer-events-none select-none z-[-100]">
+        
+        {/* Story Card (1080 x 1920) */}
+        <div 
+          ref={exportStoryRef}
+          className={cn(
+            "w-[1080px] h-[1920px] p-20 flex flex-col justify-between relative bg-gradient-to-br",
+            GRADIENTS[selectedGradient].class
+          )}
+        >
+          <div className="absolute inset-0 bg-black/[0.03] pointer-events-none" />
+          
+          {/* Header */}
+          <div className="flex items-center gap-6 z-10">
+            <div className="h-16 w-16 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30">
+              <Sparkles className="h-8 w-8 text-white" />
+            </div>
+            <div>
+              <p className="text-[20px] font-black text-white/70 uppercase tracking-widest leading-none mb-1.5">Anonymous Note</p>
+              <p className="text-[24px] font-bold text-white">Sent via AQA</p>
+            </div>
+          </div>
+
+          {/* Core Q&A bubbles */}
+          <div className="flex flex-col gap-10 items-center justify-center z-10">
+            <div className="w-[900px] bg-white rounded-[48px] p-16 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.15)] border border-white/20 flex flex-col relative">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                  <ShieldCheck className="h-7 w-7" />
+                </div>
+                <div>
+                  <span className="text-[24px] font-black text-[#111827] block">Anonymous</span>
+                  <span className="text-[18px] font-bold text-[#6B7280]">Received Note</span>
+                </div>
+              </div>
+
+              <p className="text-[44px] font-bold leading-[1.5] text-[#111827] whitespace-pre-wrap break-words">
+                {activeShareQuestion?.isProfileShare 
+                  ? "💬 Send me anonymous messages! Ask me anything, I won't know who you are."
+                  : activeShareQuestion?.message}
+              </p>
+            </div>
+
+            {/* Render speech bubble if reply exists */}
+            {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+              <div className="w-[900px] flex justify-end">
+                <div className="max-w-[800px] bg-primary rounded-[40px] rounded-tr-[12px] p-10 shadow-[0_25px_60px_-10px_rgba(79,70,229,0.25)] text-white text-[38px] font-black leading-snug break-words">
+                  {replyText}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Footer details + QR */}
+          <div className="flex items-center justify-between z-10 border-t border-white/20 pt-16">
+            <div className="flex items-center gap-6">
+              <div className="relative">
+                {profile?.avatar_url ? (
+                  <img 
+                    src={profile.avatar_url} 
+                    crossOrigin="anonymous" 
+                    className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-lg"
+                    alt="Avatar"
+                  />
+                ) : (
+                  <div className="h-24 w-24 rounded-full border-4 border-white bg-gradient-to-tr from-primary to-secondary text-white text-[38px] font-black flex items-center justify-center shadow-lg">
+                    {profile?.username?.[0]?.toUpperCase()}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1">
+                <p className="text-[34px] font-black text-white">{profile?.display_name || profile?.username}</p>
+                <p className="text-[26px] font-bold text-white/85">aqa.app/ask/{profile?.username}</p>
+              </div>
+            </div>
+            
+            {/* High res QR block */}
+            <div className="bg-white p-5 rounded-[36px] shadow-xl border border-white/10 flex items-center justify-center shrink-0 gap-4">
+              <img 
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
+                  appUrl.startsWith('http') ? `${appUrl}/ask/${profile?.username}` : `https://${appUrl}/ask/${profile?.username}`
+                )}&color=111827`} 
+                className="w-40 h-40 object-contain"
+                alt="QR Code"
+              />
+              <div className="flex flex-col justify-center max-w-[140px] text-left">
+                <p className="text-[16px] font-black text-[#111827] leading-tight uppercase tracking-wider">Scan</p>
+                <p className="text-[14px] font-bold text-[#6B7280] leading-tight mt-0.5">to ask me anonymous questions</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Post Card (1200 x 630) */}
+        <div 
+          ref={exportPostRef}
+          className={cn(
+            "w-[1200px] h-[630px] p-16 flex flex-col justify-between relative bg-gradient-to-br",
+            GRADIENTS[selectedGradient].class
+          )}
+        >
+          <div className="absolute inset-0 bg-black/[0.03] pointer-events-none" />
+          
+          {/* Header */}
+          <div className="flex items-center justify-between z-10">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center border border-white/30">
+                <Sparkles className="h-6 w-6 text-white" />
+              </div>
+              <p className="text-[18px] font-black text-white tracking-widest">AQA ANONYMOUS</p>
+            </div>
+            <p className="text-[16px] font-bold text-white/80">aqa.app/ask/{profile?.username}</p>
+          </div>
+
+          {/* Grid Layout */}
+          <div className="grid grid-cols-12 gap-8 items-center z-10 my-4">
+            <div className="col-span-8 flex flex-col gap-6">
+              <div className="bg-white rounded-[32px] p-10 shadow-xl border border-white/10 flex flex-col">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                    <ShieldCheck className="h-5 w-5" />
+                  </div>
+                  <span className="text-[16px] font-black text-[#111827]">Anonymous Note</span>
+                </div>
+                <p className="text-[26px] font-bold leading-snug text-[#111827] whitespace-pre-wrap break-words">
+                  {activeShareQuestion?.isProfileShare 
+                    ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                    : activeShareQuestion?.message}
+                </p>
+              </div>
+
+              {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+                <div className="flex justify-end">
+                  <div className="max-w-[90%] bg-primary rounded-[28px] rounded-tr-[8px] px-8 py-5 shadow-lg text-white text-[24px] font-black leading-snug break-words">
+                    {replyText}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="col-span-4 flex flex-col items-center gap-6 text-center">
+              <div className="flex flex-col items-center gap-3 text-white">
+                {profile?.avatar_url ? (
+                  <img 
+                    src={profile.avatar_url} 
+                    crossOrigin="anonymous" 
+                    className="h-20 w-20 rounded-full border-4 border-white object-cover shadow-lg"
+                    alt="avatar"
+                  />
+                ) : (
+                  <div className="h-20 w-20 rounded-full border-4 border-white bg-gradient-to-tr from-primary to-secondary text-white text-[32px] font-black flex items-center justify-center shadow-lg">
+                    {profile?.username?.[0]?.toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <p className="text-[24px] font-black leading-none mb-1">{profile?.display_name || profile?.username}</p>
+                  <p className="text-[16px] font-bold text-white/80">@{profile?.username}</p>
+                </div>
+              </div>
+
+              <div className="bg-white p-3 rounded-[24px] shadow-lg flex items-center justify-center gap-3">
+                <img 
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(
+                    appUrl.startsWith('http') ? `${appUrl}/ask/${profile?.username}` : `https://${appUrl}/ask/${profile?.username}`
+                  )}&color=111827`} 
+                  className="w-20 h-20 object-contain"
+                  alt="QR"
+                />
+                <div className="text-left max-w-[100px]">
+                  <p className="text-[11px] font-black text-[#111827] uppercase leading-none">Scan to Ask</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-white/20 pt-4 flex items-center justify-between z-10">
+            <p className="text-sm text-white/70">Share your thoughts anonymously</p>
+            <p className="text-sm font-bold text-white">Join AQA today</p>
+          </div>
+        </div>
+
+      </div>
+      {/* ==================================================== */}
+
     </div>
   );
 }
