@@ -10,7 +10,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          "premium-input",
+          "aqa-input",
           className
         )}
         ref={ref}

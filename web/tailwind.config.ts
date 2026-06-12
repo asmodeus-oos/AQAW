@@ -11,49 +11,33 @@ const config: Config = {
   	extend: {
   		colors: {
   			background: 'var(--background)',
-  			foreground: 'var(--foreground)',
-  			card: {
-  				DEFAULT: 'var(--card)',
-  				foreground: 'var(--card-foreground)'
-  			},
-  			popover: {
-  				DEFAULT: 'var(--popover)',
-  				foreground: 'var(--popover-foreground)'
-  			},
+  			surface: 'var(--surface)',
   			primary: {
-  				DEFAULT: 'var(--primary)',
-  				foreground: 'var(--primary-foreground)'
+  				DEFAULT: '#111827',
+  				foreground: '#FFFFFF'
   			},
   			secondary: {
-  				DEFAULT: 'var(--secondary)',
-  				foreground: 'var(--secondary-foreground)'
+  				DEFAULT: '#F3F4F6',
+  				foreground: '#111827'
   			},
-  			muted: {
-  				DEFAULT: 'var(--muted)',
-  				foreground: 'var(--muted-foreground)'
-  			},
-  			accent: {
-  				DEFAULT: 'var(--accent)',
-  				foreground: 'var(--accent-foreground)'
-  			},
-  			destructive: {
-  				DEFAULT: 'var(--destructive)',
-  				foreground: 'var(--destructive-foreground)'
-  			},
+        info: 'var(--info)',
+        success: 'var(--success)',
+        warning: 'var(--warning)',
+        danger: 'var(--danger)',
   			border: 'var(--border)',
-  			input: 'var(--input)',
-  			ring: 'var(--ring)'
+        textPrimary: 'var(--text-primary)',
+        textSecondary: 'var(--text-secondary)'
   		},
   		borderRadius: {
-  			sm: '0.75rem', /* 12px */
-  			md: '1rem',    /* 16px */
-  			lg: '1.5rem',  /* 24px */
-  			xl: '2rem',    /* 32px */
-        '2xl': '2.5rem',
-        '3xl': '3.5rem'
+  			sm: '8px',
+  			md: '12px',
+  			lg: '16px',
+  			xl: '20px',
+        '2xl': '24px',
+        '3xl': '32px'
   		},
   		fontFamily: {
-  			sans: ['SF Pro Display', 'Inter', 'system-ui', 'sans-serif'],
+  			sans: ['Inter', 'SF Pro Display', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
   		},
       spacing: {
         '0': '0px',
@@ -67,12 +51,12 @@ const config: Config = {
         '10': '40px',
         '12': '48px',
         '16': '64px',
-        '20': '80px',
-        '24': '96px',
       },
   		boxShadow: {
-  			'premium': '0 1px 2px rgba(0, 0, 0, 0.02), 0 10px 30px -5px rgba(0, 0, 0, 0.03), 0 20px 60px -10px rgba(0, 0, 0, 0.02)',
-        'premium-hover': '0 1px 2px rgba(0, 0, 0, 0.02), 0 15px 45px -5px rgba(0, 0, 0, 0.05), 0 30px 80px -10px rgba(0, 0, 0, 0.04)',
+  			'sm': '0 1px 2px rgba(0,0,0,0.04)',
+        'md': '0 4px 12px -2px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.02)',
+        'lg': '0 12px 24px -4px rgba(0,0,0,0.06), 0 4px 8px -2px rgba(0,0,0,0.04)',
+        'ring': '0 0 0 3px rgba(37, 99, 235, 0.15)'
   		},
   	}
   },

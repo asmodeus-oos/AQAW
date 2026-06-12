@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2, Zap, Eraser, Check } from 'lucide-react';
+import { Loader2, Eraser, Check, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import confetti from 'canvas-confetti';
@@ -56,7 +56,7 @@ export default function AskPage() {
       confetti({
         ...defaults, particleCount,
         origin: { x: 0.5, y: 0.9 }, // Shoot from bottom center
-        colors: ['#6366F1', '#EC4899', '#F59E0B', '#10B981']
+        colors: ['#000000', '#F59E0B', '#10B981', '#3B82F6']
       });
     }, 250);
   };
@@ -91,56 +91,43 @@ export default function AskPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[100dvh] bg-[#F2F2F7]">
-        <motion.div 
-          animate={{ scale: [1, 1.15, 1], rotate: [0, 10, -10, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          className="h-20 w-20 bg-black rounded-[24px] flex items-center justify-center shadow-2xl"
-        >
-          <Zap className="text-white h-10 w-10 fill-current" />
-        </motion.div>
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-textSecondary" />
       </div>
     );
   }
 
   if (error || !profile) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[100dvh] p-8 bg-[#F2F2F7] text-center">
-        <h1 className="text-5xl font-black tracking-tighter mb-6 text-[#0F172A]">Signal Lost.</h1>
-        <p className="text-slate-500 font-bold max-w-sm mb-12 leading-relaxed text-xl">
-          The creator associated with this link is not found.
+      <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-background text-center">
+        <h1 className="text-display mb-4">Not Found</h1>
+        <p className="text-body max-w-sm mb-8">
+          The creator associated with this link does not exist.
         </p>
-        <Button asChild className="rounded-full px-12 h-16 text-xl bg-black text-white hover:bg-black/80">
-          <Link href="/">Create Your Studio</Link>
+        <Button asChild size="lg">
+          <Link href="/">Create Your AQA</Link>
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#F8FAFC] flex flex-col items-center justify-center p-4 md:p-8 selection:bg-primary/20 selection:text-primary">
+    <div className="relative min-h-[100dvh] flex flex-col items-center justify-center p-4 md:p-8 bg-background overflow-hidden">
       
-      {/* Background Soft Glows */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[10%] left-[20%] w-[500px] h-[500px] bg-blue-400/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[10%] right-[20%] w-[600px] h-[600px] bg-orange-400/10 rounded-full blur-[140px]" />
-      </div>
-
       <motion.div 
-        initial={{ opacity: 0, y: 40 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-        className="w-full max-w-[560px] relative z-10"
+        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+        className="w-full max-w-[480px] relative z-10"
       >
-        <div className="bg-white rounded-[48px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] overflow-hidden border border-white">
+        <div className="bg-white rounded-[32px] shadow-[0_8px_40px_-12px_rgba(0,0,0,0.1)] overflow-hidden border border-border">
           
-          {/* Header Gradient Area */}
-          <div className="h-48 w-full relative">
-             <div className="absolute inset-0 bg-gradient-to-br from-[#A7C8F2] via-[#F6C6A0] to-[#E3A0B1] opacity-80" />
-             <div className="absolute inset-0 bg-white/20 backdrop-blur-[2px]" />
+          {/* Header Gradient matching f840f88e02d42186e728debe95d49f0f.jpg */}
+          <div className="h-40 w-full relative">
+             <div className="absolute inset-0 bg-gradient-to-br from-[#A7C8F2] via-[#F6C6A0] to-[#E3A0B1]" />
           </div>
 
-          <div className="px-8 pb-10 relative bg-white">
+          <div className="px-6 sm:px-8 pb-8 relative bg-white">
             <AnimatePresence mode="wait">
               {sent ? (
                 <motion.div
@@ -148,24 +135,25 @@ export default function AskPage() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4 }}
-                  className="flex flex-col items-center text-center pt-16 pb-6"
+                  transition={{ duration: 0.3 }}
+                  className="flex flex-col items-center text-center pt-12 pb-4"
                 >
                   <motion.div 
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
-                    className="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mb-8 border-4 border-white shadow-sm"
+                    className="w-20 h-20 bg-success/10 rounded-full flex items-center justify-center mb-6"
                   >
-                    <Check className="h-10 w-10 text-green-500" strokeWidth={4} />
+                    <Check className="h-8 w-8 text-success" strokeWidth={3} />
                   </motion.div>
-                  <h2 className="text-4xl font-black tracking-tighter text-[#0F172A] mb-4">Congrats!</h2>
-                  <p className="text-lg text-slate-500 font-bold mb-12">
-                    Your message was secretly delivered.
+                  <h2 className="text-h1 mb-2">Congrats!</h2>
+                  <p className="text-body mb-8">
+                    Your message was delivered securely and anonymously.
                   </p>
                   <Button 
                     onClick={() => setSent(false)} 
-                    className="w-full h-16 rounded-full text-xl font-bold bg-black text-white hover:bg-black/80 hover:scale-[1.02] active:scale-95 transition-all shadow-xl"
+                    size="lg"
+                    className="w-full h-14 rounded-[16px] text-[16px]"
                   >
                     Send Another Message
                   </Button>
@@ -176,47 +164,49 @@ export default function AskPage() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="relative pt-20"
+                  transition={{ duration: 0.3 }}
+                  className="relative pt-16"
                 >
-                  {/* Centered Profile Header Block */}
+                  {/* Centered Avatar */}
                   <div className="absolute -top-16 left-1/2 -translate-x-1/2">
-                    <Avatar className="h-32 w-32 border-[6px] border-white shadow-md bg-white">
+                    <Avatar className="h-28 w-28 border-4 border-white shadow-sm bg-white">
                       <AvatarImage src={profile.avatar_url} className="object-cover" />
-                      <AvatarFallback className="text-4xl font-black bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+                      <AvatarFallback className="text-3xl font-bold bg-background text-textSecondary">
                         {profile.display_name?.[0] || profile.username?.[0]}
                       </AvatarFallback>
                     </Avatar>
                   </div>
                   
-                  <div className="text-center mb-10 mt-4">
-                    <h1 className="text-3xl font-black tracking-tighter text-[#0F172A] leading-none mb-3">
+                  <div className="text-center mb-8">
+                    <h1 className="text-h1 mb-2">
                       {profile.display_name}
                     </h1>
                     <div className="flex items-center justify-center gap-2">
-                      <span className="px-4 py-1.5 bg-[#EEF2FF] text-primary text-[13px] font-bold rounded-full">
+                      <span className="px-3 py-1 bg-background border border-border text-textPrimary text-[12px] font-semibold rounded-full">
                         @{profile.username}
                       </span>
-                      <span className="px-4 py-1.5 bg-amber-50 text-amber-600 text-[13px] font-bold rounded-full">
+                      <span className="px-3 py-1 bg-warning/10 text-warning text-[12px] font-semibold rounded-full">
                         Receiver
                       </span>
                     </div>
                   </div>
 
                   {/* Input Area */}
-                  <div className="mb-8">
+                  <div className="mb-6">
                     <textarea
                       placeholder="Type your anonymous message here..."
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       maxLength={500}
-                      className="w-full min-h-[160px] text-xl font-medium text-[#0F172A] placeholder:text-slate-300 resize-none outline-none leading-relaxed bg-transparent"
+                      className="w-full min-h-[140px] text-[16px] font-medium text-textPrimary placeholder:text-textSecondary resize-none outline-none leading-relaxed bg-transparent"
                     />
-                    <div className="flex items-center justify-end gap-3 mt-2">
-                      <div className="text-[13px] font-bold text-slate-400">
-                        <span className={message.length >= 500 ? "text-red-500" : "text-[#0F172A]"}>{message.length}</span> <span className="text-slate-300">/ 500</span>
+                    
+                    {/* Character Counter & Progress Ring */}
+                    <div className="flex items-center justify-end gap-3 border-t border-border/50 pt-2 mt-2">
+                      <div className="text-[12px] font-semibold text-textSecondary">
+                        <span className={message.length >= 500 ? "text-danger" : "text-textPrimary"}>{message.length}</span> / 500
                       </div>
-                      <div className="relative h-6 w-6 flex items-center justify-center">
+                      <div className="relative h-5 w-5 flex items-center justify-center">
                         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 24 24">
                           <circle
                             cx="12"
@@ -225,7 +215,7 @@ export default function AskPage() {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="3"
-                            className="text-slate-100"
+                            className="text-border"
                           />
                           <circle
                             cx="12"
@@ -239,7 +229,7 @@ export default function AskPage() {
                             strokeLinecap="round"
                             className={cn(
                               "transition-all duration-300",
-                              message.length >= 500 ? "text-red-500" : message.length > 400 ? "text-amber-500" : "text-primary"
+                              message.length >= 500 ? "text-danger" : message.length > 400 ? "text-warning" : "text-primary"
                             )}
                           />
                         </svg>
@@ -248,13 +238,13 @@ export default function AskPage() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3">
                     <Button 
                       onClick={handleSend}
                       disabled={sending || !message.trim()}
-                      className="flex-1 h-16 rounded-full text-xl font-black bg-black text-white hover:bg-black/80 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl disabled:opacity-50 disabled:hover:scale-100"
+                      className="flex-1 h-14 rounded-[16px] text-[16px] font-bold"
                     >
-                      {sending ? <Loader2 className="h-6 w-6 animate-spin" /> : 'Confirm'}
+                      {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Confirm'}
                     </Button>
                     
                     <button
@@ -262,14 +252,14 @@ export default function AskPage() {
                       onClick={handleEmpty}
                       disabled={!message}
                       className={cn(
-                        "h-16 w-16 rounded-full flex items-center justify-center transition-all active:scale-95 shrink-0 shadow-sm",
+                        "h-14 w-14 rounded-[16px] flex items-center justify-center transition-all active:scale-95 shrink-0 shadow-sm border",
                         message 
-                          ? "bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-600 hover:shadow-md border border-red-100" 
-                          : "bg-[#F8FAFC] text-slate-300 cursor-not-allowed border border-slate-100"
+                          ? "bg-danger/5 text-danger hover:bg-danger/10 border-danger/20" 
+                          : "bg-background text-textSecondary cursor-not-allowed border-border opacity-50"
                       )}
                       aria-label="Empty message"
                     >
-                      <Eraser className="h-6 w-6" />
+                      <Eraser className="h-5 w-5" />
                     </button>
                   </div>
                 </motion.div>
@@ -279,9 +269,9 @@ export default function AskPage() {
         </div>
 
         {/* Global Footer */}
-        <div className="mt-10 text-center">
-          <Link href="/" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white rounded-full shadow-sm text-[13px] font-bold text-slate-500 hover:text-[#0F172A] transition-colors">
-            <Zap className="h-4 w-4" /> Built with AQA
+        <div className="mt-8 text-center">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-textSecondary hover:text-textPrimary transition-colors">
+            <Zap className="h-3.5 w-3.5" /> Built with AQA
           </Link>
         </div>
       </motion.div>

@@ -71,95 +71,89 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto space-y-8">
-        <div className="h-48 bg-white/50 rounded-[40px] animate-pulse border border-white" />
-        <div className="h-96 bg-white/50 rounded-[40px] animate-pulse border border-white" />
+      <div className="space-y-6">
+        <div className="h-32 aqa-card animate-pulse bg-white/50" />
+        <div className="h-96 aqa-card animate-pulse bg-white/50" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-12 pb-24">
+    <div className="space-y-8 pb-12">
       {/* Header */}
-      <header className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-           <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center shadow-lg">
-              <Settings className="text-primary h-5 w-5" />
-           </div>
-           <span className="text-[13px] font-black uppercase tracking-[0.3em] text-primary">Configuration</span>
-        </div>
-        <h2 className="text-4xl md:text-6xl font-black tracking-tighter text-[#0F172A]">Settings & Profile.</h2>
-        <p className="text-slate-400 font-bold text-xl md:text-2xl max-w-2xl leading-relaxed">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-display">Settings</h1>
+        <p className="text-body max-w-2xl">
            Manage your identity, security, and workspace preferences.
         </p>
-      </header>
+      </div>
 
       {/* Notifications */}
       <AnimatePresence>
         {message && (
           <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className={`p-4 rounded-[20px] flex items-start gap-4 shadow-sm border ${
-              message.type === 'error' ? 'bg-red-50 border-red-100' : 'bg-green-50 border-green-100'
+            initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+            animate={{ opacity: 1, height: 'auto', marginBottom: 24 }}
+            exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+            className={`p-4 rounded-xl flex items-start gap-3 border ${
+              message.type === 'error' ? 'bg-danger/5 border-danger/20' : 'bg-success/5 border-success/20'
             }`}
           >
             {message.type === 'error' ? (
-              <AlertCircle className="h-6 w-6 text-red-500 shrink-0" />
+              <AlertCircle className="h-5 w-5 text-danger shrink-0" />
             ) : (
-              <CheckCircle2 className="h-6 w-6 text-green-500 shrink-0" />
+              <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
             )}
-            <p className={`text-[15px] font-black leading-tight mt-0.5 ${
-              message.type === 'error' ? 'text-red-600' : 'text-green-600'
+            <p className={`text-[14px] font-medium mt-0.5 ${
+              message.type === 'error' ? 'text-danger' : 'text-success'
             }`}>{message.text}</p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="grid gap-10 lg:grid-cols-3">
-        {/* Sidebar Nav (Visual Only for now) */}
-        <div className="hidden lg:flex flex-col gap-2">
-          <Button variant="ghost" className="justify-start px-6 py-8 rounded-[24px] bg-white shadow-premium text-primary font-black text-lg">
-            <User className="mr-4 h-6 w-6" /> Public Profile
+      <div className="grid gap-8 md:grid-cols-[240px_1fr]">
+        {/* Sidebar Nav */}
+        <div className="flex flex-col gap-1">
+          <Button variant="secondary" className="justify-start font-medium text-[14px] shadow-none h-9 bg-border/50">
+            <User className="mr-3 h-4 w-4" /> Public Profile
           </Button>
-          <Button variant="ghost" className="justify-start px-6 py-8 rounded-[24px] text-slate-400 font-black text-lg hover:bg-white hover:shadow-premium hover:text-[#0F172A]">
-            <Lock className="mr-4 h-6 w-6" /> Security
+          <Button variant="ghost" className="justify-start font-medium text-[14px] h-9">
+            <Lock className="mr-3 h-4 w-4" /> Security
           </Button>
         </div>
 
         {/* Main Forms */}
-        <div className="lg:col-span-2 space-y-10">
-          <Card className="premium-card overflow-hidden">
-            <CardHeader className="p-10 border-b border-slate-50 bg-slate-50/50">
-              <CardTitle className="text-2xl font-black">Public Identity</CardTitle>
-              <CardDescription className="text-[15px] font-bold">This is how you will appear to anonymous visitors.</CardDescription>
+        <div className="space-y-8">
+          <Card>
+            <CardHeader className="border-b border-border bg-background/50 rounded-t-[24px]">
+              <CardTitle>Public Profile</CardTitle>
+              <CardDescription>This is how you will appear to anonymous visitors.</CardDescription>
             </CardHeader>
-            <CardContent className="p-10">
+            <CardContent className="p-6 sm:p-8">
               <form onSubmit={handleSaveProfile} className="space-y-8">
                 
                 {/* Avatar Section */}
-                <div className="flex items-center gap-8">
+                <div className="flex items-center gap-6">
                   <div className="relative group">
-                    <Avatar className="h-28 w-28 border-4 border-white shadow-xl">
+                    <Avatar className="h-20 w-20 border border-border shadow-sm">
                       <AvatarImage src={profile?.avatar_url} className="object-cover" />
-                      <AvatarFallback className="text-3xl font-black bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+                      <AvatarFallback className="text-xl font-bold bg-background text-textSecondary">
                         {displayName?.[0] || username?.[0] || '?'}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-sm border-4 border-white">
-                      <Camera className="text-white h-8 w-8" />
+                    <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-sm">
+                      <Camera className="text-white h-6 w-6" />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <h3 className="font-black text-lg text-[#0F172A]">Profile Picture</h3>
-                    <p className="text-[13px] font-bold text-slate-400">JPG, GIF or PNG. Max size of 2MB.</p>
+                  <div className="space-y-1">
+                    <h3 className="text-h3">Profile Picture</h3>
+                    <p className="text-caption">JPG, GIF or PNG. Max size of 2MB.</p>
                   </div>
                 </div>
 
-                <div className="space-y-6 pt-4">
+                <div className="space-y-6 pt-2">
                   <div className="space-y-2">
-                    <Label htmlFor="displayName" className="text-[12px] font-black uppercase tracking-wider text-slate-400">Display Name</Label>
+                    <Label htmlFor="displayName" className="text-label">Display Name</Label>
                     <Input
                       id="displayName"
                       value={displayName}
@@ -169,7 +163,7 @@ export default function SettingsPage() {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="username" className="text-[12px] font-black uppercase tracking-wider text-slate-400">Unique Username</Label>
+                    <Label htmlFor="username" className="text-label">Username</Label>
                     <Input
                       id="username"
                       value={username}
@@ -179,24 +173,24 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="bio" className="text-[12px] font-black uppercase tracking-wider text-slate-400">Biography</Label>
+                    <Label htmlFor="bio" className="text-label">Biography</Label>
                     <Textarea
                       id="bio"
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
                       placeholder="Tell the world a little bit about yourself..."
-                      className="min-h-[140px]"
+                      className="min-h-[120px]"
                     />
                   </div>
                 </div>
 
-                <div className="pt-6">
+                <div className="pt-4 flex justify-end">
                   <Button 
                     type="submit" 
                     disabled={saving}
-                    className="h-16 px-10 rounded-[24px] text-lg font-black shadow-xl"
+                    className="w-full sm:w-auto"
                   >
-                    {saving ? 'Saving Changes...' : 'Save Profile Details'}
+                    {saving ? 'Saving...' : 'Save Changes'}
                   </Button>
                 </div>
               </form>

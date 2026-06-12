@@ -4,23 +4,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "premium-button select-none active:scale-[0.96] transition-all",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-[14px] font-semibold transition-all outline-none disabled:pointer-events-none disabled:opacity-50 select-none",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-premium hover:shadow-premium-hover",
-        destructive: "bg-destructive text-destructive-foreground shadow-premium hover:shadow-premium-hover",
-        outline: "border-2 border-border bg-white text-foreground hover:bg-secondary hover:border-primary/20",
-        secondary: "bg-accent text-accent-foreground hover:opacity-90",
-        ghost: "hover:bg-secondary text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        gradient: "bg-gradient-to-br from-primary to-[#818CF8] text-white shadow-premium hover:shadow-premium-hover hover:scale-[1.02]",
+        default: "bg-primary text-white shadow-sm hover:bg-primary/90 active:scale-[0.98]",
+        secondary: "bg-secondary text-primary hover:bg-secondary/80 active:scale-[0.98]",
+        outline: "border border-border bg-transparent hover:bg-secondary active:scale-[0.98]",
+        ghost: "hover:bg-secondary text-textSecondary hover:text-primary active:scale-[0.98]",
+        danger: "bg-danger text-white shadow-sm hover:bg-danger/90 active:scale-[0.98]",
+        link: "text-info underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-[56px] px-10 text-[16px]",
-        sm: "h-[40px] rounded-[14px] px-4 text-[14px]",
-        lg: "h-[64px] rounded-[24px] px-12 text-[18px]",
-        icon: "h-[56px] w-[56px]",
+        default: "h-10 px-4 py-2",
+        sm: "h-8 rounded-sm px-3 text-[13px]",
+        lg: "h-12 rounded-lg px-6 text-[15px]",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {
