@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { MessageSquare, Clock, Trash2, Reply, MoreHorizontal, ExternalLink, Copy, CheckCircle, ShieldCheck, Heart, Share, Sparkles } from 'lucide-react';
+import { MessageSquare, Clock, Trash2, Reply, MoreHorizontal, ExternalLink, Copy, CheckCircle, ShieldCheck, Heart, Share, Sparkles, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
