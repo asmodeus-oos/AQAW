@@ -140,30 +140,30 @@ const getStoryReplyStyle = (replyText: string) => {
 
 const getExportStoryMessageStyle = (messageText: string, hasReply: boolean) => {
   const len = messageText.length;
-  let fontSize = 'text-[54px]';
-  let padding = 'p-16';
+  let fontSize = 'text-[36px]';
+  let padding = 'p-10';
   
   if (len > 350) {
-    fontSize = hasReply ? 'text-[24px]' : 'text-[28px]';
-    padding = 'p-6';
+    fontSize = hasReply ? 'text-[16px]' : 'text-[18px]';
+    padding = 'p-4';
   } else if (len > 220) {
-    fontSize = hasReply ? 'text-[28px]' : 'text-[32px]';
-    padding = 'p-8';
+    fontSize = hasReply ? 'text-[18px]' : 'text-[21px]';
+    padding = 'p-5';
   } else if (len > 120) {
-    fontSize = hasReply ? 'text-[34px]' : 'text-[38px]';
-    padding = 'p-10';
+    fontSize = hasReply ? 'text-[22px]' : 'text-[25px]';
+    padding = 'p-6';
   } else if (len > 60) {
-    fontSize = hasReply ? 'text-[42px]' : 'text-[46px]';
-    padding = 'p-12';
+    fontSize = hasReply ? 'text-[28px]' : 'text-[30px]';
+    padding = 'p-8';
   }
   return { fontSize, padding };
 };
 
 const getExportStoryReplyStyle = (replyText: string) => {
   const len = replyText.length;
-  if (len > 80) return 'text-[24px] p-6 rounded-[24px]';
-  if (len > 40) return 'text-[30px] p-8 rounded-[30px]';
-  return 'text-[38px] p-10 rounded-[40px]';
+  if (len > 80) return 'text-[16px] p-4 rounded-[16px]';
+  if (len > 40) return 'text-[20px] p-5 rounded-[20px]';
+  return 'text-[25px] p-6 rounded-[28px]';
 };
 
 const getPostMessageStyle = (messageText: string, hasReply: boolean) => {
@@ -196,30 +196,30 @@ const getPostReplyStyle = (replyText: string) => {
 
 const getExportPostMessageStyle = (messageText: string, hasReply: boolean) => {
   const len = messageText.length;
-  let fontSize = 'text-[36px]';
-  let padding = 'p-10';
+  let fontSize = 'text-[22px]';
+  let padding = 'p-6';
   
   if (len > 350) {
-    fontSize = hasReply ? 'text-[20px]' : 'text-[24px]';
-    padding = 'p-4';
+    fontSize = hasReply ? 'text-[12px]' : 'text-[14px]';
+    padding = 'p-2.5';
   } else if (len > 220) {
-    fontSize = hasReply ? 'text-[24px]' : 'text-[28px]';
-    padding = 'p-6';
+    fontSize = hasReply ? 'text-[14px]' : 'text-[17px]';
+    padding = 'p-4';
   } else if (len > 120) {
-    fontSize = hasReply ? 'text-[28px]' : 'text-[32px]';
-    padding = 'p-8';
+    fontSize = hasReply ? 'text-[17px]' : 'text-[19px]';
+    padding = 'p-5';
   } else if (len > 60) {
-    fontSize = hasReply ? 'text-[32px]' : 'text-[36px]';
-    padding = 'p-9';
+    fontSize = hasReply ? 'text-[19px]' : 'text-[21px]';
+    padding = 'p-5';
   }
   return { fontSize, padding };
 };
 
 const getExportPostReplyStyle = (replyText: string) => {
   const len = replyText.length;
-  if (len > 80) return 'text-[20px] px-6 py-2.5 rounded-[16px]';
-  if (len > 40) return 'text-[24px] px-8 py-4 rounded-[20px]';
-  return 'text-[28px] px-10 py-5 rounded-[24px]';
+  if (len > 80) return 'text-[12px] px-4 py-1.5 rounded-[10px]';
+  if (len > 40) return 'text-[14px] px-5 py-2 rounded-[12px]';
+  return 'text-[17px] px-6 py-3 rounded-[16px]';
 };
 
 export default function InboxPage() {
@@ -401,6 +401,11 @@ export default function InboxPage() {
     setIsShareModalOpen(true);
   };
 
+  const closeSearchModal = () => {
+    setIsSearchModalOpen(false);
+    setSearchQuery('');
+  };
+
   // Redesigned direct Share as Image function
   const shareAsImage = async (platformName: string) => {
     const exportEl = shareFormat === 'story' ? exportStoryRef.current : exportPostRef.current;
@@ -442,7 +447,7 @@ export default function InboxPage() {
             setIsGeneratingImage(false);
             return;
           } catch (shareErr) {
-            console.log("Native share cancelled or failed, falling back", shareErr);
+            console.log("Native share failed, falling back", shareErr);
           }
         }
         
@@ -459,45 +464,18 @@ export default function InboxPage() {
           }
         }
         
-        let uploadedImageUrl = '';
-        // Upload to Supabase Storage if it's a social sharing action (not pure device download)
-        if (platformName !== 'Device Download') {
-          try {
-            const fileName = `share-${activeShareQuestion?.id || 'profile'}-${Math.random()}.png`;
-            const { error: uploadError } = await supabase.storage
-              .from('avatars')
-              .upload(fileName, blob, {
-                contentType: 'image/png'
-              });
-              
-            if (!uploadError) {
-              const { data: { publicUrl } } = supabase.storage
-                .from('avatars')
-                .getPublicUrl(fileName);
-              uploadedImageUrl = publicUrl;
-            } else {
-              console.error("Supabase Storage upload failed:", uploadError);
-            }
-          } catch (uploadErr) {
-            console.error("Storage upload exception:", uploadErr);
-          }
-        }
-        
-        // 3. Download the image file if selected Device Download
-        if (platformName === 'Device Download') {
-          const image = canvas.toDataURL("image/png");
-          const link = document.createElement('a');
-          link.href = image;
-          link.download = activeShareQuestion?.isProfileShare 
-            ? `aqa-profile-${profile?.username}.png`
-            : `aqa-reply-${activeShareQuestion?.id}.png`;
-          link.click();
-        }
+        // 3. Always download the image file on desktop for easy attachments / drag-and-drop
+        const image = canvas.toDataURL("image/png");
+        const link = document.createElement('a');
+        link.href = image;
+        link.download = activeShareQuestion?.isProfileShare 
+          ? `aqa-profile-${profile?.username}.png`
+          : `aqa-reply-${activeShareQuestion?.id}.png`;
+        link.click();
         
         // 4. Open social media share URL intent if available
         if (platform && platform.shareUrl) {
-          const targetShareUrl = uploadedImageUrl || fullUrl;
-          const url = platform.shareUrl(targetShareUrl, shareText);
+          const url = platform.shareUrl(fullUrl, shareText);
           window.open(url, '_blank', 'noopener,noreferrer');
         }
 
@@ -507,11 +485,11 @@ export default function InboxPage() {
           toastMsg = 'Image downloaded successfully!';
         } else {
           toastMsg = copiedToClipboard 
-            ? `${platformName} (Image copied & uploaded! Paste Ctrl+V in the social tab)`
-            : `${platformName} (Image uploaded & sharing!)`;
+            ? `${platformName} (Image copied & downloaded! Drag or Ctrl+V to attach on social)`
+            : `${platformName} (Image downloaded! Attach it in the social tab)`;
         }
         setCopiedPlatform(toastMsg);
-        setTimeout(() => setCopiedPlatform(null), 4000);
+        setTimeout(() => setCopiedPlatform(null), 4500);
         
         setIsGeneratingImage(false);
       }, 'image/png');
@@ -701,9 +679,9 @@ export default function InboxPage() {
           </div>
         </div>
 
-        {/* Dynamic Glassmorphic Stats Grid */}
+        {/* Dynamic Glassmorphic Stats Grid with elevated shadows */}
         <div className="grid grid-cols-3 gap-4 xl:w-auto w-full">
-          <div className="bg-white/70 backdrop-blur-md border border-white/60 p-5 rounded-[24px] shadow-sm flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-md hover:bg-white">
+          <div className="bg-white/70 backdrop-blur-md border border-slate-100 p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-lg hover:bg-white">
             <div className="flex items-center justify-center xl:justify-start gap-1.5 text-[#6B7280]">
               <MessageSquare className="h-4 w-4" />
               <span className="text-[12px] font-bold uppercase tracking-wider">Messages</span>
@@ -711,7 +689,7 @@ export default function InboxPage() {
             <span className="text-3xl font-black text-[#111827] mt-1">{questions.length}</span>
           </div>
           
-          <div className="bg-white/70 backdrop-blur-md border border-white/60 p-5 rounded-[24px] shadow-sm flex flex-col justify-center min-w-[120px] text-center xl:text-left relative overflow-hidden transition-all hover:shadow-md hover:bg-white">
+          <div className="bg-white/70 backdrop-blur-md border border-slate-100 p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left relative overflow-hidden transition-all hover:shadow-lg hover:bg-white">
             {unreadCount > 0 && (
               <span className="absolute top-3 right-3 h-2.5 w-2.5 bg-primary rounded-full animate-pulse" />
             )}
@@ -722,7 +700,7 @@ export default function InboxPage() {
             <span className="text-3xl font-black text-primary mt-1">{unreadCount}</span>
           </div>
           
-          <div className="bg-white/70 backdrop-blur-md border border-white/60 p-5 rounded-[24px] shadow-sm flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-md hover:bg-white">
+          <div className="bg-white/70 backdrop-blur-md border border-slate-100 p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-lg hover:bg-white">
             <div className="flex items-center justify-center xl:justify-start gap-1.5 text-[#7C3AED]">
               <Star className="h-4 w-4 text-[#7C3AED] fill-[#7C3AED]/10" />
               <span className="text-[12px] font-bold uppercase tracking-wider">Starred</span>
@@ -734,8 +712,8 @@ export default function InboxPage() {
         </div>
       </div>
 
-      {/* 2. Personal Link Card & Quick Share Section */}
-      <div className="bg-white/60 backdrop-blur-lg border border-white/80 rounded-[32px] p-8 md:p-10 shadow-xl shadow-slate-100/40 mb-12 relative overflow-hidden">
+      {/* 2. Personal Link Card & Quick Share Section with elevated shadows */}
+      <div className="bg-white/60 backdrop-blur-lg border border-slate-100 rounded-[32px] p-8 md:p-10 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.06)] mb-12 relative overflow-hidden">
         <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-gradient-to-tr from-primary/10 to-[#7C3AED]/15 rounded-full blur-3xl -z-10" />
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -780,7 +758,7 @@ export default function InboxPage() {
             </div>
           </div>
 
-          {/* Right: Quick Social Grid (Clean icon button row, no names, big logos, no crushing) */}
+          {/* Right: Quick Social Grid (Clean icon button row, no names, big logos, no crushing, elevated shadows) */}
           <div className="lg:col-span-6 space-y-4">
             <h3 className="text-lg font-extrabold tracking-tight text-[#111827]">Quick Share Socials</h3>
             <div className="flex flex-wrap gap-3.5 items-center justify-start w-full">
@@ -789,7 +767,7 @@ export default function InboxPage() {
                   <button
                     key={platform.name}
                     onClick={() => handlePlatformShare(platform)}
-                    className="group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-[22px] text-white transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-1 active:scale-95 shrink-0 overflow-hidden"
+                    className="group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-[22px] text-white transition-all duration-300 shadow-[0_8px_25px_-5px_rgba(0,0,0,0.15)] hover:shadow-[0_12px_30px_-5px_rgba(0,0,0,0.25)] hover:-translate-y-1 active:scale-95 shrink-0 overflow-hidden"
                     style={{ background: platform.color }}
                     title={platform.name}
                   >
@@ -814,17 +792,17 @@ export default function InboxPage() {
         <Button 
           onClick={markAllAsRead} 
           disabled={unreadCount === 0}
-          variant="outline" 
-          className="h-10 px-5 rounded-full font-bold text-xs text-primary bg-primary/5 border-primary/20 hover:bg-primary/10 transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+          variant="default" 
+          className="h-10 px-5 rounded-full font-extrabold text-xs bg-slate-900 hover:bg-black text-white transition-all flex items-center gap-1.5 shadow-md hover:shadow-lg active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
         >
-          <CheckCircle className="h-4 w-4" /> Mark all read
+          <CheckCircle className="h-4 w-4 text-emerald-400 fill-emerald-400/20" /> Mark all read
         </Button>
       </div>
 
-      {/* 3.1 Filter Controls & Search Popup Trigger */}
+      {/* 3.1 Filter Controls & Search Popup Trigger with elevated shadows */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         {/* Filter Tabs */}
-        <div className="bg-white/60 backdrop-blur-md border border-slate-100 p-1.5 rounded-full flex gap-1 shadow-sm self-start">
+        <div className="bg-white/60 backdrop-blur-md border border-slate-200/60 p-1.5 rounded-full flex gap-1 shadow-md self-start">
           {(['all', 'unread', 'liked'] as const).map((tab) => {
             const isActive = filterTab === tab;
             return (
@@ -848,7 +826,7 @@ export default function InboxPage() {
         <Button
           onClick={() => setIsSearchModalOpen(true)}
           variant="outline"
-          className="h-11 px-5 rounded-full border-slate-100 bg-white hover:bg-slate-50 text-[#6B7280] hover:text-[#111827] flex items-center gap-2 shadow-sm transition-all duration-300 active:scale-95 self-stretch sm:self-auto font-bold text-xs"
+          className="h-11 px-5 rounded-full border-slate-200 bg-white hover:bg-slate-50 text-[#6B7280] hover:text-[#111827] flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 self-stretch sm:self-auto font-bold text-xs"
         >
           <Search className="h-4 w-4" />
           Search messages...
@@ -891,10 +869,10 @@ export default function InboxPage() {
                   <Card 
                     onClick={() => markAsRead(q.id)}
                     className={cn(
-                      "relative border transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-white hover:-translate-y-1 hover:shadow-xl",
+                      "relative border transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-white hover:-translate-y-1 hover:shadow-2xl",
                       !q.is_read 
-                        ? "border-primary/20 shadow-[0_10px_35px_-8px_rgba(79,70,229,0.15)] bg-gradient-to-b from-white to-[#F8F9FF]" 
-                        : "border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.02)] bg-white"
+                        ? "border-primary/25 shadow-[0_12px_40px_-8px_rgba(79,70,229,0.2)] bg-gradient-to-b from-white to-[#F8F9FF]" 
+                        : "border-slate-200/60 shadow-[0_10px_30px_rgba(0,0,0,0.04)] bg-white hover:border-slate-300"
                     )}
                   >
                     {/* Glowing Accent for Unread Notes */}
@@ -1049,7 +1027,6 @@ export default function InboxPage() {
                         {/* Messages Container (Fully visible without overflowing) */}
                         <div className="flex flex-col gap-2.5 my-auto z-10 w-full">
                           <div className={cn("bg-white rounded-[24px] shadow-lg flex flex-col w-full border border-black/[0.03] relative transition-all duration-300", storyMsgStyle.padding)}>
-                            <span className="text-[16px] text-primary font-black absolute -top-3.5 left-4 bg-white px-2 rounded-full border border-slate-100 shadow-sm leading-none py-1">“</span>
                             <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-1 break-words", storyMsgStyle.fontSize)}>
                               {activeShareQuestion?.isProfileShare 
                                 ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
@@ -1127,7 +1104,6 @@ export default function InboxPage() {
                         {/* Content */}
                         <div className="flex flex-col gap-1.5 my-auto z-10 w-full items-center">
                           <div className={cn("bg-white rounded-xl shadow-md flex flex-col w-[90%] border border-black/[0.02] relative transition-all duration-300", postMsgStyle.padding)}>
-                            <span className="text-[12px] text-primary font-black absolute -top-3 left-3 bg-white px-1.5 rounded-full border border-slate-100 shadow-sm leading-none py-0.5">“</span>
                             <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-0.5 break-words", postMsgStyle.fontSize)}>
                               {activeShareQuestion?.isProfileShare 
                                 ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
@@ -1362,7 +1338,7 @@ export default function InboxPage() {
         {isSearchModalOpen && (
           <div 
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 overflow-y-auto bg-[#111827]/40 backdrop-blur-sm"
-            onClick={() => setIsSearchModalOpen(false)}
+            onClick={closeSearchModal}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -1380,7 +1356,7 @@ export default function InboxPage() {
                 </div>
                 <button 
                   className="h-9 w-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center transition-colors shadow-sm border border-slate-100"
-                  onClick={() => setIsSearchModalOpen(false)}
+                  onClick={closeSearchModal}
                 >
                   <CloseIcon className="h-4.5 w-4.5 text-[#6B7280]" />
                 </button>
@@ -1413,7 +1389,7 @@ export default function InboxPage() {
                       <div
                         key={q.id}
                         onClick={() => {
-                          setIsSearchModalOpen(false);
+                          closeSearchModal();
                           handleShareClick(q);
                         }}
                         className="p-5 rounded-2xl border border-slate-100 bg-white hover:border-primary/20 hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col gap-3 group text-left"
@@ -1471,10 +1447,10 @@ export default function InboxPage() {
       {/* HIDDEN EXPORTABLE CONTAINERS (Rendered off-screen at fixed scale for crisp, high-res downloads - QR codes removed) */}
       <div className="fixed top-0 left-[-9999px] pointer-events-none select-none z-[-100]">
         
-        {/* Story Card (1080 x 1920) */}
+        {/* Story Card (720 x 1280) */}
         <div 
           ref={exportStoryRef}
-          className="w-[1080px] h-[1920px] p-24 flex flex-col justify-between relative"
+          className="w-[720px] h-[1280px] p-16 flex flex-col justify-between relative"
           style={{ 
             background: isCustomGradient 
               ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
@@ -1484,13 +1460,13 @@ export default function InboxPage() {
           <div className="absolute inset-0 bg-black/[0.03] pointer-events-none" />
           
           {/* Header */}
-          <div className="flex items-center gap-6 z-10">
-            <div className="h-20 w-20 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30 shadow-md">
-              <Sparkles className="h-10 w-10 text-white" />
+          <div className="flex items-center gap-4 z-10">
+            <div className="h-14 w-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30 shadow-md">
+              <Sparkles className="h-7 w-7 text-white" />
             </div>
             <div>
-              <p className="text-[24px] font-black text-white/70 uppercase tracking-widest leading-none mb-2">Anonymous Message</p>
-              <p className="text-[28px] font-bold text-white">Sent via AQA</p>
+              <p className="text-[16px] font-black text-white/70 uppercase tracking-widest leading-none mb-1.5">Anonymous Message</p>
+              <p className="text-[18px] font-bold text-white">Sent via AQA</p>
             </div>
           </div>
 
@@ -1504,20 +1480,19 @@ export default function InboxPage() {
             );
             const expStoryReplyClass = getExportStoryReplyStyle(replyText);
             return (
-              <div className="flex flex-col gap-12 items-center justify-center z-10 flex-1 w-full">
-                <div className={cn("w-[900px] bg-white rounded-[48px] shadow-[0_30px_90px_-15px_rgba(0,0,0,0.15)] border border-white/20 flex flex-col relative", expStoryMsgStyle.padding)}>
-                  <span className="text-[52px] text-primary font-black absolute -top-10 left-12 bg-white px-6 rounded-full border border-slate-100 shadow-sm leading-none py-2">“</span>
-                  <div className="flex items-center gap-4 mb-8">
-                    <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
-                      <ShieldCheck className="h-7 w-7" />
+              <div className="flex flex-col gap-8 items-center justify-center z-10 flex-1 w-full">
+                <div className={cn("w-[600px] bg-white rounded-[32px] shadow-[0_20px_60px_-10px_rgba(0,0,0,0.1)] border border-white/20 flex flex-col relative", expStoryMsgStyle.padding)}>
+                  <div className="flex items-center gap-3.5 mb-5">
+                    <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                      <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="text-[24px] font-black text-[#111827] block">Message</span>
-                      <span className="text-[18px] font-bold text-[#6B7280]">Anonymous</span>
+                      <span className="text-[16px] font-black text-[#111827] block">Message</span>
+                      <span className="text-[12px] font-bold text-[#6B7280]">Anonymous</span>
                     </div>
                   </div>
 
-                  <p className={cn("font-bold leading-[1.6] text-[#111827] whitespace-pre-wrap break-words text-center py-2", expStoryMsgStyle.fontSize)}>
+                  <p className={cn("font-bold leading-[1.6] text-[#111827] whitespace-pre-wrap break-words text-center py-1.5", expStoryMsgStyle.fontSize)}>
                     {activeShareQuestion?.isProfileShare 
                       ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                       : activeShareQuestion?.message}
@@ -1526,8 +1501,8 @@ export default function InboxPage() {
 
                 {/* Render speech bubble if reply exists */}
                 {!activeShareQuestion?.isProfileShare && replyText.trim() && (
-                  <div className="w-[900px] flex justify-end">
-                    <div className={cn("max-w-[800px] bg-primary shadow-[0_25px_60px_-10px_rgba(79,70,229,0.25)] text-white font-black leading-snug break-words", expStoryReplyClass)}>
+                  <div className="w-[600px] flex justify-end">
+                    <div className={cn("max-w-[530px] bg-primary shadow-[0_15px_40px_-8px_rgba(79,70,229,0.2)] text-white font-black leading-snug break-words", expStoryReplyClass)}>
                       {replyText}
                     </div>
                   </div>
@@ -1537,39 +1512,39 @@ export default function InboxPage() {
           })()}
 
           {/* Footer details (No QR) */}
-          <div className="bg-white/15 backdrop-blur-md border border-white/20 p-6 rounded-[32px] flex items-center justify-between z-10 w-full shadow-inner">
-            <div className="flex items-center gap-8">
+          <div className="bg-white/15 backdrop-blur-md border border-white/20 p-4 rounded-[24px] flex items-center justify-between z-10 w-full shadow-inner">
+            <div className="flex items-center gap-5">
               <div className="relative">
                 {profile?.avatar_url ? (
                   <img 
                     src={profile.avatar_url} 
                     crossOrigin="anonymous" 
-                    className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-lg"
+                    className="h-16 w-16 rounded-full border-2 border-white object-cover shadow-md"
                     alt="Avatar"
                   />
                 ) : (
-                  <div className="h-24 w-24 rounded-full border-4 border-white bg-gradient-to-tr from-primary to-secondary text-white text-[38px] font-black flex items-center justify-center shadow-lg">
+                  <div className="h-16 w-16 rounded-full border-2 border-white bg-gradient-to-tr from-primary to-secondary text-white text-[25px] font-black flex items-center justify-center shadow-md">
                     {profile?.username?.[0]?.toUpperCase()}
                   </div>
                 )}
               </div>
-              <div className="space-y-1 text-white">
-                <p className="text-[34px] font-black text-white">{profile?.display_name || profile?.username}</p>
-                <p className="text-[26px] font-bold opacity-85">aqa.app/ask/{profile?.username}</p>
+              <div className="space-y-0.5 text-white">
+                <p className="text-[22px] font-black text-white">{profile?.display_name || profile?.username}</p>
+                <p className="text-[18px] font-bold opacity-85">aqa.app/ask/{profile?.username}</p>
               </div>
             </div>
             
             <div className="flex flex-col text-right text-white">
-              <p className="text-[24px] font-black leading-tight uppercase tracking-wider">AQA</p>
-              <p className="text-[18px] font-bold opacity-70 mt-1">Ask anonymous questions</p>
+              <p className="text-[16px] font-black leading-tight uppercase tracking-wider">AQA</p>
+              <p className="text-[12px] font-bold opacity-70 mt-0.5">Ask anonymous questions</p>
             </div>
           </div>
         </div>
 
-        {/* Post Card (1200 x 630) */}
+        {/* Post Card (720 x 377) */}
         <div 
           ref={exportPostRef}
-          className="w-[1200px] h-[630px] p-16 flex flex-col justify-between relative"
+          className="w-[720px] h-[377px] p-10 flex flex-col justify-between relative"
           style={{ 
             background: isCustomGradient 
               ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
@@ -1580,27 +1555,27 @@ export default function InboxPage() {
           
           {/* Header */}
           <div className="flex items-center justify-between z-10 w-full">
-            <div className="flex items-center gap-5 bg-white/15 backdrop-blur-md border border-white/20 px-6 py-4 rounded-full shadow-sm">
+            <div className="flex items-center gap-3 bg-white/15 backdrop-blur-md border border-white/20 px-4 py-2.5 rounded-full shadow-sm">
               {profile?.avatar_url ? (
                 <img 
                   src={profile.avatar_url} 
                   crossOrigin="anonymous" 
-                  className="h-12 w-12 rounded-full border-2 border-white object-cover shadow-md"
+                  className="h-8 w-8 rounded-full border-2 border-white object-cover shadow-md"
                   alt="avatar"
                 />
               ) : (
-                <div className="h-12 w-12 rounded-full border-2 border-white bg-gradient-to-tr from-primary to-secondary text-white text-[20px] font-black flex items-center justify-center shadow-md">
+                <div className="h-8 w-8 rounded-full border-2 border-white bg-gradient-to-tr from-primary to-secondary text-white text-[13px] font-black flex items-center justify-center shadow-md">
                   {profile?.username?.[0]?.toUpperCase()}
                 </div>
               )}
               <div className="text-left text-white">
-                <p className="text-[20px] font-black leading-none mb-1">{profile?.display_name || profile?.username}</p>
+                <p className="text-[13px] font-black leading-none mb-0.5">{profile?.display_name || profile?.username}</p>
               </div>
             </div>
 
-            <div className="bg-white/15 backdrop-blur-md border border-white/25 px-6 py-4 rounded-full flex items-center gap-3 shadow-sm text-white">
-              <Sparkles className="h-6 w-6" />
-              <span className="text-[18px] font-black uppercase tracking-wider">AQA</span>
+            <div className="bg-white/15 backdrop-blur-md border border-white/25 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-sm text-white">
+              <Sparkles className="h-4 w-4" />
+              <span className="text-[12px] font-black uppercase tracking-wider">AQA</span>
             </div>
           </div>
 
@@ -1614,10 +1589,9 @@ export default function InboxPage() {
             );
             const expPostReplyClass = getExportPostReplyStyle(replyText);
             return (
-              <div className="flex flex-col gap-6 items-center justify-center z-10 flex-1 my-4 w-full">
-                <div className={cn("w-[90%] bg-white rounded-[32px] shadow-xl border border-white/10 flex flex-col relative", expPostMsgStyle.padding)}>
-                  <span className="text-[36px] text-primary font-black absolute -top-8 left-8 bg-white px-4 py-1 rounded-full border border-slate-100 shadow-sm leading-none">“</span>
-                  <p className={cn("font-black leading-snug text-[#111827] text-center py-1 break-words", expPostMsgStyle.fontSize)}>
+              <div className="flex flex-col gap-4 items-center justify-center z-10 flex-1 my-2 w-full">
+                <div className={cn("w-[90%] bg-white rounded-[20px] shadow-lg border border-white/10 flex flex-col relative", expPostMsgStyle.padding)}>
+                  <p className={cn("font-black leading-snug text-[#111827] text-center py-0.5 break-words", expPostMsgStyle.fontSize)}>
                     {activeShareQuestion?.isProfileShare 
                       ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                       : activeShareQuestion?.message}
@@ -1627,7 +1601,7 @@ export default function InboxPage() {
                 {/* Render speech bubble if reply exists */}
                 {!activeShareQuestion?.isProfileShare && replyText.trim() && (
                   <div className="w-[90%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
-                    <div className={cn("max-w-[80%] bg-primary rounded-[24px] rounded-tr-[6px] shadow-lg text-white font-black leading-snug break-words border border-white/10", expPostReplyClass)}>
+                    <div className={cn("max-w-[80%] bg-primary rounded-[16px] rounded-tr-[4px] shadow-md text-white font-black leading-snug break-words border border-white/10", expPostReplyClass)}>
                       {replyText}
                     </div>
                   </div>
@@ -1637,7 +1611,7 @@ export default function InboxPage() {
           })()}
 
           {/* Footer (No QR) */}
-          <div className="border-t border-white/15 pt-5 flex items-center justify-between z-10 w-full text-white text-[18px] font-bold">
+          <div className="border-t border-white/15 pt-3.5 flex items-center justify-between z-10 w-full text-white text-[12px] font-bold">
             <span>aqa.app/ask/{profile?.username}</span>
             <span className="opacity-90">Send anonymous questions</span>
           </div>

@@ -68,7 +68,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex flex-col min-h-[100dvh] bg-background text-textPrimary">
       {/* Full-width Top Navigation */}
-      <header className="sticky top-0 z-50 h-[72px] lg:h-[80px] w-full bg-white/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 md:px-8 transition-all duration-300">
+      <header className="sticky top-0 z-50 h-[72px] lg:h-[80px] w-full bg-white/80 backdrop-blur-xl border-b border-slate-100 flex items-center justify-between px-4 md:px-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300">
         
         {/* Left: Logo */}
         <div className="flex items-center gap-3 w-auto md:w-1/3">
