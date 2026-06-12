@@ -100,13 +100,13 @@ const SnapchatIcon = (props: any) => (
 
 // Gradient presets for sharing card creation
 const GRADIENTS = [
-  { name: 'Sunset Glow', class: 'from-pink-500 via-rose-500 to-amber-500', text: 'text-white' },
-  { name: 'Midnight Neon', class: 'from-indigo-900 via-purple-900 to-pink-800', text: 'text-white' },
-  { name: 'Cyberpunk', class: 'from-violet-600 via-fuchsia-600 to-cyan-500', text: 'text-white' },
-  { name: 'Mint Breeze', class: 'from-emerald-400 via-teal-500 to-cyan-600', text: 'text-white' },
-  { name: 'Minimal Ink', class: 'from-slate-900 via-slate-800 to-black', text: 'text-white' },
-  { name: 'Sweet Candy', class: 'from-pink-300 via-purple-300 to-indigo-400', text: 'text-slate-900' },
-  { name: 'Glass Ice', class: 'from-white via-slate-50 to-slate-100 border border-slate-200', text: 'text-slate-900' }
+  { name: 'Sunset Glow', style: 'linear-gradient(135deg, #ec4899, #f43f5e, #f59e0b)', text: 'text-white' },
+  { name: 'Midnight Neon', style: 'linear-gradient(135deg, #312e81, #581c87, #9d174d)', text: 'text-white' },
+  { name: 'Cyberpunk', style: 'linear-gradient(135deg, #7c3aed, #d946ef, #06b6d4)', text: 'text-white' },
+  { name: 'Mint Breeze', style: 'linear-gradient(135deg, #34d399, #14b8a6, #0891b2)', text: 'text-white' },
+  { name: 'Minimal Ink', style: 'linear-gradient(135deg, #0f172a, #1e293b, #000000)', text: 'text-white' },
+  { name: 'Sweet Candy', style: 'linear-gradient(135deg, #fbcfe8, #e9d5ff, #c7d2fe)', text: 'text-slate-900' },
+  { name: 'Glass Ice', style: 'linear-gradient(135deg, #ffffff, #f8fafc, #f1f5f9)', text: 'text-slate-900', border: 'border border-slate-200' }
 ];
 
 export default function InboxPage() {
@@ -275,7 +275,7 @@ export default function InboxPage() {
         backgroundColor: null,
         logging: false,
         useCORS: true,
-        allowTaint: true
+        allowTaint: false
       });
       
       canvas.toBlob(async (blob) => {
@@ -820,7 +820,7 @@ export default function InboxPage() {
                 <CloseIcon className="h-4.5 w-4.5 text-[#6B7280]" />
               </button>
 
-              {/* LATER PANE: Preview (Left) */}
+              {/* LEFT PANE: Preview (Left) */}
               <div className="md:w-[45%] bg-[#F8FAFC] flex flex-col items-center justify-center p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 shrink-0 min-h-[380px] md:min-h-0 relative select-none">
                 {/* Close Button on Mobile */}
                 <button 
@@ -835,11 +835,12 @@ export default function InboxPage() {
                 {shareFormat === 'story' ? (
                   /* Story Preview Layout (No QR Code, Centered Spotify/NGL Style) */
                   <div 
-                    className={cn(
-                      "w-full max-w-[220px] aspect-[9/16] rounded-[24px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden",
-                      !isCustomGradient && GRADIENTS[selectedGradient].class
-                    )}
-                    style={isCustomGradient ? { background: `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` } : undefined}
+                    className="w-full max-w-[220px] aspect-[9/16] rounded-[24px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden"
+                    style={{ 
+                      background: isCustomGradient 
+                        ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
+                        : GRADIENTS[selectedGradient].style 
+                    }}
                   >
                     <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[24px]" />
                     
@@ -872,7 +873,7 @@ export default function InboxPage() {
                       )}
                     </div>
 
-                    {/* Footer (QR Code Removed) */}
+                    {/* Footer */}
                     <div className={cn("flex items-center gap-2 border-t pt-3 mt-1 z-10 w-full", isCustomGradient ? "border-white/20" : "border-current/10")}>
                       <Avatar className="h-7 w-7 border-2 border-white shrink-0 shadow-sm">
                         <AvatarImage src={profile?.avatar_url} className="object-cover" />
@@ -889,11 +890,12 @@ export default function InboxPage() {
                 ) : (
                   /* Post Preview Layout (No QR Code, Centered 1.91:1 Style) */
                   <div 
-                    className={cn(
-                      "w-full max-w-[360px] aspect-[1.91/1] rounded-[24px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden",
-                      !isCustomGradient && GRADIENTS[selectedGradient].class
-                    )}
-                    style={isCustomGradient ? { background: `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` } : undefined}
+                    className="w-full max-w-[360px] aspect-[1.91/1] rounded-[24px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden"
+                    style={{ 
+                      background: isCustomGradient 
+                        ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
+                        : GRADIENTS[selectedGradient].style 
+                    }}
                   >
                     <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[24px]" />
                     
@@ -929,7 +931,7 @@ export default function InboxPage() {
                       )}
                     </div>
 
-                    {/* Footer (QR Code Removed) */}
+                    {/* Footer */}
                     <div className={cn("flex items-center justify-between border-t pt-2.5 z-10 w-full", isCustomGradient ? "border-white/20" : "border-current/10")}>
                       <div className="flex items-center gap-2">
                         <Avatar className="h-6.5 w-6.5 border border-white shrink-0 shadow-sm">
@@ -1005,7 +1007,7 @@ export default function InboxPage() {
                   </div>
                 )}
 
-                {/* Background Styling Panel (Preset vs Custom Gradient Pickers) */}
+                {/* Background Styling Panel */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Background Style</label>
@@ -1032,16 +1034,19 @@ export default function InboxPage() {
                   </div>
 
                   {!isCustomGradient ? (
-                    /* Preset Gradient List */
-                    <div className="flex gap-2 flex-wrap max-h-[90px] overflow-y-auto pr-1">
+                    /* Preset Gradient List (Full circles using flex shrink parameters & custom inline background) */
+                    <div className="flex gap-2.5 flex-wrap max-h-[90px] overflow-y-auto pr-1">
                       {GRADIENTS.map((gradient, idx) => (
                         <button
                           key={gradient.name}
-                          onClick={() => setSelectedGradient(idx)}
+                          onClick={() => {
+                            setSelectedGradient(idx);
+                            setIsCustomGradient(false);
+                          }}
+                          style={{ background: gradient.style }}
                           className={cn(
-                            "w-8 h-8 rounded-full bg-gradient-to-br transition-all relative border border-black/5 hover:scale-110 active:scale-90",
-                            gradient.class,
-                            selectedGradient === idx && "ring-2 ring-primary ring-offset-2 scale-105"
+                            "w-9 h-9 rounded-full transition-all relative border border-black/5 hover:scale-110 active:scale-90 shrink-0",
+                            selectedGradient === idx && !isCustomGradient && "ring-2 ring-primary ring-offset-2 scale-105"
                           )}
                           title={gradient.name}
                         />
@@ -1057,7 +1062,10 @@ export default function InboxPage() {
                             <input 
                               type="color" 
                               value={gradientStart} 
-                              onChange={(e) => setGradientStart(e.target.value)}
+                              onChange={(e) => {
+                                setGradientStart(e.target.value);
+                                setIsCustomGradient(true);
+                              }}
                               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                             />
                             <div className="w-full h-full rounded-full transition-transform duration-200 group-hover:scale-110" style={{ backgroundColor: gradientStart }} />
@@ -1071,7 +1079,10 @@ export default function InboxPage() {
                             <input 
                               type="color" 
                               value={gradientEnd} 
-                              onChange={(e) => setGradientEnd(e.target.value)}
+                              onChange={(e) => {
+                                setGradientEnd(e.target.value);
+                                setIsCustomGradient(true);
+                              }}
                               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                             />
                             <div className="w-full h-full rounded-full transition-transform duration-200 group-hover:scale-110" style={{ backgroundColor: gradientEnd }} />
@@ -1088,37 +1099,32 @@ export default function InboxPage() {
                   )}
                 </div>
 
-                {/* Quick Share Buttons Grid */}
+                {/* Quick Share Buttons Grid (Redesigned brand-colored card blocks) */}
                 <div className="space-y-3">
                   <label className="text-xs font-black uppercase tracking-wider text-[#6B7280] block">Share Image Directly To</label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-4 gap-3">
                     {sharePlatforms.filter(p => p.name !== 'Copy Link').map((platform) => (
                       <button
                         key={platform.name}
                         onClick={() => shareAsImage(platform.name)}
-                        className="group flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-100 hover:bg-slate-100 hover:border-slate-200 transition-all duration-300 active:scale-95 h-16"
+                        className="group relative flex items-center justify-center aspect-square rounded-[18px] transition-all duration-300 hover:scale-105 hover:shadow-md active:scale-95 text-white overflow-hidden shadow-sm"
+                        style={{ background: platform.color }}
                         title={`Share image on ${platform.name}`}
                       >
-                        <div 
-                          className="w-7 h-7 rounded-lg flex items-center justify-center text-white transition-all duration-300 shadow-sm"
-                          style={{ background: platform.color }}
-                        >
-                          <platform.icon className="w-4 h-4 flex-shrink-0 text-white" />
-                        </div>
-                        <span className="text-[9px] font-bold text-[#6B7280] mt-1.5 truncate w-full text-center">
-                          {platform.name.split(' ')[0]}
-                        </span>
+                        <platform.icon className="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0 text-white transition-transform duration-300 group-hover:scale-115" />
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Download and Cancel CTAs */}
+                {/* Download and Cancel CTAs (Redesigned with animations, padding, and hover actions) */}
                 <div className="pt-4 border-t border-slate-100 flex flex-col gap-2.5">
-                  <Button 
+                  <motion.button 
+                    whileHover={{ scale: 1.02, y: -1 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => shareAsImage('Device Download')}
                     disabled={isGeneratingImage}
-                    className="w-full h-13 rounded-2xl text-sm font-bold bg-[#111827] text-white hover:bg-black transition-all flex items-center justify-center gap-2 shadow-lg active:scale-95"
+                    className="w-full h-14 rounded-2xl text-sm font-bold bg-[#111827] hover:bg-black text-white transition-all flex items-center justify-center gap-2.5 shadow-lg shadow-black/10 hover:shadow-xl hover:shadow-black/15 disabled:opacity-50 disabled:pointer-events-none"
                   >
                     {isGeneratingImage ? (
                       <>
@@ -1131,14 +1137,15 @@ export default function InboxPage() {
                         Download Image
                       </>
                     )}
-                  </Button>
-                  <Button 
-                    variant="ghost" 
+                  </motion.button>
+                  <motion.button 
+                    whileHover={{ scale: 1.01, backgroundColor: '#F1F5F9' }}
+                    whileTap={{ scale: 0.99 }}
                     onClick={() => setIsShareModalOpen(false)} 
-                    className="w-full h-10 rounded-2xl text-xs font-semibold text-[#6B7280] hover:bg-slate-50"
+                    className="w-full h-11 rounded-2xl text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-slate-50 transition-colors flex items-center justify-center"
                   >
                     Cancel
-                  </Button>
+                  </motion.button>
                 </div>
 
               </div>
@@ -1175,11 +1182,12 @@ export default function InboxPage() {
         {/* Story Card (1080 x 1920) */}
         <div 
           ref={exportStoryRef}
-          className={cn(
-            "w-[1080px] h-[1920px] p-24 flex flex-col justify-between relative bg-gradient-to-br",
-            !isCustomGradient && GRADIENTS[selectedGradient].class
-          )}
-          style={isCustomGradient ? { background: `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` } : undefined}
+          className="w-[1080px] h-[1920px] p-24 flex flex-col justify-between relative"
+          style={{ 
+            background: isCustomGradient 
+              ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
+              : GRADIENTS[selectedGradient].style 
+          }}
         >
           <div className="absolute inset-0 bg-black/[0.03] pointer-events-none" />
           
@@ -1257,11 +1265,12 @@ export default function InboxPage() {
         {/* Post Card (1200 x 630) */}
         <div 
           ref={exportPostRef}
-          className={cn(
-            "w-[1200px] h-[630px] p-16 flex flex-col justify-between relative bg-gradient-to-br",
-            !isCustomGradient && GRADIENTS[selectedGradient].class
-          )}
-          style={isCustomGradient ? { background: `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` } : undefined}
+          className="w-[1200px] h-[630px] p-16 flex flex-col justify-between relative"
+          style={{ 
+            background: isCustomGradient 
+              ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
+              : GRADIENTS[selectedGradient].style 
+          }}
         >
           <div className="absolute inset-0 bg-black/[0.03] pointer-events-none" />
           
