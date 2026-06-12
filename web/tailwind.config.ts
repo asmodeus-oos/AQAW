@@ -11,15 +11,16 @@ const config: Config = {
   	extend: {
   		colors: {
   			background: 'var(--background)',
-  			surface: 'var(--surface)',
+  			surface: {
+          DEFAULT: 'var(--surface-primary)',
+          secondary: 'var(--surface-secondary)'
+        },
   			primary: {
-  				DEFAULT: '#111827',
-  				foreground: '#FFFFFF'
+  				DEFAULT: 'var(--primary)',
+  				foreground: 'var(--primary-foreground)'
   			},
-  			secondary: {
-  				DEFAULT: '#F3F4F6',
-  				foreground: '#111827'
-  			},
+  			secondary: 'var(--secondary)',
+        accent: 'var(--accent)',
         info: 'var(--info)',
         success: 'var(--success)',
         warning: 'var(--warning)',
@@ -51,12 +52,13 @@ const config: Config = {
         '10': '40px',
         '12': '48px',
         '16': '64px',
+        '20': '80px',
+        '24': '96px',
       },
   		boxShadow: {
-  			'sm': '0 1px 2px rgba(0,0,0,0.04)',
-        'md': '0 4px 12px -2px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.02)',
-        'lg': '0 12px 24px -4px rgba(0,0,0,0.06), 0 4px 8px -2px rgba(0,0,0,0.04)',
-        'ring': '0 0 0 3px rgba(37, 99, 235, 0.15)'
+  			'soft': '0 2px 10px -2px rgba(0, 0, 0, 0.02), 0 8px 30px -4px rgba(0, 0, 0, 0.04)',
+        'soft-hover': '0 4px 14px -2px rgba(0, 0, 0, 0.03), 0 12px 40px -4px rgba(0, 0, 0, 0.08)',
+        'float': '0 12px 40px -8px rgba(0, 0, 0, 0.08), 0 4px 12px -3px rgba(0, 0, 0, 0.04)',
   		},
   	}
   },
