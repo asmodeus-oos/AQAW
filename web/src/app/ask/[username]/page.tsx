@@ -212,8 +212,38 @@ export default function AskPage() {
                       maxLength={500}
                       className="w-full min-h-[160px] text-xl font-medium text-[#0F172A] placeholder:text-slate-300 resize-none outline-none leading-relaxed bg-transparent"
                     />
-                    <div className="text-right text-[12px] font-bold text-slate-300 mt-2">
-                      {message.length} / 500
+                    <div className="flex items-center justify-end gap-3 mt-2">
+                      <div className="text-[13px] font-bold text-slate-400">
+                        <span className={message.length >= 500 ? "text-red-500" : "text-[#0F172A]"}>{message.length}</span> <span className="text-slate-300">/ 500</span>
+                      </div>
+                      <div className="relative h-6 w-6 flex items-center justify-center">
+                        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 24 24">
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            className="text-slate-100"
+                          />
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            strokeDasharray={2 * Math.PI * 10}
+                            strokeDashoffset={2 * Math.PI * 10 * (1 - message.length / 500)}
+                            strokeLinecap="round"
+                            className={cn(
+                              "transition-all duration-300",
+                              message.length >= 500 ? "text-red-500" : message.length > 400 ? "text-amber-500" : "text-primary"
+                            )}
+                          />
+                        </svg>
+                      </div>
                     </div>
                   </div>
 
