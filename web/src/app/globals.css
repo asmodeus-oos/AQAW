@@ -52,37 +52,84 @@
 @layer components {
   /* Premium iOS-style Card */
   .ios-card {
-    @apply bg-white rounded-[20px] shadow-[0_1px_3px_rgba(0,0,0,0.02),0_12px_24px_-4px_rgba(0,0,0,0.04)] border-none transition-all duration-200;
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02), 0 12px 24px -4px rgba(0,0,0,0.04);
+    border: none;
+    transition: all 0.2s ease;
   }
 
   /* Interactive Button */
   .ios-button {
-    @apply h-11 px-6 rounded-[14px] font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2;
+    height: 44px;
+    padding-left: 24px;
+    padding-right: 24px;
+    border-radius: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  
+  .ios-button:active {
+    transform: scale(0.98);
+  }
+  
+  .ios-button:disabled {
+    opacity: 0.5;
   }
 
   /* Input Field */
   .ios-input {
-    @apply h-11 w-full bg-[#E3E3E8] border-none rounded-[12px] px-4 text-[17px] placeholder:text-[#8E8E93] focus:ring-2 focus:ring-primary/20 transition-all outline-none;
+    height: 44px;
+    width: 100%;
+    background-color: #E3E3E8;
+    border: none;
+    border-radius: 12px;
+    padding-left: 16px;
+    padding-right: 16px;
+    font-size: 17px;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+  
+  .ios-input:focus {
+    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2);
   }
 
   /* Section Header */
   .ios-section-title {
-    @apply text-[13px] font-semibold text-[#8E8E93] uppercase tracking-wider px-4 mb-2;
+    font-size: 13px;
+    font-weight: 600;
+    color: #8E8E93;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-left: 16px;
+    margin-bottom: 8px;
   }
   
   /* Page Title */
   .ios-display-title {
-    @apply text-[34px] font-bold tracking-tight leading-tight;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
 }
 
 /* Scrollbar refinement */
 ::-webkit-scrollbar {
-  @apply w-1.5;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
-  @apply bg-transparent;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-secondary/20 rounded-full hover:bg-secondary/40 transition-colors;
+  background: rgba(142, 142, 147, 0.2);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(142, 142, 147, 0.4);
 }
