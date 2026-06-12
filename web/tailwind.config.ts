@@ -45,27 +45,32 @@ const config: Config = {
   			ring: 'var(--ring)'
   		},
   		borderRadius: {
-  			sm: 'var(--radius-sm)',
-  			md: 'var(--radius-md)',
-  			lg: 'var(--radius-lg)',
-  			xl: 'var(--radius-xl)'
+  			sm: '0.5rem',
+  			md: '0.75rem',
+  			lg: '1rem',
+  			xl: '1.5rem',
+        '2xl': '2rem',
+        '3xl': '3rem'
   		},
   		fontFamily: {
-  			sans: ['SF Pro Display', 'Inter', 'system-ui', 'sans-serif'],
+  			sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Inter', 'sans-serif'],
   		},
       spacing: {
-        '4': '4px',
-        '8': '8px',
-        '12': '12px',
-        '16': '16px',
-        '24': '24px',
-        '32': '32px',
-        '48': '48px',
-        '64': '64px',
+        '0': '0px',
+        '1': '4px',
+        '2': '8px',
+        '3': '12px',
+        '4': '16px',
+        '5': '20px',
+        '6': '24px',
+        '8': '32px',
+        '10': '40px',
+        '12': '48px',
+        '16': '64px',
       },
   		boxShadow: {
-  			'ios': '0 1px 3px rgba(0,0,0,0.02), 0 12px 24px -4px rgba(0,0,0,0.04)',
-        'ios-lg': '0 2px 4px rgba(0,0,0,0.04), 0 20px 40px -8px rgba(0,0,0,0.08)',
+  			'ios': '0 1px 3px rgba(0, 0, 0, 0.01), 0 10px 40px -4px rgba(0, 0, 0, 0.04)',
+        'ios-hover': '0 1px 3px rgba(0, 0, 0, 0.01), 0 14px 48px -4px rgba(0, 0, 0, 0.08)',
   		},
   	}
   },

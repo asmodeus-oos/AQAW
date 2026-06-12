@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { Mail, Lock, AlertCircle } from 'lucide-react';
+import { Mail, Lock, AlertCircle, Zap } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -42,15 +42,15 @@ export default function LoginPage() {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3 }}
-        className="w-full max-w-[400px]"
+        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+        className="w-full max-w-[420px]"
       >
-        <div className="flex flex-col items-center mb-10">
-          <div className="h-16 w-16 bg-primary rounded-[18px] flex items-center justify-center mb-4 shadow-xl shadow-primary/20">
-            <span className="text-white font-bold text-3xl">A</span>
+        <div className="flex flex-col items-center mb-10 text-center">
+          <div className="h-16 w-16 bg-primary rounded-[20px] flex items-center justify-center mb-6 shadow-2xl shadow-primary/20">
+            <Zap className="text-white h-8 w-8 fill-current" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
-          <p className="text-[#8E8E93] text-sm mt-1">Please enter your details to sign in</p>
+          <h1 className="text-3xl font-black tracking-tighter">Welcome back.</h1>
+          <p className="text-[#8E8E93] text-[15px] font-bold mt-2">Sign in to your premium AQA account.</p>
         </div>
 
         <Card className="ios-card overflow-hidden">
@@ -59,19 +59,19 @@ export default function LoginPage() {
               <motion.div 
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
-                className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex items-start gap-3"
+                className="mb-8 p-4 rounded-2xl bg-destructive/10 border border-destructive/10 flex items-start gap-3"
               >
                 <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
-                <p className="text-sm font-medium text-destructive leading-tight">{error}</p>
+                <p className="text-sm font-black text-destructive leading-tight">{error}</p>
               </motion.div>
             )}
           </CardHeader>
           <form onSubmit={handleLogin}>
-            <CardContent className="space-y-5">
+            <CardContent className="space-y-6 px-8">
               <div className="space-y-2">
                 <Label htmlFor="email" className="ios-section-title px-0 ml-1">Email Address</Label>
-                <div className="relative group">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-secondary transition-colors group-focus-within:text-primary" />
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#8E8E93]" />
                   <Input
                     id="email"
                     type="email"
@@ -79,7 +79,7 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="pl-12 ios-input bg-[#F2F2F7]"
+                    className="pl-12 ios-input"
                   />
                 </div>
               </div>
@@ -88,13 +88,13 @@ export default function LoginPage() {
                   <Label htmlFor="password" className="ios-section-title px-0">Password</Label>
                   <Link
                     href="/forgot-password"
-                    className="text-[13px] font-medium text-primary hover:underline"
+                    className="text-[12px] font-black text-primary uppercase tracking-widest hover:underline"
                   >
                     Forgot?
                   </Link>
                 </div>
-                <div className="relative group">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-secondary transition-colors group-focus-within:text-primary" />
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#8E8E93]" />
                   <Input
                     id="password"
                     type="password"
@@ -102,32 +102,32 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pl-12 ios-input bg-[#F2F2F7]"
+                    className="pl-12 ios-input"
                   />
                 </div>
               </div>
             </CardContent>
-            <CardFooter className="flex flex-col space-y-6 pt-2">
-              <Button className="w-full h-12 rounded-[14px] text-lg font-bold shadow-md shadow-primary/20" type="submit" disabled={loading}>
+            <CardFooter className="flex flex-col space-y-6 pt-4 px-8 pb-8">
+              <Button className="w-full h-14 rounded-[20px] text-lg font-black shadow-2xl shadow-primary/20 transition-all hover:scale-[1.01] active:scale-95" type="submit" disabled={loading}>
                 {loading ? (
-                  <span className="flex items-center gap-2">
-                    <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="flex items-center gap-3">
+                    <div className="h-5 w-5 border-3 border-white/30 border-t-white rounded-full animate-spin" />
                     Signing in...
                   </span>
                 ) : 'Sign In'}
               </Button>
-              <div className="text-[14px] text-center text-[#8E8E93] font-medium">
+              <div className="text-[14px] text-center text-[#8E8E93] font-bold">
                 New to AQA?{' '}
-                <Link href="/register" className="text-primary font-bold hover:underline">
-                  Create an account
+                <Link href="/register" className="text-primary font-black hover:underline">
+                  Join the platform
                 </Link>
               </div>
             </CardFooter>
           </form>
         </Card>
         
-        <p className="mt-8 text-center text-[12px] text-[#8E8E93] px-8">
-          By signing in, you agree to our <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        <p className="mt-12 text-center text-[12px] text-[#8E8E93] font-bold px-12 leading-relaxed uppercase tracking-widest">
+          Secured by Gemini AI <br /> & End-to-End Encryption
         </p>
       </motion.div>
     </div>

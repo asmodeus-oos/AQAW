@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { User, AtSign, Mail, Lock, AlertCircle } from 'lucide-react';
+import { User, AtSign, Mail, Lock, AlertCircle, Zap } from 'lucide-react';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -50,15 +50,15 @@ export default function RegisterPage() {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3 }}
-        className="w-full max-w-[440px]"
+        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+        className="w-full max-w-[480px]"
       >
-        <div className="flex flex-col items-center mb-8">
-          <div className="h-16 w-16 bg-primary rounded-[18px] flex items-center justify-center mb-4 shadow-xl shadow-primary/20">
-            <span className="text-white font-bold text-3xl">A</span>
+        <div className="flex flex-col items-center mb-10 text-center">
+          <div className="h-16 w-16 bg-primary rounded-[20px] flex items-center justify-center mb-6 shadow-2xl shadow-primary/20">
+            <Zap className="text-white h-8 w-8 fill-current" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
-          <p className="text-[#8E8E93] text-sm mt-1">Join the community and stay anonymous</p>
+          <h1 className="text-3xl font-black tracking-tighter">Create account.</h1>
+          <p className="text-[#8E8E93] text-[15px] font-bold mt-2">Join the community of elite creators.</p>
         </div>
 
         <Card className="ios-card overflow-hidden">
@@ -67,50 +67,50 @@ export default function RegisterPage() {
               <motion.div 
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
-                className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex items-start gap-3"
+                className="mb-8 p-4 rounded-2xl bg-destructive/10 border border-destructive/10 flex items-start gap-3"
               >
                 <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
-                <p className="text-sm font-medium text-destructive leading-tight">{error}</p>
+                <p className="text-sm font-black text-destructive leading-tight">{error}</p>
               </motion.div>
             )}
           </CardHeader>
           <form onSubmit={handleRegister}>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="displayName" className="ios-section-title px-0 ml-1">Display Name</Label>
-                  <div className="relative group">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary transition-colors group-focus-within:text-primary" />
+            <CardContent className="space-y-5 px-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <Label htmlFor="displayName" className="ios-section-title px-0 ml-1">Full Name</Label>
+                  <div className="relative">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E8E93]" />
                     <Input
                       id="displayName"
                       placeholder="John Doe"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       required
-                      className="pl-10 ios-input bg-[#F2F2F7]"
+                      className="pl-11 ios-input"
                     />
                   </div>
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="username" className="ios-section-title px-0 ml-1">Username</Label>
-                  <div className="relative group">
-                    <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary transition-colors group-focus-within:text-primary" />
+                  <div className="relative">
+                    <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E8E93]" />
                     <Input
                       id="username"
                       placeholder="johndoe"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
-                      className="pl-10 ios-input bg-[#F2F2F7]"
+                      className="pl-11 ios-input"
                     />
                   </div>
                 </div>
               </div>
               
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="email" className="ios-section-title px-0 ml-1">Email Address</Label>
-                <div className="relative group">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary transition-colors group-focus-within:text-primary" />
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E8E93]" />
                   <Input
                     id="email"
                     type="email"
@@ -118,15 +118,15 @@ export default function RegisterPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="pl-10 ios-input bg-[#F2F2F7]"
+                    className="pl-11 ios-input"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="password" className="ios-section-title px-0 ml-1">Password</Label>
-                <div className="relative group">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-secondary transition-colors group-focus-within:text-primary" />
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8E8E93]" />
                   <Input
                     id="password"
                     type="password"
@@ -134,23 +134,23 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pl-10 ios-input bg-[#F2F2F7]"
+                    className="pl-11 ios-input"
                   />
                 </div>
               </div>
             </CardContent>
-            <CardFooter className="flex flex-col space-y-5 pt-2">
-              <Button className="w-full h-12 rounded-[14px] text-lg font-bold shadow-md shadow-primary/20" type="submit" disabled={loading}>
+            <CardFooter className="flex flex-col space-y-6 pt-4 px-8 pb-8">
+              <Button className="w-full h-14 rounded-[20px] text-lg font-black shadow-2xl shadow-primary/20 transition-all hover:scale-[1.01] active:scale-95" type="submit" disabled={loading}>
                 {loading ? (
-                  <span className="flex items-center gap-2">
-                    <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="flex items-center gap-3">
+                    <div className="h-5 w-5 border-3 border-white/30 border-t-white rounded-full animate-spin" />
                     Creating account...
                   </span>
                 ) : 'Get Started'}
               </Button>
-              <div className="text-[14px] text-center text-[#8E8E93] font-medium">
+              <div className="text-[14px] text-center text-[#8E8E93] font-bold">
                 Already have an account?{' '}
-                <Link href="/login" className="text-primary font-bold hover:underline">
+                <Link href="/login" className="text-primary font-black hover:underline">
                   Sign in
                 </Link>
               </div>

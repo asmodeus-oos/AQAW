@@ -2,41 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* Colors - iOS/Linear inspired light theme */
-  --background: #F2F2F7; /* iOS System Background */
-  --foreground: #000000;
-  
-  --card: #FFFFFF;
-  --card-foreground: #000000;
-  
-  --popover: #FFFFFF;
-  --popover-foreground: #000000;
-  
-  --primary: #007AFF; /* iOS Blue */
-  --primary-foreground: #FFFFFF;
-  
-  --secondary: #8E8E93; /* iOS Gray */
-  --secondary-foreground: #1C1C1E;
-  
-  --muted: #E5E5EA; /* iOS Gray 6 */
-  --muted-foreground: #636366;
-  
-  --accent: #007AFF;
-  --accent-foreground: #FFFFFF;
-  
-  --destructive: #FF3B30; /* iOS Red */
-  --destructive-foreground: #FFFFFF;
+@layer base {
+  :root {
+    /* Pure iOS System Palette */
+    --background: #F2F2F7; /* Light iOS Background */
+    --foreground: #000000;
+    
+    --card: #FFFFFF;
+    --card-foreground: #000000;
+    
+    --popover: #FFFFFF;
+    --popover-foreground: #000000;
+    
+    --primary: #007AFF; /* iOS Blue */
+    --primary-foreground: #FFFFFF;
+    
+    --secondary: #FFFFFF;
+    --secondary-foreground: #3C3C43;
+    
+    --muted: #E5E5EA;
+    --muted-foreground: #8E8E93;
+    
+    --accent: #007AFF;
+    --accent-foreground: #FFFFFF;
+    
+    --destructive: #FF3B30;
+    --destructive-foreground: #FFFFFF;
 
-  --border: #C6C6C8; /* iOS Separator */
-  --input: #C6C6C8;
-  --ring: #007AFF;
+    --border: #C6C6C8;
+    --input: #C6C6C8;
+    --ring: #007AFF;
 
-  /* Spacing & Radii */
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
+    --radius: 1.25rem; /* 20px standard */
+  }
 }
 
 @layer base {
@@ -44,7 +42,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground antialiased selection:bg-primary/10 selection:text-primary;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
@@ -53,83 +52,97 @@
   /* Premium iOS-style Card */
   .ios-card {
     background-color: white;
-    border-radius: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02), 0 12px 24px -4px rgba(0,0,0,0.04);
+    border-radius: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01), 
+                0 10px 40px -4px rgba(0, 0, 0, 0.04);
     border: none;
-    transition: all 0.2s ease;
-  }
-
-  /* Interactive Button */
-  .ios-button {
-    height: 44px;
-    padding-left: 24px;
-    padding-right: 24px;
-    border-radius: 14px;
-    font-weight: 600;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   
-  .ios-button:active {
-    transform: scale(0.98);
-  }
-  
-  .ios-button:disabled {
-    opacity: 0.5;
+  .ios-card:hover {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01), 
+                0 14px 48px -4px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
   }
 
-  /* Input Field */
+  /* Interactive Components */
   .ios-input {
-    height: 44px;
+    height: 48px;
     width: 100%;
     background-color: #E3E3E8;
     border: none;
-    border-radius: 12px;
-    padding-left: 16px;
-    padding-right: 16px;
-    font-size: 17px;
+    border-radius: 14px;
+    padding: 0 16px;
+    font-size: 16px;
+    font-weight: 500;
     transition: all 0.2s ease;
     outline: none;
   }
   
   .ios-input:focus {
-    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2);
+    background-color: white;
+    box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
   }
 
-  /* Section Header */
-  .ios-section-title {
-    font-size: 13px;
+  .ios-button {
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 16px;
     font-weight: 600;
-    color: #8E8E93;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding-left: 16px;
-    margin-bottom: 8px;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    white-space: nowrap;
+    cursor: pointer;
   }
   
-  /* Page Title */
-  .ios-display-title {
-    font-size: 34px;
+  .ios-button:active {
+    transform: scale(0.96);
+    opacity: 0.8;
+  }
+
+  /* Typography */
+  .ios-display {
+    font-size: 40px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  
+  .ios-heading {
+    font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 1.2;
+  }
+  
+  .ios-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #8E8E93;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
 }
 
-/* Scrollbar refinement */
+/* Custom Scrollbar - Minimal iOS style */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(142, 142, 147, 0.2);
+  background: rgba(0, 0, 0, 0.1);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(142, 142, 147, 0.4);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+html {
+  scroll-behavior: smooth;
 }

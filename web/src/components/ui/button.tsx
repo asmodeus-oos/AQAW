@@ -4,22 +4,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-[14px] text-[15px] font-semibold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] select-none",
+  "ios-button select-none",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:opacity-90 shadow-[0_1px_2px_rgba(0,0,0,0.1)]",
-        destructive: "bg-destructive text-destructive-foreground hover:opacity-90 shadow-[0_1px_2px_rgba(0,0,0,0.1)]",
-        outline: "border border-border bg-white hover:bg-[#F2F2F7] hover:text-accent-foreground",
-        secondary: "bg-[#E5E5EA] text-[#1C1C1E] hover:bg-[#D1D1D6]",
-        ghost: "hover:bg-[#F2F2F7] hover:text-accent-foreground",
+        default: "bg-primary text-primary-foreground shadow-ios hover:opacity-90",
+        destructive: "bg-destructive text-destructive-foreground shadow-ios hover:opacity-90",
+        outline: "border-[1.5px] border-border bg-white text-foreground hover:bg-secondary",
+        secondary: "bg-muted text-secondary-foreground hover:bg-[#D1D1D6]",
+        ghost: "hover:bg-muted text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 px-6 py-2.5",
-        sm: "h-9 rounded-[10px] px-3 text-[13px]",
-        lg: "h-14 rounded-[16px] px-8 text-[17px]",
-        icon: "h-11 w-11",
+        default: "h-[48px] px-6 text-[16px]",
+        sm: "h-[36px] rounded-[12px] px-3 text-[14px]",
+        lg: "h-[56px] rounded-[20px] px-8 text-[18px]",
+        icon: "h-[48px] w-[48px]",
       },
     },
     defaultVariants: {
