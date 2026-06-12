@@ -17,6 +17,7 @@ import {
   Area
 } from 'recharts';
 import { TrendingUp, Users, MessageSquare, Share2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const mockDailyTrends = [
   { name: 'Mon', views: 40, questions: 12 },
