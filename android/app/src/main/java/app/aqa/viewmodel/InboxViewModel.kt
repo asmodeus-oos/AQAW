@@ -19,10 +19,14 @@ class InboxViewModel @Inject constructor(
     val questions: StateFlow<List<QuestionEntity>> = repository.questions
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun refresh(apiKey: String, token: String) {
+    fun refresh(apiKey: String? = null, token: String? = null) {
         viewModelScope.launch {
             try {
-                repository.refreshQuestions(apiKey, token)
+                if (apiKey != null && token != null) {
+                    repository.refreshQuestions(apiKey, token)
+                } else {
+                    repository.refreshQuestions()
+                }
             } catch (e: Exception) {
                 // Handle error
             }

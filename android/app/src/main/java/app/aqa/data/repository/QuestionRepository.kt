@@ -6,13 +6,18 @@ import app.aqa.data.remote.SupabaseApi
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
+import app.aqa.util.Config
+
 class QuestionRepository @Inject constructor(
     private val api: SupabaseApi,
     private val dao: QuestionDao
 ) {
     val questions: Flow<List<QuestionEntity>> = dao.getAllQuestions()
 
-    suspend fun refreshQuestions(apiKey: String, token: String) {
+    suspend fun refreshQuestions(
+        apiKey: String = Config.SUPABASE_ANON_KEY,
+        token: String = Config.SUPABASE_ANON_KEY
+    ) {
         val remoteQuestions = api.getQuestions(apiKey, "Bearer $token")
         val entities = remoteQuestions.map {
             QuestionEntity(

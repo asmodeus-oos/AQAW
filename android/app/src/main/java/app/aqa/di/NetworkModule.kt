@@ -11,11 +11,13 @@ import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import javax.inject.Singleton
 
+import app.aqa.util.Config
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = "https://dfoougtclwbalrfmaevs.supabase.co/"
+    private const val BASE_URL = Config.SUPABASE_URL
 
     @Provides
     @Singleton
