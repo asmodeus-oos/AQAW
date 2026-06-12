@@ -112,20 +112,20 @@ const GRADIENTS = [
 // Helper functions for dynamic text sizing and padding scaling to prevent text overflow
 const getStoryMessageStyle = (messageText: string, hasReply: boolean) => {
   const len = messageText.length;
-  let fontSize = 'text-[12px]';
+  let fontSize = 'text-[14px]';
   let padding = 'p-4.5';
   
   if (len > 350) {
-    fontSize = hasReply ? 'text-[7px]' : 'text-[8px]';
+    fontSize = hasReply ? 'text-[8px]' : 'text-[9px]';
     padding = 'p-2';
   } else if (len > 220) {
-    fontSize = hasReply ? 'text-[8px]' : 'text-[9px]';
+    fontSize = hasReply ? 'text-[9px]' : 'text-[10px]';
     padding = 'p-2.5';
   } else if (len > 120) {
-    fontSize = hasReply ? 'text-[9px]' : 'text-[10px]';
+    fontSize = hasReply ? 'text-[10.5px]' : 'text-[12px]';
     padding = 'p-3';
   } else if (len > 60) {
-    fontSize = hasReply ? 'text-[10px]' : 'text-[11px]';
+    fontSize = hasReply ? 'text-[13px]' : 'text-[14px]';
     padding = 'p-3.5';
   }
   return { fontSize, padding };
@@ -134,8 +134,8 @@ const getStoryMessageStyle = (messageText: string, hasReply: boolean) => {
 const getStoryReplyStyle = (replyText: string) => {
   const len = replyText.length;
   if (len > 80) return 'text-[8px] px-2.5 py-1.5';
-  if (len > 40) return 'text-[9px] px-3 py-2';
-  return 'text-[10px] px-3.5 py-2.5';
+  if (len > 40) return 'text-[10px] px-3 py-2';
+  return 'text-[12.5px] px-3.5 py-2.5';
 };
 
 const getExportStoryMessageStyle = (messageText: string, hasReply: boolean) => {
@@ -144,16 +144,16 @@ const getExportStoryMessageStyle = (messageText: string, hasReply: boolean) => {
   let padding = 'p-10';
   
   if (len > 350) {
-    fontSize = hasReply ? 'text-[16px]' : 'text-[18px]';
+    fontSize = hasReply ? 'text-[15px]' : 'text-[17px]';
     padding = 'p-4';
   } else if (len > 220) {
-    fontSize = hasReply ? 'text-[18px]' : 'text-[21px]';
+    fontSize = hasReply ? 'text-[17px]' : 'text-[20px]';
     padding = 'p-5';
   } else if (len > 120) {
-    fontSize = hasReply ? 'text-[22px]' : 'text-[25px]';
+    fontSize = hasReply ? 'text-[21px]' : 'text-[24px]';
     padding = 'p-6';
   } else if (len > 60) {
-    fontSize = hasReply ? 'text-[28px]' : 'text-[30px]';
+    fontSize = hasReply ? 'text-[26px]' : 'text-[29px]';
     padding = 'p-8';
   }
   return { fontSize, padding };
@@ -161,65 +161,65 @@ const getExportStoryMessageStyle = (messageText: string, hasReply: boolean) => {
 
 const getExportStoryReplyStyle = (replyText: string) => {
   const len = replyText.length;
-  if (len > 80) return 'text-[16px] p-4 rounded-[16px]';
-  if (len > 40) return 'text-[20px] p-5 rounded-[20px]';
-  return 'text-[25px] p-6 rounded-[28px]';
+  if (len > 80) return 'text-[15px] p-4 rounded-[16px]';
+  if (len > 40) return 'text-[19px] p-5 rounded-[20px]';
+  return 'text-[24px] p-6 rounded-[28px]';
 };
 
 const getPostMessageStyle = (messageText: string, hasReply: boolean) => {
   const len = messageText.length;
-  let fontSize = 'text-[11px]';
+  let fontSize = 'text-[14px]';
   let padding = 'p-3';
   
   if (len > 350) {
-    fontSize = hasReply ? 'text-[6.5px]' : 'text-[7.5px]';
-    padding = 'p-1';
-  } else if (len > 220) {
-    fontSize = hasReply ? 'text-[7.5px]' : 'text-[8.5px]';
-    padding = 'p-1.5';
-  } else if (len > 120) {
-    fontSize = hasReply ? 'text-[8.5px]' : 'text-[9.5px]';
+    fontSize = hasReply ? 'text-[8.5px]' : 'text-[10px]';
     padding = 'p-2';
-  } else if (len > 60) {
-    fontSize = hasReply ? 'text-[9.5px]' : 'text-[10.5px]';
+  } else if (len > 220) {
+    fontSize = hasReply ? 'text-[10px]' : 'text-[11.5px]';
     padding = 'p-2.5';
+  } else if (len > 120) {
+    fontSize = hasReply ? 'text-[12px]' : 'text-[13.5px]';
+    padding = 'p-3';
+  } else if (len > 60) {
+    fontSize = hasReply ? 'text-[15px]' : 'text-[16.5px]';
+    padding = 'p-3.5';
   }
   return { fontSize, padding };
 };
 
 const getPostReplyStyle = (replyText: string) => {
   const len = replyText.length;
-  if (len > 80) return 'text-[7px] px-2 py-0.5';
-  if (len > 40) return 'text-[8px] px-2.5 py-1';
-  return 'text-[9px] px-3 py-1.5';
+  if (len > 80) return 'text-[8.5px] px-2.5 py-1.5';
+  if (len > 40) return 'text-[10px] px-3 py-2';
+  return 'text-[12.5px] px-3.5 py-2.5';
 };
 
 const getExportPostMessageStyle = (messageText: string, hasReply: boolean) => {
   const len = messageText.length;
-  let fontSize = 'text-[22px]';
-  let padding = 'p-6';
+  let fontSize = 'text-[36px]';
+  let padding = 'p-10';
   
   if (len > 350) {
-    fontSize = hasReply ? 'text-[12px]' : 'text-[14px]';
-    padding = 'p-2.5';
+    fontSize = hasReply ? 'text-[21px]' : 'text-[25px]';
+    padding = 'p-5';
   } else if (len > 220) {
-    fontSize = hasReply ? 'text-[14px]' : 'text-[17px]';
-    padding = 'p-4';
+    fontSize = hasReply ? 'text-[25px]' : 'text-[29px]';
+    padding = 'p-7';
   } else if (len > 120) {
-    fontSize = hasReply ? 'text-[17px]' : 'text-[19px]';
-    padding = 'p-5';
+    fontSize = hasReply ? 'text-[30px]' : 'text-[34px]';
+    padding = 'p-8';
   } else if (len > 60) {
-    fontSize = hasReply ? 'text-[19px]' : 'text-[21px]';
-    padding = 'p-5';
+    fontSize = hasReply ? 'text-[38px]' : 'text-[42px]';
+    padding = 'p-9';
   }
   return { fontSize, padding };
 };
 
 const getExportPostReplyStyle = (replyText: string) => {
   const len = replyText.length;
-  if (len > 80) return 'text-[12px] px-4 py-1.5 rounded-[10px]';
-  if (len > 40) return 'text-[14px] px-5 py-2 rounded-[12px]';
-  return 'text-[17px] px-6 py-3 rounded-[16px]';
+  if (len > 80) return 'text-[20px] px-6 py-3 rounded-[16px]';
+  if (len > 40) return 'text-[25px] px-8 py-4 rounded-[20px]';
+  return 'text-[32px] px-10 py-5 rounded-[24px]';
 };
 
 export default function InboxPage() {
@@ -1007,7 +1007,7 @@ export default function InboxPage() {
                     const storyReplyClass = getStoryReplyStyle(replyText);
                     return (
                       <div 
-                        className="w-full max-w-[220px] aspect-[9/16] rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
+                        className="w-full max-w-[280px] aspect-[9/16] rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
                         style={{ 
                           background: isCustomGradient 
                             ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
@@ -1054,16 +1054,16 @@ export default function InboxPage() {
                             </AvatarFallback>
                           </Avatar>
                           <div className="leading-none min-w-0 flex-1 text-white">
-                            <p className="text-[9.5px] font-black truncate">{profile?.display_name || profile?.username}</p>
-                            <p className="text-[7.5px] font-bold opacity-80 mt-0.5">aqa.app/ask/{profile?.username}</p>
+                            <p className="text-[10px] font-black truncate">{profile?.display_name || profile?.username}</p>
+                            <p className="text-[8px] font-bold opacity-80 mt-0.5">aqa.app/ask/{profile?.username}</p>
                           </div>
-                          <Sparkles className="h-3.5 w-3.5 text-white/70 shrink-0" />
+                          <Sparkles className="h-4 w-4 text-white/70 shrink-0" />
                         </div>
                       </div>
                     );
                   })()
                 ) : (
-                  /* Post Preview Layout (Redesigned quote post card) */
+                  /* Post Preview Layout (Redesigned quote post card to Square 1:1) */
                   (() => {
                     const postMsgStyle = getPostMessageStyle(
                       activeShareQuestion?.isProfileShare 
@@ -1074,7 +1074,7 @@ export default function InboxPage() {
                     const postReplyClass = getPostReplyStyle(replyText);
                     return (
                       <div 
-                        className="w-full max-w-[360px] aspect-[1.91/1] rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
+                        className="w-full max-w-[280px] aspect-square rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
                         style={{ 
                           background: isCustomGradient 
                             ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
@@ -1085,7 +1085,7 @@ export default function InboxPage() {
                         
                         {/* Header */}
                         <div className="flex items-center justify-between z-10 w-full">
-                          <div className="flex items-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/20 px-2.5 py-1.5 rounded-full shadow-sm">
+                          <div className="flex items-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/20 px-3 py-2 rounded-full shadow-sm">
                             <Avatar className="h-6 w-6 border border-white shrink-0 shadow-sm">
                               <AvatarImage src={profile?.avatar_url} className="object-cover" />
                               <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[8px] font-black flex items-center justify-center">
@@ -1093,19 +1093,19 @@ export default function InboxPage() {
                               </AvatarFallback>
                             </Avatar>
                             <div className="leading-none text-white min-w-0">
-                              <p className="text-[8px] font-black truncate max-w-[100px]">{profile?.display_name || profile?.username}</p>
+                              <p className="text-[10px] font-black truncate max-w-[120px]">{profile?.display_name || profile?.username}</p>
                             </div>
                           </div>
 
-                          <div className="bg-white/15 backdrop-blur-md border border-white/25 px-2.5 py-1.5 rounded-full flex items-center gap-1 shadow-sm text-white">
-                            <Sparkles className="h-3 w-3" />
-                            <span className="text-[7.5px] font-black uppercase tracking-wider">AQA</span>
+                          <div className="bg-white/15 backdrop-blur-md border border-white/25 px-3 py-2 rounded-full flex items-center gap-1 shadow-sm text-white">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span className="text-[9.5px] font-black uppercase tracking-wider">AQA</span>
                           </div>
                         </div>
 
                         {/* Content */}
-                        <div className="flex flex-col gap-1.5 my-auto z-10 w-full items-center">
-                          <div className={cn("bg-white rounded-xl shadow-md flex flex-col w-[90%] border border-black/[0.02] relative transition-all duration-300", postMsgStyle.padding)}>
+                        <div className="flex flex-col gap-2.5 my-auto z-10 w-full items-center">
+                          <div className={cn("bg-white rounded-xl shadow-md flex flex-col w-[94%] border border-black/[0.02] relative transition-all duration-300", postMsgStyle.padding)}>
                             <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-0.5 break-words", postMsgStyle.fontSize)}>
                               {activeShareQuestion?.isProfileShare 
                                 ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
@@ -1114,8 +1114,8 @@ export default function InboxPage() {
                           </div>
 
                           {!activeShareQuestion?.isProfileShare && replyText.trim() && (
-                            <div className="w-[90%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
-                              <div className={cn("max-w-[80%] bg-primary rounded-xl rounded-tr-sm text-white font-black leading-normal break-words shadow-sm border border-white/10 transition-all duration-300", postReplyClass)}>
+                            <div className="w-[94%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
+                              <div className={cn("max-w-[88%] bg-primary rounded-xl rounded-tr-sm text-white font-black leading-normal break-words shadow-sm border border-white/10 transition-all duration-300", postReplyClass)}>
                                 {replyText}
                               </div>
                             </div>
@@ -1123,7 +1123,7 @@ export default function InboxPage() {
                         </div>
 
                         {/* Footer */}
-                        <div className="flex items-center justify-between z-10 w-full text-white/80 text-[7.5px] font-bold border-t border-white/15 pt-2">
+                        <div className="flex items-center justify-between z-10 w-full text-white/80 text-[9.5px] font-bold border-t border-white/15 pt-2">
                           <span>aqa.app/ask/{profile?.username}</span>
                           <span className="opacity-90">Send anonymous questions</span>
                         </div>
@@ -1164,7 +1164,7 @@ export default function InboxPage() {
                         shareFormat === 'post' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
                       )}
                     >
-                      Social Post (1.91:1)
+                      Square Post (1:1)
                     </button>
                   </div>
                 </div>
@@ -1554,10 +1554,10 @@ export default function InboxPage() {
           </div>
         </div>
 
-        {/* Post Card (720 x 377) */}
+        {/* Post Card (720 x 720) */}
         <div 
           ref={exportPostRef}
-          className="w-[720px] h-[377px] p-10 flex flex-col justify-between relative"
+          className="w-[720px] h-[720px] p-16 flex flex-col justify-between relative"
           style={{ 
             background: isCustomGradient 
               ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
@@ -1568,27 +1568,27 @@ export default function InboxPage() {
           
           {/* Header */}
           <div className="flex items-center justify-between z-10 w-full">
-            <div className="flex items-center gap-3 bg-white/15 backdrop-blur-md border border-white/20 px-4 py-2.5 rounded-full shadow-sm">
+            <div className="flex items-center gap-4 bg-white/15 backdrop-blur-md border border-white/20 px-5 py-3 rounded-full shadow-sm">
               {profile?.avatar_url ? (
                 <img 
                   src={profile.avatar_url} 
                   crossOrigin="anonymous" 
-                  className="h-8 w-8 rounded-full border-2 border-white object-cover shadow-md"
+                  className="h-14 w-14 rounded-full border-2 border-white object-cover shadow-md"
                   alt="avatar"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full border-2 border-white bg-gradient-to-tr from-primary to-secondary text-white text-[13px] font-black flex items-center justify-center shadow-md">
+                <div className="h-14 w-14 rounded-full border-2 border-white bg-gradient-to-tr from-primary to-secondary text-white text-[20px] font-black flex items-center justify-center shadow-md">
                   {profile?.username?.[0]?.toUpperCase()}
                 </div>
               )}
               <div className="text-left text-white">
-                <p className="text-[13px] font-black leading-none mb-0.5">{profile?.display_name || profile?.username}</p>
+                <p className="text-[18px] font-black leading-none mb-0.5">{profile?.display_name || profile?.username}</p>
               </div>
             </div>
 
-            <div className="bg-white/15 backdrop-blur-md border border-white/25 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-sm text-white">
-              <Sparkles className="h-4 w-4" />
-              <span className="text-[12px] font-black uppercase tracking-wider">AQA</span>
+            <div className="bg-white/15 backdrop-blur-md border border-white/25 px-5 py-3 rounded-full flex items-center gap-2.5 shadow-sm text-white">
+              <Sparkles className="h-6 w-6" />
+              <span className="text-[16px] font-black uppercase tracking-wider">AQA</span>
             </div>
           </div>
 
@@ -1602,8 +1602,8 @@ export default function InboxPage() {
             );
             const expPostReplyClass = getExportPostReplyStyle(replyText);
             return (
-              <div className="flex flex-col gap-4 items-center justify-center z-10 flex-1 my-2 w-full">
-                <div className={cn("w-[90%] bg-white rounded-[20px] shadow-lg border border-white/10 flex flex-col relative", expPostMsgStyle.padding)}>
+              <div className="flex flex-col gap-8 items-center justify-center z-10 flex-1 my-4 w-full">
+                <div className={cn("w-[94%] bg-white rounded-[32px] shadow-lg border border-white/10 flex flex-col relative", expPostMsgStyle.padding)}>
                   <p className={cn("font-black leading-snug text-[#111827] text-center py-0.5 break-words", expPostMsgStyle.fontSize)}>
                     {activeShareQuestion?.isProfileShare 
                       ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
@@ -1613,8 +1613,8 @@ export default function InboxPage() {
 
                 {/* Render speech bubble if reply exists */}
                 {!activeShareQuestion?.isProfileShare && replyText.trim() && (
-                  <div className="w-[90%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
-                    <div className={cn("max-w-[80%] bg-primary rounded-[16px] rounded-tr-[4px] shadow-md text-white font-black leading-snug break-words border border-white/10", expPostReplyClass)}>
+                  <div className="w-[94%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
+                    <div className={cn("max-w-[88%] bg-primary rounded-[24px] rounded-tr-[6px] shadow-md text-white font-black leading-snug break-words border border-white/10", expPostReplyClass)}>
                       {replyText}
                     </div>
                   </div>
@@ -1624,7 +1624,7 @@ export default function InboxPage() {
           })()}
 
           {/* Footer (No QR) */}
-          <div className="border-t border-white/15 pt-3.5 flex items-center justify-between z-10 w-full text-white text-[12px] font-bold">
+          <div className="border-t border-white/15 pt-5 flex items-center justify-between z-10 w-full text-white text-[16px] font-bold">
             <span>aqa.app/ask/{profile?.username}</span>
             <span className="opacity-90">Send anonymous questions</span>
           </div>
