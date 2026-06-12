@@ -19,6 +19,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter();
   const supabase = createClient();
 
+  const handleSearchClick = () => {
+    if (pathname !== '/inbox') {
+      router.push('/inbox?openSearch=true');
+    } else {
+      window.dispatchEvent(new CustomEvent('open-inbox-search'));
+    }
+  };
+
   useEffect(() => {
     const fetchProfile = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -40,13 +48,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [supabase, router]);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setIsDropdownOpen(false);
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
   }, [dropdownRef]);
 
   const handleLogout = async () => {
@@ -72,7 +83,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Center: Removed old nav, can be empty or hold search on desktop */}
         <div className="hidden md:flex items-center justify-center flex-1">
           <button 
-            onClick={() => setIsSearchOpen(true)}
+            onClick={handleSearchClick}
             className="flex items-center gap-3 h-11 w-full max-w-md px-4 rounded-[16px] bg-surface-secondary border border-border text-textSecondary hover:text-textPrimary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info shadow-sm hover:shadow-md"
           >
             <Search className="h-5 w-5 text-textSecondary" />
@@ -84,7 +95,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="flex items-center justify-end gap-3 w-auto md:w-1/3">
           
           <button 
-            onClick={() => setIsSearchOpen(true)}
+            onClick={handleSearchClick}
             className="md:hidden relative h-10 w-10 flex items-center justify-center rounded-[14px] text-textSecondary hover:text-textPrimary hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info active:scale-95"
           >
             <Search className="h-5 w-5" />
@@ -203,45 +214,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           );
         })}
       </nav>
-
-      {/* Search Popup Overlay */}
-      <AnimatePresence>
-        {isSearchOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60]"
-              onClick={() => setIsSearchOpen(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -20 }}
-              transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-              className="fixed top-[15vh] left-1/2 -translate-x-1/2 w-full max-w-2xl bg-white rounded-[24px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] border border-border z-[70] overflow-hidden"
-            >
-              <div className="flex items-center px-4 py-4 border-b border-border">
-                <Search className="h-6 w-6 text-textSecondary ml-2" />
-                <input
-                  type="text"
-                  autoFocus
-                  placeholder="Search messages..."
-                  className="flex-1 bg-transparent border-none outline-none px-4 text-lg font-medium text-textPrimary placeholder:text-textSecondary"
-                />
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => setIsSearchOpen(false)}>
-                  <X className="h-5 w-5 text-textSecondary" />
-                </Button>
-              </div>
-              <div className="p-8 text-center text-textSecondary bg-surface-secondary">
-                <p className="font-medium">Type to search your inbox...</p>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

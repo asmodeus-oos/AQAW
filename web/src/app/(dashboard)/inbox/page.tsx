@@ -109,6 +109,119 @@ const GRADIENTS = [
   { name: 'Glass Ice', style: 'linear-gradient(135deg, #ffffff, #f8fafc, #f1f5f9)', text: 'text-slate-900', border: 'border border-slate-200' }
 ];
 
+// Helper functions for dynamic text sizing and padding scaling to prevent text overflow
+const getStoryMessageStyle = (messageText: string, hasReply: boolean) => {
+  const len = messageText.length;
+  let fontSize = 'text-[12px]';
+  let padding = 'p-4.5';
+  
+  if (len > 350) {
+    fontSize = hasReply ? 'text-[7px]' : 'text-[8px]';
+    padding = 'p-2';
+  } else if (len > 220) {
+    fontSize = hasReply ? 'text-[8px]' : 'text-[9px]';
+    padding = 'p-2.5';
+  } else if (len > 120) {
+    fontSize = hasReply ? 'text-[9px]' : 'text-[10px]';
+    padding = 'p-3';
+  } else if (len > 60) {
+    fontSize = hasReply ? 'text-[10px]' : 'text-[11px]';
+    padding = 'p-3.5';
+  }
+  return { fontSize, padding };
+};
+
+const getStoryReplyStyle = (replyText: string) => {
+  const len = replyText.length;
+  if (len > 80) return 'text-[8px] px-2.5 py-1.5';
+  if (len > 40) return 'text-[9px] px-3 py-2';
+  return 'text-[10px] px-3.5 py-2.5';
+};
+
+const getExportStoryMessageStyle = (messageText: string, hasReply: boolean) => {
+  const len = messageText.length;
+  let fontSize = 'text-[54px]';
+  let padding = 'p-16';
+  
+  if (len > 350) {
+    fontSize = hasReply ? 'text-[24px]' : 'text-[28px]';
+    padding = 'p-6';
+  } else if (len > 220) {
+    fontSize = hasReply ? 'text-[28px]' : 'text-[32px]';
+    padding = 'p-8';
+  } else if (len > 120) {
+    fontSize = hasReply ? 'text-[34px]' : 'text-[38px]';
+    padding = 'p-10';
+  } else if (len > 60) {
+    fontSize = hasReply ? 'text-[42px]' : 'text-[46px]';
+    padding = 'p-12';
+  }
+  return { fontSize, padding };
+};
+
+const getExportStoryReplyStyle = (replyText: string) => {
+  const len = replyText.length;
+  if (len > 80) return 'text-[24px] p-6 rounded-[24px]';
+  if (len > 40) return 'text-[30px] p-8 rounded-[30px]';
+  return 'text-[38px] p-10 rounded-[40px]';
+};
+
+const getPostMessageStyle = (messageText: string, hasReply: boolean) => {
+  const len = messageText.length;
+  let fontSize = 'text-[11px]';
+  let padding = 'p-3';
+  
+  if (len > 350) {
+    fontSize = hasReply ? 'text-[6.5px]' : 'text-[7.5px]';
+    padding = 'p-1';
+  } else if (len > 220) {
+    fontSize = hasReply ? 'text-[7.5px]' : 'text-[8.5px]';
+    padding = 'p-1.5';
+  } else if (len > 120) {
+    fontSize = hasReply ? 'text-[8.5px]' : 'text-[9.5px]';
+    padding = 'p-2';
+  } else if (len > 60) {
+    fontSize = hasReply ? 'text-[9.5px]' : 'text-[10.5px]';
+    padding = 'p-2.5';
+  }
+  return { fontSize, padding };
+};
+
+const getPostReplyStyle = (replyText: string) => {
+  const len = replyText.length;
+  if (len > 80) return 'text-[7px] px-2 py-0.5';
+  if (len > 40) return 'text-[8px] px-2.5 py-1';
+  return 'text-[9px] px-3 py-1.5';
+};
+
+const getExportPostMessageStyle = (messageText: string, hasReply: boolean) => {
+  const len = messageText.length;
+  let fontSize = 'text-[36px]';
+  let padding = 'p-10';
+  
+  if (len > 350) {
+    fontSize = hasReply ? 'text-[20px]' : 'text-[24px]';
+    padding = 'p-4';
+  } else if (len > 220) {
+    fontSize = hasReply ? 'text-[24px]' : 'text-[28px]';
+    padding = 'p-6';
+  } else if (len > 120) {
+    fontSize = hasReply ? 'text-[28px]' : 'text-[32px]';
+    padding = 'p-8';
+  } else if (len > 60) {
+    fontSize = hasReply ? 'text-[32px]' : 'text-[36px]';
+    padding = 'p-9';
+  }
+  return { fontSize, padding };
+};
+
+const getExportPostReplyStyle = (replyText: string) => {
+  const len = replyText.length;
+  if (len > 80) return 'text-[20px] px-6 py-2.5 rounded-[16px]';
+  if (len > 40) return 'text-[24px] px-8 py-4 rounded-[20px]';
+  return 'text-[28px] px-10 py-5 rounded-[24px]';
+};
+
 export default function InboxPage() {
   const [profile, setProfile] = useState<any>(null);
   const [questions, setQuestions] = useState<any[]>([]);
@@ -145,6 +258,30 @@ export default function InboxPage() {
         setLikedMessages(JSON.parse(saved));
       } catch (e) {
         console.error(e);
+      }
+    }
+  }, []);
+
+  // Listen to the custom event triggered by navbar search on the same page
+  useEffect(() => {
+    const handleOpenSearch = () => {
+      setIsSearchModalOpen(true);
+    };
+    window.addEventListener('open-inbox-search', handleOpenSearch);
+    return () => {
+      window.removeEventListener('open-inbox-search', handleOpenSearch);
+    };
+  }, []);
+
+  // Check for openSearch query parameter when arriving from other pages
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('openSearch') === 'true') {
+        setIsSearchModalOpen(true);
+        // Clean URL parameters without reloading
+        const newUrl = window.location.pathname;
+        window.history.replaceState({}, '', newUrl);
       }
     }
   }, []);
@@ -280,7 +417,10 @@ export default function InboxPage() {
       });
       
       canvas.toBlob(async (blob) => {
-        if (!blob) throw new Error("Blob generation failed");
+        if (!blob) {
+          setIsGeneratingImage(false);
+          return;
+        }
         
         const file = new File([blob], `aqa-message-${activeShareQuestion?.id || 'profile'}.png`, { type: 'image/png' });
         
@@ -299,6 +439,7 @@ export default function InboxPage() {
               title: 'AQA Anonymous Message',
               text: `${shareText} ${fullUrl}`
             });
+            setIsGeneratingImage(false);
             return;
           } catch (shareErr) {
             console.log("Native share cancelled or failed, falling back", shareErr);
@@ -318,29 +459,64 @@ export default function InboxPage() {
           }
         }
         
-        // 3. Download the image file as fallback / addition
-        const image = canvas.toDataURL("image/png");
-        const link = document.createElement('a');
-        link.href = image;
-        link.download = activeShareQuestion?.isProfileShare 
-          ? `aqa-profile-${profile?.username}.png`
-          : `aqa-reply-${activeShareQuestion?.id}.png`;
-        link.click();
+        let uploadedImageUrl = '';
+        // Upload to Supabase Storage if it's a social sharing action (not pure device download)
+        if (platformName !== 'Device Download') {
+          try {
+            const fileName = `share-${activeShareQuestion?.id || 'profile'}-${Math.random()}.png`;
+            const { error: uploadError } = await supabase.storage
+              .from('avatars')
+              .upload(fileName, blob, {
+                contentType: 'image/png'
+              });
+              
+            if (!uploadError) {
+              const { data: { publicUrl } } = supabase.storage
+                .from('avatars')
+                .getPublicUrl(fileName);
+              uploadedImageUrl = publicUrl;
+            } else {
+              console.error("Supabase Storage upload failed:", uploadError);
+            }
+          } catch (uploadErr) {
+            console.error("Storage upload exception:", uploadErr);
+          }
+        }
+        
+        // 3. Download the image file if selected Device Download
+        if (platformName === 'Device Download') {
+          const image = canvas.toDataURL("image/png");
+          const link = document.createElement('a');
+          link.href = image;
+          link.download = activeShareQuestion?.isProfileShare 
+            ? `aqa-profile-${profile?.username}.png`
+            : `aqa-reply-${activeShareQuestion?.id}.png`;
+          link.click();
+        }
         
         // 4. Open social media share URL intent if available
         if (platform && platform.shareUrl) {
-          const url = platform.shareUrl(fullUrl, shareText);
+          const targetShareUrl = uploadedImageUrl || fullUrl;
+          const url = platform.shareUrl(targetShareUrl, shareText);
           window.open(url, '_blank', 'noopener,noreferrer');
         }
 
         // 5. Show success toast message
-        setCopiedPlatform(copiedToClipboard ? `${platformName} (Copied, downloaded & sharing!)` : `${platformName} (Downloaded & sharing!)`);
+        let toastMsg = '';
+        if (platformName === 'Device Download') {
+          toastMsg = 'Image downloaded successfully!';
+        } else {
+          toastMsg = copiedToClipboard 
+            ? `${platformName} (Image copied & uploaded! Paste Ctrl+V in the social tab)`
+            : `${platformName} (Image uploaded & sharing!)`;
+        }
+        setCopiedPlatform(toastMsg);
         setTimeout(() => setCopiedPlatform(null), 4000);
         
+        setIsGeneratingImage(false);
       }, 'image/png');
     } catch (err) {
       console.error("Failed to share image", err);
-    } finally {
       setIsGeneratingImage(false);
     }
   };
@@ -632,18 +808,17 @@ export default function InboxPage() {
 
       {/* 3. Messages Feed Title & Mark All Read */}
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl md:text-3xl font-black tracking-tight text-[#111827]">
+        <h2 className="text-2xl md:text-3xl font-black tracking-tight bg-gradient-to-r from-primary to-[#7C3AED] bg-clip-text text-transparent">
           Messages Feed
         </h2>
-        {unreadCount > 0 && (
-          <Button 
-            onClick={markAllAsRead} 
-            variant="outline" 
-            className="h-10 px-5 rounded-full font-bold text-xs text-primary bg-primary/5 border-primary/20 hover:bg-primary/10 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
-          >
-            <CheckCircle className="h-4 w-4" /> Mark all read
-          </Button>
-        )}
+        <Button 
+          onClick={markAllAsRead} 
+          disabled={unreadCount === 0}
+          variant="outline" 
+          className="h-10 px-5 rounded-full font-bold text-xs text-primary bg-primary/5 border-primary/20 hover:bg-primary/10 transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+        >
+          <CheckCircle className="h-4 w-4" /> Mark all read
+        </Button>
       </div>
 
       {/* 3.1 Filter Controls & Search Popup Trigger */}
@@ -842,119 +1017,141 @@ export default function InboxPage() {
                 
                 {shareFormat === 'story' ? (
                   /* Story Preview Layout (Redesigned from scratch NGL/Spotify wrapped style) */
-                  <div 
-                    className="w-full max-w-[220px] aspect-[9/16] rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
-                    style={{ 
-                      background: isCustomGradient 
-                        ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
-                        : GRADIENTS[selectedGradient].style 
-                    }}
-                  >
-                    {/* Decorative background shapes */}
-                    <div className="absolute -top-10 -left-10 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
-                    <div className="absolute -bottom-10 -right-10 w-28 h-28 bg-black/10 rounded-full blur-xl pointer-events-none" />
+                  (() => {
+                    const storyMsgStyle = getStoryMessageStyle(
+                      activeShareQuestion?.isProfileShare 
+                        ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                        : activeShareQuestion?.message || '',
+                      !activeShareQuestion?.isProfileShare && replyText.trim().length > 0
+                    );
+                    const storyReplyClass = getStoryReplyStyle(replyText);
+                    return (
+                      <div 
+                        className="w-full max-w-[220px] aspect-[9/16] rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
+                        style={{ 
+                          background: isCustomGradient 
+                            ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
+                            : GRADIENTS[selectedGradient].style 
+                        }}
+                      >
+                        {/* Decorative background shapes */}
+                        <div className="absolute -top-10 -left-10 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
+                        <div className="absolute -bottom-10 -right-10 w-28 h-28 bg-black/10 rounded-full blur-xl pointer-events-none" />
 
-                    {/* Top capsule tag */}
-                    <div className="flex justify-center z-10">
-                      <div className="bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
-                        <ShieldCheck className="h-3.5 w-3.5 text-white" />
-                        <span className="text-[8px] font-black text-white uppercase tracking-widest">Anonymous Message</span>
-                      </div>
-                    </div>
-
-                    {/* Messages Container */}
-                    <div className="flex flex-col gap-3.5 my-auto z-10 w-full">
-                      <div className="bg-white rounded-[24px] p-4.5 shadow-lg flex flex-col w-full border border-black/[0.03] relative">
-                        <span className="text-[16px] text-primary font-black absolute -top-3.5 left-4 bg-white px-2 rounded-full border border-slate-100 shadow-sm leading-none py-1">“</span>
-                        <p className="text-[11px] font-black leading-relaxed text-[#111827] text-center select-all py-1">
-                          {activeShareQuestion?.isProfileShare 
-                            ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
-                            : activeShareQuestion?.message}
-                        </p>
-                      </div>
-
-                      {!activeShareQuestion?.isProfileShare && replyText.trim() && (
-                        <div className="flex justify-end w-full animate-in slide-in-from-bottom-2 duration-300">
-                          <div className="max-w-[85%] bg-primary rounded-[20px] rounded-tr-[4px] px-3.5 py-2.5 text-white text-[10px] font-black leading-relaxed break-words shadow-md border border-white/10">
-                            {replyText}
+                        {/* Top capsule tag */}
+                        <div className="flex justify-center z-10">
+                          <div className="bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                            <ShieldCheck className="h-3.5 w-3.5 text-white" />
+                            <span className="text-[8px] font-black text-white uppercase tracking-widest">Anonymous Message</span>
                           </div>
                         </div>
-                      )}
-                    </div>
 
-                    {/* Footer Details (QR Code Removed) */}
-                    <div className="bg-white/15 backdrop-blur-md border border-white/20 p-2.5 rounded-2xl flex items-center gap-2 z-10 w-full shadow-inner">
-                      <Avatar className="h-8 w-8 border-2 border-white shrink-0 shadow-sm">
-                        <AvatarImage src={profile?.avatar_url} className="object-cover" />
-                        <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[9px] font-black flex items-center justify-center">
-                          {profile?.username?.[0]?.toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="leading-none min-w-0 flex-1 text-white">
-                        <p className="text-[9.5px] font-black truncate">{profile?.display_name || profile?.username}</p>
-                        <p className="text-[7.5px] font-bold opacity-80 mt-0.5">aqa.app/ask/{profile?.username}</p>
+                        {/* Messages Container (Fully visible without overflowing) */}
+                        <div className="flex flex-col gap-2.5 my-auto z-10 w-full">
+                          <div className={cn("bg-white rounded-[24px] shadow-lg flex flex-col w-full border border-black/[0.03] relative transition-all duration-300", storyMsgStyle.padding)}>
+                            <span className="text-[16px] text-primary font-black absolute -top-3.5 left-4 bg-white px-2 rounded-full border border-slate-100 shadow-sm leading-none py-1">“</span>
+                            <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-1 break-words", storyMsgStyle.fontSize)}>
+                              {activeShareQuestion?.isProfileShare 
+                                ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                                : activeShareQuestion?.message}
+                            </p>
+                          </div>
+
+                          {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+                            <div className="flex justify-end w-full animate-in slide-in-from-bottom-2 duration-300">
+                              <div className={cn("max-w-[85%] bg-primary rounded-[20px] rounded-tr-[4px] text-white font-black leading-relaxed break-words shadow-md border border-white/10 transition-all duration-300", storyReplyClass)}>
+                                {replyText}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Footer Details (QR Code Removed) */}
+                        <div className="bg-white/15 backdrop-blur-md border border-white/20 p-2.5 rounded-2xl flex items-center gap-2 z-10 w-full shadow-inner">
+                          <Avatar className="h-8 w-8 border-2 border-white shrink-0 shadow-sm">
+                            <AvatarImage src={profile?.avatar_url} className="object-cover" />
+                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[9px] font-black flex items-center justify-center">
+                              {profile?.username?.[0]?.toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="leading-none min-w-0 flex-1 text-white">
+                            <p className="text-[9.5px] font-black truncate">{profile?.display_name || profile?.username}</p>
+                            <p className="text-[7.5px] font-bold opacity-80 mt-0.5">aqa.app/ask/{profile?.username}</p>
+                          </div>
+                          <Sparkles className="h-3.5 w-3.5 text-white/70 shrink-0" />
+                        </div>
                       </div>
-                      <Sparkles className="h-3.5 w-3.5 text-white/70 shrink-0" />
-                    </div>
-                  </div>
+                    );
+                  })()
                 ) : (
                   /* Post Preview Layout (Redesigned quote post card) */
-                  <div 
-                    className="w-full max-w-[360px] aspect-[1.91/1] rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
-                    style={{ 
-                      background: isCustomGradient 
-                        ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
-                        : GRADIENTS[selectedGradient].style 
-                    }}
-                  >
-                    <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[28px]" />
-                    
-                    {/* Header */}
-                    <div className="flex items-center justify-between z-10 w-full">
-                      <div className="flex items-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/20 px-2.5 py-1.5 rounded-full shadow-sm">
-                        <Avatar className="h-6 w-6 border border-white shrink-0 shadow-sm">
-                          <AvatarImage src={profile?.avatar_url} className="object-cover" />
-                          <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[8px] font-black flex items-center justify-center">
-                            {profile?.username?.[0]?.toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="leading-none text-white min-w-0">
-                          <p className="text-[8px] font-black truncate max-w-[100px]">{profile?.display_name || profile?.username}</p>
-                        </div>
-                      </div>
+                  (() => {
+                    const postMsgStyle = getPostMessageStyle(
+                      activeShareQuestion?.isProfileShare 
+                        ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                        : activeShareQuestion?.message || '',
+                      !activeShareQuestion?.isProfileShare && replyText.trim().length > 0
+                    );
+                    const postReplyClass = getPostReplyStyle(replyText);
+                    return (
+                      <div 
+                        className="w-full max-w-[360px] aspect-[1.91/1] rounded-[28px] p-5 flex flex-col justify-between shadow-xl relative transition-all duration-300 select-none overflow-hidden border border-black/5"
+                        style={{ 
+                          background: isCustomGradient 
+                            ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` 
+                            : GRADIENTS[selectedGradient].style 
+                        }}
+                      >
+                        <div className="absolute inset-0 bg-black/[0.02] pointer-events-none rounded-[28px]" />
+                        
+                        {/* Header */}
+                        <div className="flex items-center justify-between z-10 w-full">
+                          <div className="flex items-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/20 px-2.5 py-1.5 rounded-full shadow-sm">
+                            <Avatar className="h-6 w-6 border border-white shrink-0 shadow-sm">
+                              <AvatarImage src={profile?.avatar_url} className="object-cover" />
+                              <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[8px] font-black flex items-center justify-center">
+                                {profile?.username?.[0]?.toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="leading-none text-white min-w-0">
+                              <p className="text-[8px] font-black truncate max-w-[100px]">{profile?.display_name || profile?.username}</p>
+                            </div>
+                          </div>
 
-                      <div className="bg-white/15 backdrop-blur-md border border-white/25 px-2.5 py-1.5 rounded-full flex items-center gap-1 shadow-sm text-white">
-                        <Sparkles className="h-3 w-3" />
-                        <span className="text-[7.5px] font-black uppercase tracking-wider">AQA</span>
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex flex-col gap-2.5 my-auto z-10 w-full items-center">
-                      <div className="bg-white rounded-xl p-3 shadow-md flex flex-col w-[90%] border border-black/[0.02] relative">
-                        <span className="text-[12px] text-primary font-black absolute -top-3 left-3 bg-white px-1.5 rounded-full border border-slate-100 shadow-sm leading-none py-0.5">“</span>
-                        <p className="text-[10px] font-black leading-relaxed text-[#111827] text-center select-all py-0.5">
-                          {activeShareQuestion?.isProfileShare 
-                            ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
-                            : activeShareQuestion?.message}
-                        </p>
-                      </div>
-
-                      {!activeShareQuestion?.isProfileShare && replyText.trim() && (
-                        <div className="w-[90%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
-                          <div className="max-w-[80%] bg-primary rounded-xl rounded-tr-sm px-3 py-1.5 text-white text-[9px] font-black leading-normal break-words shadow-sm border border-white/10">
-                            {replyText}
+                          <div className="bg-white/15 backdrop-blur-md border border-white/25 px-2.5 py-1.5 rounded-full flex items-center gap-1 shadow-sm text-white">
+                            <Sparkles className="h-3 w-3" />
+                            <span className="text-[7.5px] font-black uppercase tracking-wider">AQA</span>
                           </div>
                         </div>
-                      )}
-                    </div>
 
-                    {/* Footer */}
-                    <div className="flex items-center justify-between z-10 w-full text-white/80 text-[7.5px] font-bold border-t border-white/15 pt-2">
-                      <span>aqa.app/ask/{profile?.username}</span>
-                      <span className="opacity-90">Send anonymous questions</span>
-                    </div>
-                  </div>
+                        {/* Content */}
+                        <div className="flex flex-col gap-1.5 my-auto z-10 w-full items-center">
+                          <div className={cn("bg-white rounded-xl shadow-md flex flex-col w-[90%] border border-black/[0.02] relative transition-all duration-300", postMsgStyle.padding)}>
+                            <span className="text-[12px] text-primary font-black absolute -top-3 left-3 bg-white px-1.5 rounded-full border border-slate-100 shadow-sm leading-none py-0.5">“</span>
+                            <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-0.5 break-words", postMsgStyle.fontSize)}>
+                              {activeShareQuestion?.isProfileShare 
+                                ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                                : activeShareQuestion?.message}
+                            </p>
+                          </div>
+
+                          {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+                            <div className="w-[90%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
+                              <div className={cn("max-w-[80%] bg-primary rounded-xl rounded-tr-sm text-white font-black leading-normal break-words shadow-sm border border-white/10 transition-all duration-300", postReplyClass)}>
+                                {replyText}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="flex items-center justify-between z-10 w-full text-white/80 text-[7.5px] font-bold border-t border-white/15 pt-2">
+                          <span>aqa.app/ask/{profile?.username}</span>
+                          <span className="opacity-90">Send anonymous questions</span>
+                        </div>
+                      </div>
+                    );
+                  })()
                 )}
               </div>
 
@@ -1204,12 +1401,7 @@ export default function InboxPage() {
 
               {/* Scrollable Results Pane */}
               <div className="flex-1 overflow-y-auto p-6 space-y-4 min-h-[200px]">
-                {searchQuery.trim() === "" ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-center text-[#6B7280]">
-                    <Search className="h-10 w-10 text-[#94A3B8] mb-3 animate-pulse" />
-                    <p className="text-sm font-bold">Start typing to search...</p>
-                  </div>
-                ) : filteredQuestions.length === 0 ? (
+                {filteredQuestions.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12 text-center text-[#6B7280]">
                     <CloseIcon className="h-10 w-10 text-rose-300 mb-3" />
                     <p className="text-sm font-bold">No matching messages found</p>
@@ -1303,35 +1495,46 @@ export default function InboxPage() {
           </div>
 
           {/* Core Q&A bubbles */}
-          <div className="flex flex-col gap-12 items-center justify-center z-10 flex-1">
-            <div className="w-[900px] bg-white rounded-[48px] p-16 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.15)] border border-white/20 flex flex-col relative">
-              <span className="text-[52px] text-primary font-black absolute -top-10 left-12 bg-white px-6 rounded-full border border-slate-100 shadow-sm leading-none py-2">“</span>
-              <div className="flex items-center gap-4 mb-8">
-                <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
-                  <ShieldCheck className="h-7 w-7" />
-                </div>
-                <div>
-                  <span className="text-[24px] font-black text-[#111827] block">Message</span>
-                  <span className="text-[18px] font-bold text-[#6B7280]">Anonymous</span>
-                </div>
-              </div>
+          {(() => {
+            const expStoryMsgStyle = getExportStoryMessageStyle(
+              activeShareQuestion?.isProfileShare 
+                ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                : activeShareQuestion?.message || '',
+              !activeShareQuestion?.isProfileShare && replyText.trim().length > 0
+            );
+            const expStoryReplyClass = getExportStoryReplyStyle(replyText);
+            return (
+              <div className="flex flex-col gap-12 items-center justify-center z-10 flex-1 w-full">
+                <div className={cn("w-[900px] bg-white rounded-[48px] shadow-[0_30px_90px_-15px_rgba(0,0,0,0.15)] border border-white/20 flex flex-col relative", expStoryMsgStyle.padding)}>
+                  <span className="text-[52px] text-primary font-black absolute -top-10 left-12 bg-white px-6 rounded-full border border-slate-100 shadow-sm leading-none py-2">“</span>
+                  <div className="flex items-center gap-4 mb-8">
+                    <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                      <ShieldCheck className="h-7 w-7" />
+                    </div>
+                    <div>
+                      <span className="text-[24px] font-black text-[#111827] block">Message</span>
+                      <span className="text-[18px] font-bold text-[#6B7280]">Anonymous</span>
+                    </div>
+                  </div>
 
-              <p className="text-[46px] font-bold leading-[1.6] text-[#111827] whitespace-pre-wrap break-words text-center py-2">
-                {activeShareQuestion?.isProfileShare 
-                  ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
-                  : activeShareQuestion?.message}
-              </p>
-            </div>
-
-            {/* Render speech bubble if reply exists */}
-            {!activeShareQuestion?.isProfileShare && replyText.trim() && (
-              <div className="w-[900px] flex justify-end">
-                <div className="max-w-[800px] bg-primary rounded-[40px] rounded-tr-[12px] p-10 shadow-[0_25px_60px_-10px_rgba(79,70,229,0.25)] text-white text-[38px] font-black leading-snug break-words">
-                  {replyText}
+                  <p className={cn("font-bold leading-[1.6] text-[#111827] whitespace-pre-wrap break-words text-center py-2", expStoryMsgStyle.fontSize)}>
+                    {activeShareQuestion?.isProfileShare 
+                      ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                      : activeShareQuestion?.message}
+                  </p>
                 </div>
+
+                {/* Render speech bubble if reply exists */}
+                {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+                  <div className="w-[900px] flex justify-end">
+                    <div className={cn("max-w-[800px] bg-primary shadow-[0_25px_60px_-10px_rgba(79,70,229,0.25)] text-white font-black leading-snug break-words", expStoryReplyClass)}>
+                      {replyText}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            );
+          })()}
 
           {/* Footer details (No QR) */}
           <div className="bg-white/15 backdrop-blur-md border border-white/20 p-6 rounded-[32px] flex items-center justify-between z-10 w-full shadow-inner">
@@ -1402,25 +1605,36 @@ export default function InboxPage() {
           </div>
 
           {/* Core Q&A bubbles */}
-          <div className="flex flex-col gap-6 items-center justify-center z-10 flex-1 my-4 w-full">
-            <div className="w-[90%] bg-white rounded-[32px] p-8 shadow-xl border border-white/10 flex flex-col relative">
-              <span className="text-[36px] text-primary font-black absolute -top-8 left-8 bg-white px-4 py-1 rounded-full border border-slate-100 shadow-sm leading-none">“</span>
-              <p className="text-[30px] font-black leading-snug text-[#111827] text-center py-1">
-                {activeShareQuestion?.isProfileShare 
-                  ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
-                  : activeShareQuestion?.message}
-              </p>
-            </div>
-
-            {/* Render speech bubble if reply exists */}
-            {!activeShareQuestion?.isProfileShare && replyText.trim() && (
-              <div className="w-[90%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
-                <div className="max-w-[80%] bg-primary rounded-[24px] rounded-tr-[6px] px-8 py-5 shadow-lg text-white text-[24px] font-black leading-snug break-words border border-white/10">
-                  {replyText}
+          {(() => {
+            const expPostMsgStyle = getExportPostMessageStyle(
+              activeShareQuestion?.isProfileShare 
+                ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                : activeShareQuestion?.message || '',
+              !activeShareQuestion?.isProfileShare && replyText.trim().length > 0
+            );
+            const expPostReplyClass = getExportPostReplyStyle(replyText);
+            return (
+              <div className="flex flex-col gap-6 items-center justify-center z-10 flex-1 my-4 w-full">
+                <div className={cn("w-[90%] bg-white rounded-[32px] shadow-xl border border-white/10 flex flex-col relative", expPostMsgStyle.padding)}>
+                  <span className="text-[36px] text-primary font-black absolute -top-8 left-8 bg-white px-4 py-1 rounded-full border border-slate-100 shadow-sm leading-none">“</span>
+                  <p className={cn("font-black leading-snug text-[#111827] text-center py-1 break-words", expPostMsgStyle.fontSize)}>
+                    {activeShareQuestion?.isProfileShare 
+                      ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
+                      : activeShareQuestion?.message}
+                  </p>
                 </div>
+
+                {/* Render speech bubble if reply exists */}
+                {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+                  <div className="w-[90%] flex justify-end animate-in slide-in-from-bottom-1 duration-300">
+                    <div className={cn("max-w-[80%] bg-primary rounded-[24px] rounded-tr-[6px] shadow-lg text-white font-black leading-snug break-words border border-white/10", expPostReplyClass)}>
+                      {replyText}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            );
+          })()}
 
           {/* Footer (No QR) */}
           <div className="border-t border-white/15 pt-5 flex items-center justify-between z-10 w-full text-white text-[18px] font-bold">
