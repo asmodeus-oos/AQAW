@@ -1,17 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Shield, AlertCircle, CheckCircle2, Lock, Mail } from 'lucide-react';
+import { Shield, AlertCircle, CheckCircle2, Lock, Mail, Bell, Eye, Save, Trash2, Smartphone, Globe } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function SettingsPage() {
   const [loading, setLoading] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(true);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+  const [profile, setProfile] = useState<any>(null);
 
   const supabase = createClient();
 
@@ -19,6 +21,44 @@ export default function SettingsPage() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+  // Settings States
+  const [notifications, setNotifications] = useState({
+    email: true,
+    push: true,
+    digest: false
+  });
+  const [privacy, setPrivacy] = useState({
+    show_anonymous_asker: true,
+    auto_approve_questions: false,
+    public_profile: true
+  });
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+      
+      if (data) {
+        setProfile(data);
+        if (data.notification_settings) {
+          setNotifications(prev => ({ ...prev, ...data.notification_settings }));
+        }
+        if (data.privacy_settings) {
+          setPrivacy(prev => ({ ...prev, ...data.privacy_settings }));
+        }
+      }
+      setProfileLoading(false);
+    };
+
+    fetchProfile();
+  }, [supabase]);
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,6 +135,28 @@ export default function SettingsPage() {
     setLoading(false);
   };
 
+  const saveSettings = async () => {
+    setLoading(true);
+    setMessage(null);
+    
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        notification_settings: notifications,
+        privacy_settings: privacy
+      })
+      .eq('id', profile.id);
+
+    if (error) {
+      setMessage({ type: 'error', text: error.message });
+    } else {
+      setMessage({ type: 'success', text: 'Settings saved successfully.' });
+    }
+    setLoading(false);
+  };
+
+  if (profileLoading) return null;
+
   return (
     <div className="max-w-4xl mx-auto space-y-10 pb-20">
       <div className="flex flex-col gap-2">
@@ -126,89 +188,213 @@ export default function SettingsPage() {
         )}
       </AnimatePresence>
 
-      <Card className="aqa-card">
-        <CardHeader className="border-b border-border bg-background/30">
-          <div className="flex items-center gap-3">
-             <Shield className="h-6 w-6 text-primary" />
-             <div>
-               <CardTitle>Security</CardTitle>
-               <CardDescription>Update your password and secure your account.</CardDescription>
-             </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        {/* Left Column - Navigation/Tabs conceptually */}
+        <div className="space-y-2">
+          <div className="p-4 bg-surface-secondary rounded-[16px] font-bold text-textPrimary flex items-center gap-3">
+            <Shield className="h-5 w-5 text-primary" /> Security
           </div>
-        </CardHeader>
-        <CardContent className="p-6 md:p-10">
-          <form onSubmit={handlePasswordChange} className="space-y-8">
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="currentPassword" className="text-label">Current Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-textSecondary" />
-                  <Input
-                    id="currentPassword"
-                    type="password"
-                    placeholder="Enter current password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    required
-                    className="pl-12"
-                  />
+          <div className="p-4 hover:bg-surface-secondary/50 rounded-[16px] font-semibold text-textSecondary cursor-pointer flex items-center gap-3 transition-colors">
+            <Bell className="h-5 w-5" /> Notifications
+          </div>
+          <div className="p-4 hover:bg-surface-secondary/50 rounded-[16px] font-semibold text-textSecondary cursor-pointer flex items-center gap-3 transition-colors">
+            <Eye className="h-5 w-5" /> Privacy
+          </div>
+        </div>
+
+        {/* Right Column - Content */}
+        <div className="md:col-span-2 space-y-8">
+          
+          {/* Security Card */}
+          <Card className="aqa-card">
+            <CardHeader className="border-b border-border bg-background/30">
+              <div className="flex items-center gap-3">
+                <Shield className="h-6 w-6 text-primary" />
+                <div>
+                  <CardTitle>Security</CardTitle>
+                  <CardDescription>Update your password and secure your account.</CardDescription>
                 </div>
               </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="newPassword" className="text-label">New Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-textSecondary" />
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    placeholder="Minimum 8 characters"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    required
-                    className="pl-12"
-                  />
+            </CardHeader>
+            <CardContent className="p-6 md:p-8">
+              <form onSubmit={handlePasswordChange} className="space-y-6">
+                <div className="space-y-5">
+                  <div className="space-y-2">
+                    <Label htmlFor="currentPassword" className="text-label">Current Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-textSecondary" />
+                      <Input
+                        id="currentPassword"
+                        type="password"
+                        placeholder="Enter current password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        required
+                        className="pl-12 bg-surface-secondary"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="newPassword" className="text-label">New Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-textSecondary" />
+                      <Input
+                        id="newPassword"
+                        type="password"
+                        placeholder="Minimum 8 characters"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        required
+                        className="pl-12 bg-surface-secondary"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword" className="text-label">Confirm New Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-textSecondary" />
+                      <Input
+                        id="confirmPassword"
+                        type="password"
+                        placeholder="Repeat new password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                        className="pl-12 bg-surface-secondary"
+                      />
+                    </div>
+                  </div>
                 </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <button 
+                    type="button" 
+                    onClick={handleForgotPassword}
+                    className="text-[14px] font-semibold text-textSecondary hover:text-primary transition-colors flex items-center gap-2"
+                  >
+                    <Mail className="h-4 w-4" /> I forgot my password
+                  </button>
+                  
+                  <Button 
+                    type="submit" 
+                    disabled={loading}
+                    className="w-full sm:w-auto rounded-full px-8 shadow-ios"
+                  >
+                    {loading ? 'Updating...' : 'Update Password'}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Notifications Card */}
+          <Card className="aqa-card">
+            <CardHeader className="border-b border-border bg-background/30">
+              <div className="flex items-center gap-3">
+                <Bell className="h-6 w-6 text-primary" />
+                <div>
+                  <CardTitle>Notifications</CardTitle>
+                  <CardDescription>Control how you receive updates and alerts.</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 md:p-8 space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-textPrimary">Email Notifications</p>
+                  <p className="text-sm text-textSecondary">Receive daily summaries and important alerts</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" checked={notifications.email} onChange={(e) => setNotifications({...notifications, email: e.target.checked})} className="sr-only peer" />
+                  <div className="w-11 h-6 bg-surface-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-label">Confirm New Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-textSecondary" />
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder="Repeat new password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    className="pl-12"
-                  />
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-textPrimary">Push Notifications</p>
+                  <p className="text-sm text-textSecondary">Real-time alerts when you receive a message</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" checked={notifications.push} onChange={(e) => setNotifications({...notifications, push: e.target.checked})} className="sr-only peer" />
+                  <div className="w-11 h-6 bg-surface-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-textPrimary">Weekly Digest</p>
+                  <p className="text-sm text-textSecondary">Get a summary of your analytics every week</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" checked={notifications.digest} onChange={(e) => setNotifications({...notifications, digest: e.target.checked})} className="sr-only peer" />
+                  <div className="w-11 h-6 bg-surface-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Privacy Card */}
+          <Card className="aqa-card">
+            <CardHeader className="border-b border-border bg-background/30">
+              <div className="flex items-center gap-3">
+                <Eye className="h-6 w-6 text-primary" />
+                <div>
+                  <CardTitle>Privacy & Visibility</CardTitle>
+                  <CardDescription>Manage who can see your profile and ask questions.</CardDescription>
                 </div>
               </div>
-            </div>
+            </CardHeader>
+            <CardContent className="p-6 md:p-8 space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-textPrimary">Public Profile</p>
+                  <p className="text-sm text-textSecondary">Allow anyone with your link to view your profile</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" checked={privacy.public_profile} onChange={(e) => setPrivacy({...privacy, public_profile: e.target.checked})} className="sr-only peer" />
+                  <div className="w-11 h-6 bg-surface-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+              </div>
 
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <button 
-                type="button" 
-                onClick={handleForgotPassword}
-                className="text-[14px] font-semibold text-textSecondary hover:text-primary transition-colors flex items-center gap-2"
-              >
-                <Mail className="h-4 w-4" /> I forgot my password
-              </button>
-              
-              <Button 
-                type="submit" 
-                disabled={loading}
-                size="lg"
-                className="w-full sm:w-auto px-10"
-              >
-                {loading ? 'Updating...' : 'Update Password'}
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-textPrimary">Auto-Approve Questions</p>
+                  <p className="text-sm text-textSecondary">Automatically show questions on your public feed</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" checked={privacy.auto_approve_questions} onChange={(e) => setPrivacy({...privacy, auto_approve_questions: e.target.checked})} className="sr-only peer" />
+                  <div className="w-11 h-6 bg-surface-tertiary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="flex justify-end gap-4 pt-4">
+             <Button variant="outline" className="rounded-full shadow-sm">Discard Changes</Button>
+             <Button onClick={saveSettings} disabled={loading} className="rounded-full px-8 shadow-ios">
+               <Save className="h-4 w-4 mr-2" /> {loading ? 'Saving...' : 'Save Settings'}
+             </Button>
+          </div>
+
+          <div className="pt-10">
+            <h3 className="text-danger font-bold mb-4">Danger Zone</h3>
+            <div className="p-6 rounded-2xl border border-danger/20 bg-danger/5 flex items-center justify-between">
+              <div>
+                <p className="font-bold text-textPrimary">Delete Account</p>
+                <p className="text-sm text-textSecondary">Permanently remove your account and all data</p>
+              </div>
+              <Button variant="destructive" className="rounded-full shadow-sm bg-danger hover:bg-danger/90">
+                <Trash2 className="h-4 w-4 mr-2" /> Delete Account
               </Button>
             </div>
-          </form>
-        </CardContent>
-      </Card>
+          </div>
+
+        </div>
+      </div>
     </div>
   );
 }

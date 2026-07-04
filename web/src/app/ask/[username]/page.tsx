@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2, Eraser, Check, Zap } from 'lucide-react';
+import { Loader2, Eraser, Check, Zap, MessageSquare } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import confetti from 'canvas-confetti';
@@ -14,6 +14,7 @@ import confetti from 'canvas-confetti';
 export default function AskPage() {
   const { username } = useParams();
   const [profile, setProfile] = useState<any>(null);
+  const [publicReplies, setPublicReplies] = useState<any[]>([]);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -22,22 +23,38 @@ export default function AskPage() {
   const supabase = createClient();
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      const { data, error } = await supabase
+    const fetchData = async () => {
+      // 1. Fetch Profile
+      const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('username', username)
         .single();
 
-      if (error) {
+      if (profileError || !profileData) {
         setError('User not found');
-      } else {
-        setProfile(data);
+        setLoading(false);
+        return;
       }
+
+      setProfile(profileData);
+
+      // 2. Fetch Public Replies for this user
+      const { data: repliesData } = await supabase
+        .from('user_questions_view')
+        .select('*')
+        .eq('receiver_username', username)
+        .not('reply_id', 'is', null)
+        .order('reply_created_at', { ascending: false });
+
+      if (repliesData) {
+        setPublicReplies(repliesData);
+      }
+
       setLoading(false);
     };
 
-    fetchProfile();
+    fetchData();
   }, [username, supabase]);
 
   const triggerConfetti = () => {
@@ -55,7 +72,7 @@ export default function AskPage() {
       const particleCount = 50 * (timeLeft / duration);
       confetti({
         ...defaults, particleCount,
-        origin: { x: 0.5, y: 0.9 }, // Shoot from bottom center
+        origin: { x: 0.5, y: 0.9 },
         colors: ['#000000', '#F59E0B', '#10B981', '#3B82F6']
       });
     }, 250);
@@ -66,16 +83,18 @@ export default function AskPage() {
     if (!message.trim()) return;
     setSending(true);
 
-    const { error: insertError } = await supabase
-      .from('questions')
-      .insert({
+    const res = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
         receiver_id: profile.id,
-        message,
-        status: 'pending'
-      });
+        message
+      })
+    });
 
-    if (insertError) {
-      setError('Failed to send question');
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error || 'Failed to send question');
       setSending(false);
     } else {
       setSent(true);
@@ -91,7 +110,7 @@ export default function AskPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
+      <div className="flex items-center justify-center min-h-[100dvh] bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-textSecondary" />
       </div>
     );
@@ -99,12 +118,12 @@ export default function AskPage() {
 
   if (error || !profile) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-background text-center">
+      <div className="flex flex-col items-center justify-center min-h-[100dvh] p-6 bg-background text-center">
         <h1 className="text-display mb-4">Not Found</h1>
         <p className="text-body max-w-sm mb-8">
           The creator associated with this link does not exist.
         </p>
-        <Button asChild size="lg">
+        <Button asChild size="lg" className="rounded-full">
           <Link href="/">Create Your AQA</Link>
         </Button>
       </div>
@@ -112,22 +131,42 @@ export default function AskPage() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] flex flex-col items-center justify-center p-4 md:p-8 bg-background overflow-hidden">
-      
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-        className="w-full max-w-[480px] relative z-10"
-      >
-        <div className="bg-white rounded-[32px] shadow-[0_8px_40px_-12px_rgba(0,0,0,0.1)] overflow-hidden border border-border">
-          
-          {/* Header Gradient matching f840f88e02d42186e728debe95d49f0f.jpg */}
-          <div className="h-40 w-full relative">
-             <div className="absolute inset-0 bg-gradient-to-br from-[#A7C8F2] via-[#F6C6A0] to-[#E3A0B1]" />
-          </div>
+    <div className="min-h-[100dvh] bg-background">
+      {/* Background Gradient Effect */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[50%] rounded-full bg-primary/10 blur-[120px]" />
+        <div className="absolute top-[20%] -right-[10%] w-[60%] h-[60%] rounded-full bg-secondary/10 blur-[120px]" />
+      </div>
 
-          <div className="px-6 sm:px-8 pb-8 relative bg-white">
+      <div className="relative max-w-3xl mx-auto px-4 py-12 md:py-20 flex flex-col items-center">
+        
+        {/* Profile Header */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-10"
+        >
+          <Avatar className="h-28 w-28 md:h-32 md:w-32 border-4 border-surface shadow-ios mx-auto mb-4">
+            <AvatarImage src={profile.avatar_url} className="object-cover" />
+            <AvatarFallback className="text-4xl font-bold bg-surface-secondary text-textPrimary">
+              {profile.display_name?.[0] || profile.username?.[0]}
+            </AvatarFallback>
+          </Avatar>
+          <h1 className="text-h1 mb-1">{profile.display_name || profile.username}</h1>
+          <p className="text-body font-medium text-textSecondary mb-4">@{profile.username}</p>
+          {profile.bio && (
+            <p className="text-body max-w-md mx-auto">{profile.bio}</p>
+          )}
+        </motion.div>
+
+        {/* Compose Card */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="w-full max-w-xl"
+        >
+          <div className="aqa-card p-6 md:p-8 mb-12">
             <AnimatePresence mode="wait">
               {sent ? (
                 <motion.div
@@ -135,25 +174,19 @@ export default function AskPage() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col items-center text-center pt-12 pb-4"
+                  className="flex flex-col items-center text-center py-8"
                 >
-                  <motion.div 
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
-                    className="w-20 h-20 bg-success/10 rounded-full flex items-center justify-center mb-6"
-                  >
-                    <Check className="h-8 w-8 text-success" strokeWidth={3} />
-                  </motion.div>
-                  <h2 className="text-h1 mb-2">Congrats!</h2>
+                  <div className="w-20 h-20 bg-success/10 rounded-full flex items-center justify-center mb-6">
+                    <Check className="h-10 w-10 text-success" strokeWidth={3} />
+                  </div>
+                  <h2 className="text-h2 mb-2">Sent Successfully!</h2>
                   <p className="text-body mb-8">
                     Your message was delivered securely and anonymously.
                   </p>
                   <Button 
                     onClick={() => setSent(false)} 
                     size="lg"
-                    className="w-full h-14 rounded-[16px] text-[16px]"
+                    className="w-full rounded-2xl h-14 text-[17px] font-semibold"
                   >
                     Send Another Message
                   </Button>
@@ -164,87 +197,28 @@ export default function AskPage() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="relative pt-16"
                 >
-                  {/* Centered Avatar */}
-                  <div className="absolute -top-16 left-1/2 -translate-x-1/2">
-                    <Avatar className="h-28 w-28 border-4 border-white shadow-sm bg-white">
-                      <AvatarImage src={profile.avatar_url} className="object-cover" />
-                      <AvatarFallback className="text-3xl font-bold bg-background text-textSecondary">
-                        {profile.display_name?.[0] || profile.username?.[0]}
-                      </AvatarFallback>
-                    </Avatar>
-                  </div>
-                  
-                  <div className="text-center mb-8">
-                    <h1 className="text-h1 mb-2">
-                      {profile.display_name}
-                    </h1>
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="px-3 py-1 bg-background border border-border text-textPrimary text-[12px] font-semibold rounded-full">
-                        @{profile.username}
-                      </span>
-                      <span className="px-3 py-1 bg-warning/10 text-warning text-[12px] font-semibold rounded-full">
-                        Receiver
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Input Area */}
-                  <div className="mb-6">
+                  <h2 className="text-h3 mb-4 text-center">Ask me anything anonymously</h2>
+                  <div className="mb-6 relative">
                     <textarea
-                      placeholder="Type your anonymous message here..."
+                      placeholder="Type your message here..."
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       maxLength={500}
-                      className="w-full min-h-[140px] text-[16px] font-medium text-textPrimary placeholder:text-textSecondary resize-none outline-none leading-relaxed bg-transparent"
+                      className="aqa-input min-h-[160px] py-4 resize-none !rounded-2xl"
                     />
-                    
-                    {/* Character Counter & Progress Ring */}
-                    <div className="flex items-center justify-end gap-3 border-t border-border/50 pt-2 mt-2">
-                      <div className="text-[12px] font-semibold text-textSecondary">
-                        <span className={message.length >= 500 ? "text-danger" : "text-textPrimary"}>{message.length}</span> / 500
-                      </div>
-                      <div className="relative h-5 w-5 flex items-center justify-center">
-                        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 24 24">
-                          <circle
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            className="text-border"
-                          />
-                          <circle
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            strokeDasharray={2 * Math.PI * 10}
-                            strokeDashoffset={2 * Math.PI * 10 * (1 - message.length / 500)}
-                            strokeLinecap="round"
-                            className={cn(
-                              "transition-all duration-300",
-                              message.length >= 500 ? "text-danger" : message.length > 400 ? "text-warning" : "text-primary"
-                            )}
-                          />
-                        </svg>
-                      </div>
+                    <div className="absolute bottom-4 right-4 text-caption font-medium">
+                      <span className={message.length >= 500 ? "text-danger" : "text-textSecondary"}>{message.length}</span> / 500
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
                   <div className="flex items-center gap-3">
                     <Button 
                       onClick={handleSend}
                       disabled={sending || !message.trim()}
-                      className="flex-1 h-14 rounded-[16px] text-[16px] font-bold"
+                      className="flex-1 h-14 rounded-2xl text-[17px] font-semibold shadow-ios"
                     >
-                      {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Confirm'}
+                      {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Send Message'}
                     </Button>
                     
                     <button
@@ -252,29 +226,80 @@ export default function AskPage() {
                       onClick={handleEmpty}
                       disabled={!message}
                       className={cn(
-                        "h-14 w-14 rounded-[16px] flex items-center justify-center transition-all active:scale-95 shrink-0 shadow-sm border",
+                        "h-14 w-14 rounded-2xl flex items-center justify-center transition-all active:scale-95 shrink-0 shadow-sm border",
                         message 
-                          ? "bg-danger/5 text-danger hover:bg-danger/10 border-danger/20" 
-                          : "bg-background text-textSecondary cursor-not-allowed border-border opacity-50"
+                          ? "bg-danger/10 text-danger border-danger/20 hover:bg-danger/20" 
+                          : "bg-surface-secondary text-textSecondary cursor-not-allowed border-transparent"
                       )}
-                      aria-label="Empty message"
                     >
-                      <Eraser className="h-5 w-5" />
+                      <Eraser className="h-6 w-6" />
                     </button>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Global Footer */}
-        <div className="mt-8 text-center">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-textSecondary hover:text-textPrimary transition-colors">
-            <Zap className="h-3.5 w-3.5" /> Built with AQA
+        {/* Public Replies Feed */}
+        {publicReplies.length > 0 && (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="w-full max-w-xl"
+          >
+            <div className="flex items-center gap-2 mb-6 px-2">
+              <MessageSquare className="h-5 w-5 text-textSecondary" />
+              <h3 className="text-h3">Public Replies</h3>
+            </div>
+            
+            <div className="space-y-6">
+              {publicReplies.map((reply) => (
+                <div key={reply.id} className="aqa-card p-6 overflow-hidden relative">
+                  {reply.is_pinned && (
+                    <div className="absolute top-0 right-0 bg-warning text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl">
+                      PINNED
+                    </div>
+                  )}
+                  {/* The Question */}
+                  <div className="mb-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="h-6 w-6 rounded-full bg-surface-tertiary flex items-center justify-center">
+                        <span className="text-[10px]">❓</span>
+                      </div>
+                      <span className="text-label text-textSecondary">Anonymous asked</span>
+                    </div>
+                    <p className="text-body font-medium text-textPrimary pl-8">
+                      {reply.message}
+                    </p>
+                  </div>
+                  
+                  {/* The Reply */}
+                  <div className="pl-8 border-l-2 border-border/50 ml-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Avatar className="h-6 w-6">
+                        <AvatarImage src={profile.avatar_url} />
+                        <AvatarFallback>{profile.username?.[0]}</AvatarFallback>
+                      </Avatar>
+                      <span className="text-label">{profile.display_name || profile.username}</span>
+                    </div>
+                    <p className="text-body text-textSecondary whitespace-pre-wrap">
+                      {reply.reply}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
+        <div className="mt-16 text-center">
+          <Link href="/" className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel text-[13px] font-semibold text-textSecondary hover:text-textPrimary transition-colors shadow-sm">
+            <Zap className="h-4 w-4" /> Powered by AQA
           </Link>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

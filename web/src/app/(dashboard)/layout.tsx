@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Inbox, Settings, Search, Bell, LogOut, LifeBuoy, X } from 'lucide-react';
+import { Inbox, Settings, Search, Bell, LogOut, LifeBuoy, X, BarChart2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -145,6 +145,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       Profile
                     </Link>
                     <Link 
+                      href="/analytics" 
+                      onClick={() => setIsDropdownOpen(false)}
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary rounded-[14px] transition-colors"
+                    >
+                      <BarChart2 className="h-5 w-5" /> Analytics
+                    </Link>
+                    <Link 
                       href="/settings" 
                       onClick={() => setIsDropdownOpen(false)}
                       className="flex items-center gap-3 w-full px-4 py-2.5 text-[15px] font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary rounded-[14px] transition-colors"
@@ -192,7 +199,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <nav className="md:hidden fixed bottom-6 left-4 right-4 z-50 bg-white/90 backdrop-blur-xl border border-border shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-[24px] flex items-center justify-around px-2 py-2">
         {[
           { label: 'Inbox', icon: Inbox, href: '/inbox' },
-          { label: 'Profile', icon: UserCircleIcon, href: '/profile' },
+          { label: 'Analytics', icon: BarChart2, href: '/analytics' },
           { label: 'Settings', icon: Settings, href: '/settings' },
         ].map((item) => {
           const isActive = pathname === item.href;

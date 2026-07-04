@@ -438,8 +438,34 @@ export default function InboxPage() {
     setSearchQuery('');
   };
 
+  const saveReplyToDb = async () => {
+    if (!activeShareQuestion || activeShareQuestion.isProfileShare || !replyText.trim()) return;
+    
+    // Check if reply already exists
+    const { data: existingReply } = await supabase
+      .from('replies')
+      .select('id')
+      .eq('question_id', activeShareQuestion.id)
+      .single();
+
+    if (existingReply) {
+      await supabase.from('replies').update({
+        reply: replyText.trim(),
+        updated_at: new Date().toISOString()
+      }).eq('id', existingReply.id);
+    } else {
+      await supabase.from('replies').insert({
+        question_id: activeShareQuestion.id,
+        reply: replyText.trim(),
+        reply_hash: crypto.randomUUID(),
+        visibility: 'public'
+      });
+    }
+  };
+
   // Redesigned direct Share as Image function
   const shareAsImage = async (platformName: string) => {
+    await saveReplyToDb();
     const exportEl = shareFormat === 'story' ? exportStoryRef.current : exportPostRef.current;
     if (!exportEl) return;
     
@@ -1361,6 +1387,33 @@ export default function InboxPage() {
                       </>
                     )}
                   </motion.button>
+                  {!activeShareQuestion?.isProfileShare && replyText.trim() && (
+                    <motion.button 
+                      whileHover={{ scale: 1.02, y: -1 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={async () => {
+                        setIsGeneratingImage(true);
+                        await saveReplyToDb();
+                        setIsGeneratingImage(false);
+                        setCopiedPlatform('Reply saved to your public profile!');
+                        setTimeout(() => setCopiedPlatform(null), 3000);
+                      }}
+                      disabled={isGeneratingImage}
+                      className="w-full h-14 rounded-2xl text-sm font-bold bg-primary hover:bg-primary/90 text-white transition-all flex items-center justify-center gap-2.5 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 disabled:opacity-50 disabled:pointer-events-none"
+                    >
+                      {isGeneratingImage ? (
+                        <>
+                          <Loader2 className="h-4.5 w-4.5 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="h-4.5 w-4.5" />
+                          Post Reply to Profile Only
+                        </>
+                      )}
+                    </motion.button>
+                  )}
                   <motion.button 
                     whileHover={{ scale: 1.01, backgroundColor: '#F1F5F9' }}
                     whileTap={{ scale: 0.99 }}
