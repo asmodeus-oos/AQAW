@@ -2,9 +2,11 @@ const fs = require('fs');
 const path = require('path');
 
 const filesToRefactor = [
-  'web/src/app/(dashboard)/inbox/page.tsx',
-  'web/src/components/inbox/QuestionCard.tsx',
-  'web/src/components/inbox/ShareModal.tsx'
+  'web/src/app/page.tsx',
+  'web/src/app/(dashboard)/layout.tsx',
+  'web/src/app/(dashboard)/settings/page.tsx',
+  'web/src/app/(dashboard)/analytics/page.tsx',
+  'web/src/app/reply/[id]/page.tsx'
 ];
 
 const replacements = [
@@ -26,7 +28,6 @@ const replacements = [
   { regex: /bg-gray-50/g, replacement: 'bg-surface-secondary' },
   { regex: /hover:bg-slate-50/g, replacement: 'hover:bg-surface-secondary' },
   { regex: /hover:bg-gray-50/g, replacement: 'hover:bg-surface-secondary' },
-  { regex: /bg-surface\/0/g, replacement: 'bg-transparent' },
 ];
 
 for (const relPath of filesToRefactor) {
@@ -38,11 +39,6 @@ for (const relPath of filesToRefactor) {
     for (const { regex, replacement } of replacements) {
       content = content.replace(regex, replacement);
     }
-    
-    // Fix any bg-surface/XX where bg-white/XX was used (since it might break opacity)
-    // Actually tailwind supports bg-surface/XX if surface is defined as RGB variables.
-    // Let's just leave it as bg-surface/XX because we use CSS variables in globals.css. Wait, we use hex in globals.css for colors?
-    // Let's check if opacity modifiers work with hex in Tailwind. Yes, Tailwind v3 supports opacity with hex colors!
     
     fs.writeFileSync(absolutePath, content, 'utf8');
     console.log(`Refactored ${relPath}`);

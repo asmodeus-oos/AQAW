@@ -68,7 +68,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex flex-col min-h-[100dvh] bg-background text-textPrimary">
       {/* Full-width Top Navigation */}
-      <header className="sticky top-0 z-50 h-[72px] lg:h-[80px] w-full bg-white/80 backdrop-blur-xl border-b border-slate-100 flex items-center justify-between px-4 md:px-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300">
+      <header className="sticky top-0 z-50 h-[72px] lg:h-[80px] w-full bg-surface/80 backdrop-blur-xl border-b border-border flex items-center justify-between px-4 md:px-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] transition-all duration-300">
         
         {/* Left: Logo */}
         <div className="flex items-center gap-3 w-auto md:w-1/3">
@@ -131,7 +131,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.96 }}
                   transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-                  className="absolute right-0 top-full mt-3 w-64 bg-white rounded-[24px] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.12)] border border-border overflow-hidden z-50 p-2"
+                  className="absolute right-0 top-full mt-3 w-64 bg-surface rounded-[24px] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.12)] border border-border overflow-hidden z-50 p-2"
                 >
                   <div className="space-y-1">
                     <Link 
@@ -196,7 +196,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-6 left-4 right-4 z-50 bg-white/90 backdrop-blur-xl border border-border shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-[24px] flex items-center justify-around px-2 py-2">
+      <nav className="md:hidden fixed bottom-6 left-4 right-4 z-50 bg-surface/90 backdrop-blur-xl border border-border shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-[24px] flex items-center justify-around px-2 py-2">
         {[
           { label: 'Inbox', icon: Inbox, href: '/inbox' },
           { label: 'Analytics', icon: BarChart2, href: '/analytics' },

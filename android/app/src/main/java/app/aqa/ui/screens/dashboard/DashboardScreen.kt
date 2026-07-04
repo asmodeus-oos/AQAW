@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MailOutline
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,8 +22,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import app.aqa.ui.components.AQAButton
+import app.aqa.ui.components.AQACard
 import app.aqa.ui.navigation.BottomNavItem
 import app.aqa.ui.navigation.Screen
+import app.aqa.ui.theme.AQATokens
 
 @Composable
 fun DashboardScreen(
@@ -31,8 +37,8 @@ fun DashboardScreen(
     Scaffold(
         bottomBar = {
             NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
+                containerColor = AQATokens.Colors.Light.surfacePrimary,
+                contentColor = AQATokens.Colors.Light.textPrimary
             ) {
                 val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
@@ -42,8 +48,14 @@ fun DashboardScreen(
                     BottomNavItem.Inbox,
                     BottomNavItem.Profile
                 )
+                
+                val icons = listOf(
+                    Icons.Default.Home,
+                    Icons.Default.MailOutline,
+                    Icons.Default.Person
+                )
 
-                items.forEach { item ->
+                items.forEachIndexed { index, item ->
                     NavigationBarItem(
                         selected = currentRoute == item.route,
                         onClick = {
@@ -54,20 +66,24 @@ fun DashboardScreen(
                             }
                         },
                         icon = { 
-                            // Add real icons here later
-                            Text(item.label.substring(0, 1)) 
+                            Icon(
+                                imageVector = icons[index],
+                                contentDescription = item.label
+                            )
                         },
                         label = { Text(item.label) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            selectedIconColor = AQATokens.Colors.Light.primary,
+                            selectedTextColor = AQATokens.Colors.Light.primary,
+                            unselectedIconColor = AQATokens.Colors.Light.textSecondary,
+                            unselectedTextColor = AQATokens.Colors.Light.textSecondary,
+                            indicatorColor = AQATokens.Colors.Light.primary.copy(alpha = 0.1f)
                         )
                     )
                 }
             }
-        }
+        },
+        containerColor = AQATokens.Colors.Light.background
     ) { paddingValues ->
         NavHost(
             navController = bottomNavController,
@@ -76,31 +92,39 @@ fun DashboardScreen(
         ) {
             composable(BottomNavItem.Home.route) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    modifier = Modifier.fillMaxSize().padding(AQATokens.Spacing.s6),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text("Your Link is Ready!", style = MaterialTheme.typography.headlineMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Card(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                    ) {
-                        Text(
-                            text = "aqa.app/ask/you", 
-                            modifier = Modifier.padding(16.dp).align(Alignment.CenterHorizontally), 
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                        )
+                    Text(
+                        "Your Link is Ready!", 
+                        fontSize = AQATokens.Typography.h2.size,
+                        fontWeight = AQATokens.Typography.h2.weight,
+                        color = AQATokens.Colors.Light.textPrimary
+                    )
+                    Spacer(modifier = Modifier.height(AQATokens.Spacing.s4))
+                    
+                    AQACard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "aqa.app/ask/you", 
+                                fontSize = AQATokens.Typography.body.size,
+                                fontWeight = AQATokens.Typography.body.weight,
+                                color = AQATokens.Colors.Light.primary
+                            )
+                        }
                     }
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Button(
-                        onClick = { /* Share intent */ },
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-                    ) {
-                        Text("Share Link on Instagram", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    }
+                    
+                    Spacer(modifier = Modifier.height(AQATokens.Spacing.s6))
+                    
+                    AQAButton(
+                        text = "Share Link",
+                        onClick = { /* Share intent */ }
+                    )
                 }
             }
             composable(BottomNavItem.Inbox.route) {

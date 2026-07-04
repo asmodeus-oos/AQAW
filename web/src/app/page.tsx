@@ -9,7 +9,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Apple-style Top Navigation */}
-      <header className="px-6 md:px-12 h-[72px] flex items-center bg-white/80 backdrop-blur-xl sticky top-0 z-50 border-b border-border">
+      <header className="px-6 md:px-12 h-[72px] flex items-center bg-surface/80 backdrop-blur-xl sticky top-0 z-50 border-b border-border">
         <Link className="flex items-center gap-3 group outline-none" href="/">
           <div className="h-8 w-8 bg-textPrimary rounded-xl flex items-center justify-center transition-transform group-active:scale-95">
             <span className="text-white font-bold text-lg leading-none">A</span>
@@ -37,7 +37,7 @@ export default function LandingPage() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-border shadow-sm text-[12px] font-semibold text-textSecondary mb-10"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border shadow-sm text-[12px] font-semibold text-textSecondary mb-10"
             >
               <Sparkles className="h-3.5 w-3.5 text-textPrimary" />
               <span>AQA Version 6.0</span>
@@ -82,7 +82,7 @@ export default function LandingPage() {
         </section>
 
         {/* Features Grid */}
-        <section id="features" className="py-24 px-6 bg-white border-y border-border">
+        <section id="features" className="py-24 px-6 bg-surface border-y border-border">
           <div className="container mx-auto max-w-5xl">
             <div className="text-center mb-16">
               <h2 className="text-h1 mb-4">Everything you need.</h2>
@@ -149,7 +149,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="bg-white px-6 py-12 border-t border-border">
+      <footer className="bg-surface px-6 py-12 border-t border-border">
         <div className="container mx-auto max-w-5xl flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
             <div className="h-6 w-6 bg-textPrimary rounded-md flex items-center justify-center">

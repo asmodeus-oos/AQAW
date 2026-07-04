@@ -3,13 +3,15 @@ package app.aqa.ui.components
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.aqa.ui.theme.AQATokens
@@ -24,6 +26,8 @@ fun AQAButton(
     isSecondary: Boolean = false,
     isDanger: Boolean = false
 ) {
+    val haptic = LocalHapticFeedback.current
+
     val backgroundColor = when {
         isDanger -> AQATokens.Colors.Light.danger
         isSecondary -> AQATokens.Colors.Light.surfaceSecondary
@@ -36,7 +40,10 @@ fun AQAButton(
     }
 
     androidx.compose.material3.Button(
-        onClick = onClick,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp),

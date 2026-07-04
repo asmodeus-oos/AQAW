@@ -114,11 +114,11 @@ export default function PublicReplyPage() {
       </div>
 
       <header className="px-6 h-[72px] flex items-center bg-transparent relative z-10">
-        <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full h-10 w-10 bg-white/50 backdrop-blur-md">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full h-10 w-10 bg-surface/50 backdrop-blur-md">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="ml-auto">
-          <Button variant="outline" size="sm" onClick={handleShare} className="rounded-full bg-white/50 backdrop-blur-md border-border shadow-sm">
+          <Button variant="outline" size="sm" onClick={handleShare} className="rounded-full bg-surface/50 backdrop-blur-md border-border shadow-sm">
             <Share2 className="h-4 w-4 mr-2" /> Share
           </Button>
         </div>
