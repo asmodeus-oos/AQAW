@@ -22,7 +22,8 @@ import {
   Download,
   Flame,
   Star,
-  Undo
+  Undo,
+  Archive
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
@@ -263,7 +264,7 @@ export default function InboxPage() {
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'liked'>('all');
+  const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'liked' | 'archived'>('all');
   const [likedMessages, setLikedMessages] = useState<Record<string, boolean>>({});
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
@@ -273,6 +274,7 @@ export default function InboxPage() {
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [shareFormat, setShareFormat] = useState<'story' | 'post'>('story');
   const [replyText, setReplyText] = useState('');
+  const [replyVisibility, setReplyVisibility] = useState<'public' | 'private'>('public');
   const [selectedGradient, setSelectedGradient] = useState(0);
   const [gradientStart, setGradientStart] = useState('#4F46E5');
   const [gradientEnd, setGradientEnd] = useState('#7C3AED');
@@ -326,7 +328,7 @@ export default function InboxPage() {
 
       const [profileRes, questionsRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', user.id).single(),
-        supabase.from('questions').select('*').eq('receiver_id', user.id).order('created_at', { ascending: false })
+        supabase.from('questions').select('*, replies(*)').eq('receiver_id', user.id).order('created_at', { ascending: false })
       ]);
 
       if (profileRes.data) setProfile(profileRes.data);
@@ -381,6 +383,16 @@ export default function InboxPage() {
     await supabase.from('questions').delete().eq('id', id);
   };
 
+  const archiveMessage = async (id: string) => {
+    setQuestions(prev => prev.map(item => item.id === id ? { ...item, status: 'archived', is_archived: true } : item));
+    await supabase.from('questions').update({ status: 'archived', is_archived: true, archived_at: new Date().toISOString() }).eq('id', id);
+  };
+
+  const restoreMessage = async (id: string) => {
+    setQuestions(prev => prev.map(item => item.id === id ? { ...item, status: 'approved', is_archived: false } : item));
+    await supabase.from('questions').update({ status: 'approved', is_archived: false, archived_at: null }).eq('id', id);
+  };
+
   const toggleLike = (id: string) => {
     setLikedMessages(prev => {
       const updated = { ...prev, [id]: !prev[id] };
@@ -390,7 +402,9 @@ export default function InboxPage() {
   };
 
   const handleShareClick = (question: any) => {
-    setReplyText('');
+    const existingReply = question.replies && question.replies.length > 0 ? question.replies[0] : null;
+    setReplyText(existingReply ? existingReply.reply : '');
+    setReplyVisibility(existingReply && existingReply.visibility ? existingReply.visibility : 'public');
     setSelectedGradient(0);
     setShareFormat('story');
     setActiveShareQuestion(question);
@@ -451,6 +465,7 @@ export default function InboxPage() {
     if (existingReply) {
       await supabase.from('replies').update({
         reply: replyText.trim(),
+        visibility: replyVisibility,
         updated_at: new Date().toISOString()
       }).eq('id', existingReply.id);
     } else {
@@ -458,7 +473,7 @@ export default function InboxPage() {
         question_id: activeShareQuestion.id,
         reply: replyText.trim(),
         reply_hash: crypto.randomUUID(),
-        visibility: 'public'
+        visibility: replyVisibility
       });
     }
   };
@@ -698,6 +713,13 @@ export default function InboxPage() {
   const filteredQuestions = questions.filter(q => {
     const matchesSearch = q.message.toLowerCase().includes(searchQuery.toLowerCase());
     
+    if (filterTab === 'archived') {
+      return matchesSearch && q.status === 'archived';
+    }
+    
+    // For other tabs, hide archived questions
+    if (q.status === 'archived') return false;
+
     if (filterTab === 'unread') {
       return matchesSearch && !q.is_read;
     }
@@ -863,7 +885,7 @@ export default function InboxPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         {/* Filter Tabs */}
         <div className="bg-white/60 backdrop-blur-md border border-slate-200/60 p-1.5 rounded-full flex gap-1 shadow-md self-start">
-          {(['all', 'unread', 'liked'] as const).map((tab) => {
+          {(['all', 'unread', 'liked', 'archived'] as const).map((tab) => {
             const isActive = filterTab === tab;
             return (
               <button
@@ -965,11 +987,24 @@ export default function InboxPage() {
                     </div>
 
                     {/* Content (Fully Visible, sized dynamically by its text) */}
-                    <div className="flex-1 mb-8">
+                    <div className="flex-1 mb-4">
                       <p className="text-[17px] leading-[1.7] text-[#111827] font-medium whitespace-pre-wrap break-words selection:bg-primary/20">
                         {q.message}
                       </p>
                     </div>
+
+                    {q.replies && q.replies.length > 0 && (
+                      <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-6 relative">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="text-xs font-black uppercase tracking-wider text-slate-500">Your Reply</span>
+                          {q.replies[0].visibility === 'public' 
+                            ? <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md uppercase">Public</span>
+                            : <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md uppercase">Private</span>
+                          }
+                        </div>
+                        <p className="text-sm text-slate-700 font-medium whitespace-pre-wrap">{q.replies[0].reply}</p>
+                      </div>
+                    )}
 
                     {/* Actions: Removed Reply and Mark Read buttons, styled Star/Delete as animated icon box cards */}
                     <div className="pt-5 border-t border-slate-50 flex items-center justify-between mt-auto">
@@ -983,6 +1018,22 @@ export default function InboxPage() {
                         >
                           <Trash2 className="h-5 w-5" />
                         </motion.button>
+                        
+                        <motion.button 
+                          whileHover={{ scale: 1.08, y: -2 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={(e) => { e.stopPropagation(); q.status === 'archived' ? restoreMessage(q.id) : archiveMessage(q.id); }}
+                          className={cn(
+                            "w-11 h-11 rounded-[16px] border flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-md",
+                            q.status === 'archived'
+                              ? "bg-emerald-50 text-emerald-500 border-emerald-100 hover:bg-emerald-100" 
+                              : "bg-slate-50 text-[#6B7280] border-slate-100 hover:bg-orange-50 hover:text-orange-500 hover:border-orange-100"
+                          )}
+                          title={q.status === 'archived' ? "Restore Message" : "Archive Message"}
+                        >
+                          {q.status === 'archived' ? <Undo className="h-5 w-5" /> : <Archive className="h-5 w-5" />}
+                        </motion.button>
+
                         <motion.button 
                           whileHover={{ scale: 1.08, y: -2 }}
                           whileTap={{ scale: 0.95 }}
@@ -1242,6 +1293,32 @@ export default function InboxPage() {
                       onChange={(e) => setReplyText(e.target.value)}
                       className="w-full rounded-2xl border border-slate-100 p-3.5 text-sm font-semibold text-[#111827] placeholder:text-[#6B7280] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none shadow-sm transition-all focus:bg-white bg-slate-50/50"
                     />
+                    {replyText.trim() && (
+                      <div className="flex gap-2 pt-1">
+                        <button
+                          onClick={() => setReplyVisibility('public')}
+                          className={cn(
+                            "flex-1 py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all border flex items-center justify-center gap-1.5",
+                            replyVisibility === 'public' 
+                              ? "bg-emerald-50 text-emerald-600 border-emerald-200" 
+                              : "bg-white text-slate-400 border-slate-200 hover:bg-slate-50 hover:text-slate-600"
+                          )}
+                        >
+                          🌍 Public
+                        </button>
+                        <button
+                          onClick={() => setReplyVisibility('private')}
+                          className={cn(
+                            "flex-1 py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all border flex items-center justify-center gap-1.5",
+                            replyVisibility === 'private' 
+                              ? "bg-amber-50 text-amber-600 border-amber-200" 
+                              : "bg-white text-slate-400 border-slate-200 hover:bg-slate-50 hover:text-slate-600"
+                          )}
+                        >
+                          🔒 Private
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
 
