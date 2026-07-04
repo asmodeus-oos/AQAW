@@ -6,14 +6,19 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Shield, AlertCircle, CheckCircle2, Lock, Mail, Bell, Eye, Save, Trash2, Smartphone, Globe } from 'lucide-react';
+import { Shield, AlertCircle, CheckCircle2, Lock, Mail, Bell, Eye, Save, Trash2, Smartphone, Globe, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from 'next-themes';
 
 export default function SettingsPage() {
   const [loading, setLoading] = useState(false);
   const [profileLoading, setProfileLoading] = useState(true);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
   const [profile, setProfile] = useState<any>(null);
+  
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const supabase = createClient();
 
@@ -336,6 +341,38 @@ export default function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Appearance Card */}
+          {mounted && (
+            <Card className="aqa-card">
+              <CardHeader className="border-b border-border bg-background/30">
+                <div className="flex items-center gap-3">
+                  <Moon className="h-6 w-6 text-primary" />
+                  <div>
+                    <CardTitle>Appearance</CardTitle>
+                    <CardDescription>Customize how AQA looks on your device.</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="p-6 space-y-6">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-textPrimary">Dark Mode</h4>
+                    <p className="text-sm text-textSecondary">Toggle dark theme</p>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={theme === 'dark'} 
+                      onChange={(e) => setTheme(e.target.checked ? 'dark' : 'light')} 
+                      className="sr-only peer" 
+                    />
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success"></div>
+                  </label>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Privacy Card */}
           <Card className="aqa-card">
