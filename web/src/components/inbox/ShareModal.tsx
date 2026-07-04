@@ -120,6 +120,7 @@ export default function ShareModal({
         <button 
           className="absolute top-5 right-5 h-9 w-9 rounded-full bg-surface-secondary hover:bg-slate-100 hidden md:flex items-center justify-center transition-colors z-20 shadow-sm border border-border"
           onClick={onClose}
+          aria-label="Close modal"
         >
           <span className="text-textSecondary">X</span>
         </button>
@@ -128,6 +129,7 @@ export default function ShareModal({
           <button 
             className="absolute top-5 right-5 h-9 w-9 rounded-full bg-surface hover:bg-slate-100 md:hidden flex items-center justify-center transition-colors z-20 shadow-sm border border-border"
             onClick={onClose}
+            aria-label="Close modal"
           >
             <span className="text-textSecondary">X</span>
           </button>

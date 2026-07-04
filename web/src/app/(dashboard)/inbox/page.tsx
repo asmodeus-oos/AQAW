@@ -16,7 +16,7 @@ import {
   Share, 
   Sparkles, 
   Loader2, 
-  Link2, 
+  Link2,
   Search, 
   X as CloseIcon, 
   Download,
@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import html2canvas from 'html2canvas';
+import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
 
 // Custom Social Icon Components for high-fidelity branding
 const XIcon = (props: any) => (
@@ -261,6 +262,7 @@ export default function InboxPage() {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
+  const [focusedIndex, setFocusedIndex] = useState(-1);
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -965,6 +967,7 @@ export default function InboxPage() {
                   onViewportEnter={() => markAsRead(q.id)}
                 >
                   <Card 
+                    id={`question-${q.id}`}
                     onClick={() => markAsRead(q.id)}
                     className={cn(
                       "relative border transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-surface hover:-translate-y-1 hover:shadow-2xl",

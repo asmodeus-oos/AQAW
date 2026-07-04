@@ -140,10 +140,10 @@ export default function QuestionCard({
               <div className="flex justify-between items-start mb-1">
                 <span className="text-xs font-black uppercase tracking-wider text-textSecondary">Your Reply</span>
                 <div className="flex gap-1 opacity-0 group-hover/reply:opacity-100 transition-opacity">
-                  <button onClick={startEditing} className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors">
+                  <button aria-label="Edit reply" onClick={startEditing} className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors">
                     <Edit2 className="h-3.5 w-3.5" />
                   </button>
-                  <button onClick={handleDeleteReply} className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                  <button aria-label="Delete reply" onClick={handleDeleteReply} className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -184,6 +184,7 @@ export default function QuestionCard({
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-2">
                     <button
+                      aria-label="Cancel editing"
                       onClick={cancelEditing}
                       className="p-2 text-slate-400 hover:text-textSecondary hover:bg-slate-200 rounded-xl transition-colors"
                     >
