@@ -8,6 +8,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: "AQA — Anonymous Questions & Answers",
   description: "Ask Anything. Stay Anonymous.",
+  manifest: "/manifest.json",
+  themeColor: "#4F46E5",
 };
 
 export default function RootLayout({

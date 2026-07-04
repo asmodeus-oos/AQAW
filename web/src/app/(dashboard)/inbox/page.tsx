@@ -1014,17 +1014,34 @@ export default function InboxPage() {
 
                     {/* Hints (Pro / Metadata) */}
                     {q.metadata?.hints && (
-                      <div className="bg-gradient-to-r from-primary/5 to-transparent border-l-2 border-primary/30 p-3 rounded-r-xl mb-6">
-                        <div className="flex items-center gap-4 text-xs font-semibold text-textSecondary">
-                          <div className="flex items-center gap-1.5">
-                            <Sparkles className="h-3 w-3 text-primary" />
-                            <span>{q.metadata.hints.deviceType || 'Unknown Device'}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="w-1 h-1 rounded-full bg-slate-300" />
-                            <span>{q.metadata.hints.location || 'Unknown Location'}</span>
+                      <div className="relative mb-6">
+                        <div className={cn(
+                          "bg-gradient-to-r from-primary/5 to-transparent border-l-2 border-primary/30 p-3 rounded-r-xl transition-all",
+                          profile?.subscription_tier !== 'pro' ? "blur-[6px] opacity-70 select-none" : ""
+                        )}>
+                          <div className="flex items-center gap-4 text-xs font-semibold text-textSecondary">
+                            <div className="flex items-center gap-1.5">
+                              <Sparkles className="h-3 w-3 text-primary" />
+                              <span>{q.metadata.hints.deviceType || 'Unknown Device'}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-1 h-1 rounded-full bg-slate-300" />
+                              <span>{q.metadata.hints.location || 'Unknown Location'}</span>
+                            </div>
                           </div>
                         </div>
+
+                        {/* Pro Gate Overlay */}
+                        {profile?.subscription_tier !== 'pro' && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <Link href="/pro">
+                              <Button size="sm" className="h-8 text-xs font-bold rounded-full shadow-lg gap-1.5 px-4 bg-slate-900 hover:bg-slate-800 text-white border border-slate-700">
+                                <Sparkles className="h-3.5 w-3.5 text-yellow-400" />
+                                Unlock Hints
+                              </Button>
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     )}
 

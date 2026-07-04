@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Inbox, Settings, Search, Bell, LogOut, LifeBuoy, X, BarChart2, Sun, Moon } from 'lucide-react';
+import { Inbox, Settings, Search, Bell, LogOut, LifeBuoy, X, BarChart2, Sun, Moon, Sparkles } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -244,6 +244,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {[
           { label: 'Inbox', icon: Inbox, href: '/inbox' },
           { label: 'Analytics', icon: BarChart2, href: '/analytics' },
+          { label: 'AQA Pro', icon: Sparkles, href: '/pro' },
           { label: 'Settings', icon: Settings, href: '/settings' },
         ].map((item) => {
           const isActive = pathname === item.href;
