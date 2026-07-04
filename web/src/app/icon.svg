@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#64D2FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0A84FF;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="url(#grad)" />
+  <path d="M256 120C172.052 120 104 177.304 104 248c0 38.832 20.304 73.344 51.52 97.024-4.8 24.368-19.04 46.592-38.304 57.024-3.136 1.792-4.144 5.936-1.904 8.736C131.76 422.512 158.4 425.2 181.872 414.8c18.592 9.072 45.472 13.2 74.128 13.2 83.948 0 152-57.304 152-128S339.948 120 256 120z" fill="#ffffff" filter="url(#shadow)" />
+  <text x="256" y="275" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="96" font-weight="900" fill="#0A84FF" text-anchor="middle" dominant-baseline="middle" letter-spacing="-2">AQA</text>
+</svg>
