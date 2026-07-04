@@ -58,7 +58,7 @@ export default function PublicReplyPage() {
 
       setData({
         ...replyData,
-        profile: replyData.questions.profiles
+        profile: (replyData as any).questions?.profiles || (replyData as any).questions?.[0]?.profiles
       });
       setLoading(false);
     };

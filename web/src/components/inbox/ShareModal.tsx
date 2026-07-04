@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldCheck, Sparkles, CloseIcon, Download, Loader2, CheckCircle } from 'lucide-react';
+import { ShieldCheck, Sparkles, X, Download, Loader2, CheckCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import html2canvas from 'html2canvas';
 import { cn } from '@/lib/utils';

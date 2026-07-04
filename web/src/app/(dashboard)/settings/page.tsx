@@ -424,7 +424,7 @@ export default function SettingsPage() {
                 <p className="font-bold text-textPrimary">Delete Account</p>
                 <p className="text-sm text-textSecondary">Permanently remove your account and all data</p>
               </div>
-              <Button variant="destructive" className="rounded-full shadow-sm bg-danger hover:bg-danger/90">
+              <Button variant="danger" className="rounded-full shadow-sm bg-danger hover:bg-danger/90">
                 <Trash2 className="h-4 w-4 mr-2" /> Delete Account
               </Button>
             </div>

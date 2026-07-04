@@ -76,8 +76,8 @@ export default function AnalyticsPage() {
     if (!analytics?.category_breakdown) return [];
     return Object.entries(analytics.category_breakdown).map(([name, value]) => ({
       name,
-      value
-    })).sort((a, b) => (b.value as number) - (a.value as number)).slice(0, 5);
+      value: value as number
+    })).sort((a, b) => b.value - a.value).slice(0, 5);
   };
 
   if (loading) {
