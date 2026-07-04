@@ -93,7 +93,7 @@ export default function PublicReplyPage() {
       try {
         await navigator.share({
           title: `Reply from ${profile.display_name || profile.username}`,
-          text: \`Q: \${questions.message}\n\nA: \${data.reply}\`,
+          text: `Q: ${questions.message}\n\nA: ${data.reply}`,
           url: window.location.href,
         });
       } catch (err) {
@@ -148,7 +148,7 @@ export default function PublicReplyPage() {
 
             {/* The Reply */}
             <div>
-              <Link href={\`/ask/\${profile.username}\`} className="flex items-center gap-3 mb-4 group inline-flex">
+              <Link href={`/ask/${profile.username}`} className="flex items-center gap-3 mb-4 group inline-flex">
                 <Avatar className="h-10 w-10 border-2 border-transparent group-hover:border-primary transition-colors">
                   <AvatarImage src={profile.avatar_url} />
                   <AvatarFallback>{profile.username?.[0]}</AvatarFallback>
@@ -169,7 +169,7 @@ export default function PublicReplyPage() {
           </div>
           
           <div className="mt-8 flex justify-center">
-             <Link href={\`/ask/\${profile.username}\`} className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-primary text-white text-[15px] font-semibold shadow-ios hover:scale-105 transition-transform">
+             <Link href={`/ask/${profile.username}`} className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-primary text-white text-[15px] font-semibold shadow-ios hover:scale-105 transition-transform">
                Ask @{profile.username} a question
              </Link>
           </div>
