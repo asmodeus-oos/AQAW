@@ -1012,6 +1012,22 @@ export default function InboxPage() {
                       </p>
                     </div>
 
+                    {/* Hints (Pro / Metadata) */}
+                    {q.metadata?.hints && (
+                      <div className="bg-gradient-to-r from-primary/5 to-transparent border-l-2 border-primary/30 p-3 rounded-r-xl mb-6">
+                        <div className="flex items-center gap-4 text-xs font-semibold text-textSecondary">
+                          <div className="flex items-center gap-1.5">
+                            <Sparkles className="h-3 w-3 text-primary" />
+                            <span>{q.metadata.hints.deviceType || 'Unknown Device'}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-1 h-1 rounded-full bg-slate-300" />
+                            <span>{q.metadata.hints.location || 'Unknown Location'}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {q.replies && q.replies.length > 0 && (
                       <div className="bg-surface-secondary border border-border rounded-2xl p-4 mb-6 relative">
                         <div className="flex justify-between items-center mb-2">

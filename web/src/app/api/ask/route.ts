@@ -116,7 +116,40 @@ export async function POST(req: Request) {
       console.error('AI Moderation failed, proceeding without AI tags', err);
     }
 
-    // 6. Insert into Database
+    // 6. Generate Hints (Metadata)
+    const userAgent = req.headers.get('user-agent') || '';
+    let deviceType = 'Desktop';
+    if (/mobile/i.test(userAgent)) deviceType = 'Mobile';
+    if (/ipad|tablet/i.test(userAgent)) deviceType = 'Tablet';
+
+    let os = 'Unknown OS';
+    if (/mac os/i.test(userAgent)) os = 'macOS';
+    if (/windows/i.test(userAgent)) os = 'Windows';
+    if (/iphone os/i.test(userAgent)) os = 'iOS';
+    if (/android/i.test(userAgent)) os = 'Android';
+
+    const location = {
+      country: req.headers.get('x-vercel-ip-country') || 'Unknown',
+      city: req.headers.get('x-vercel-ip-city') || 'Unknown'
+    };
+    
+    let locationString = 'Unknown location';
+    if (location.city !== 'Unknown' && location.country !== 'Unknown') {
+      locationString = `${location.city}, ${location.country}`;
+    } else if (location.country !== 'Unknown') {
+      locationString = location.country;
+    }
+
+    const metadata = {
+      hints: {
+        deviceType,
+        os,
+        location: locationString,
+        timestamp: new Date().toISOString()
+      }
+    };
+
+    // 7. Insert into Database
     const messageHash = crypto.randomUUID();
 
     const { error: insertError } = await supabaseAdmin
@@ -129,7 +162,8 @@ export async function POST(req: Request) {
         ai_sentiment_score: aiScore,
         is_flagged: isFlagged,
         flagged_reason: flaggedReason,
-        status: isFlagged ? 'flagged' : 'pending'
+        status: isFlagged ? 'flagged' : 'pending',
+        metadata
       });
 
     if (insertError) {
