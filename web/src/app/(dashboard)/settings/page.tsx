@@ -196,23 +196,26 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         
         {/* Left Column - Navigation/Tabs conceptually */}
-        <div className="space-y-2">
-          <div className="p-4 bg-surface-secondary rounded-[16px] font-bold text-textPrimary flex items-center gap-3">
-            <Shield className="h-5 w-5 text-primary" /> Security
-          </div>
-          <div className="p-4 hover:bg-surface-secondary/50 rounded-[16px] font-semibold text-textSecondary cursor-pointer flex items-center gap-3 transition-colors">
+        <div className="space-y-2 sticky top-24">
+          <button onClick={() => document.getElementById('security')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="w-full text-left p-4 hover:bg-surface-secondary/50 rounded-[16px] font-semibold text-textSecondary hover:text-textPrimary cursor-pointer flex items-center gap-3 transition-colors">
+            <Shield className="h-5 w-5" /> Security
+          </button>
+          <button onClick={() => document.getElementById('notifications')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="w-full text-left p-4 hover:bg-surface-secondary/50 rounded-[16px] font-semibold text-textSecondary hover:text-textPrimary cursor-pointer flex items-center gap-3 transition-colors">
             <Bell className="h-5 w-5" /> Notifications
-          </div>
-          <div className="p-4 hover:bg-surface-secondary/50 rounded-[16px] font-semibold text-textSecondary cursor-pointer flex items-center gap-3 transition-colors">
+          </button>
+          <button onClick={() => document.getElementById('appearance')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="w-full text-left p-4 hover:bg-surface-secondary/50 rounded-[16px] font-semibold text-textSecondary hover:text-textPrimary cursor-pointer flex items-center gap-3 transition-colors">
+            <Moon className="h-5 w-5" /> Appearance
+          </button>
+          <button onClick={() => document.getElementById('privacy')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="w-full text-left p-4 hover:bg-surface-secondary/50 rounded-[16px] font-semibold text-textSecondary hover:text-textPrimary cursor-pointer flex items-center gap-3 transition-colors">
             <Eye className="h-5 w-5" /> Privacy
-          </div>
+          </button>
         </div>
 
         {/* Right Column - Content */}
         <div className="md:col-span-2 space-y-8">
           
           {/* Security Card */}
-          <Card className="aqa-card">
+          <Card id="security" className="aqa-card scroll-mt-24">
             <CardHeader className="border-b border-border bg-background/30">
               <div className="flex items-center gap-3">
                 <Shield className="h-6 w-6 text-primary" />
@@ -296,7 +299,7 @@ export default function SettingsPage() {
           </Card>
 
           {/* Notifications Card */}
-          <Card className="aqa-card">
+          <Card id="notifications" className="aqa-card scroll-mt-24">
             <CardHeader className="border-b border-border bg-background/30">
               <div className="flex items-center gap-3">
                 <Bell className="h-6 w-6 text-primary" />
@@ -344,7 +347,7 @@ export default function SettingsPage() {
 
           {/* Appearance Card */}
           {mounted && (
-            <Card className="aqa-card">
+            <Card id="appearance" className="aqa-card scroll-mt-24">
               <CardHeader className="border-b border-border bg-background/30">
                 <div className="flex items-center gap-3">
                   <Moon className="h-6 w-6 text-primary" />
@@ -375,7 +378,7 @@ export default function SettingsPage() {
           )}
 
           {/* Privacy Card */}
-          <Card className="aqa-card">
+          <Card id="privacy" className="aqa-card scroll-mt-24">
             <CardHeader className="border-b border-border bg-background/30">
               <div className="flex items-center gap-3">
                 <Eye className="h-6 w-6 text-primary" />

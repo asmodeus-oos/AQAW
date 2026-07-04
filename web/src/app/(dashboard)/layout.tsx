@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Inbox, Settings, Search, Bell, LogOut, LifeBuoy, X, BarChart2 } from 'lucide-react';
+import { Inbox, Settings, Search, Bell, LogOut, LifeBuoy, X, BarChart2, Sun, Moon } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -16,10 +17,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [profile, setProfile] = useState<any>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleSearchClick = () => {
     if (pathname !== '/inbox') {
@@ -54,6 +62,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         .single();
       
       setProfile(data);
+
+      const { count } = await supabase
+        .from('questions')
+        .select('*', { count: 'exact', head: true })
+        .eq('receiver_id', user.id)
+        .eq('is_read', false);
+        
+      setUnreadCount(count || 0);
     };
 
     fetchProfile();
@@ -112,10 +128,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           >
             <Search className="h-5 w-5" />
           </button>
+          <button 
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="relative h-10 w-10 flex items-center justify-center rounded-[14px] text-textSecondary hover:text-textPrimary hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info active:scale-95"
+          >
+            {mounted && (theme === 'dark' ? <Moon className="h-5 w-5 text-accent" /> : <Sun className="h-5 w-5 text-warning" />)}
+          </button>
           
           <button className="relative h-10 w-10 flex items-center justify-center rounded-[14px] text-textSecondary hover:text-textPrimary hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-info active:scale-95">
             <Bell className="h-5 w-5" />
-            <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-info rounded-full ring-2 ring-white" />
+            {unreadCount > 0 && (
+              <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-danger rounded-full ring-2 ring-background" />
+            )}
           </button>
 
           {/* Profile Dropdown Trigger */}

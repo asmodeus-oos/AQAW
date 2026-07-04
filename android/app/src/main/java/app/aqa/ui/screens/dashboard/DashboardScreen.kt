@@ -91,6 +91,7 @@ fun DashboardScreen(
             modifier = Modifier.padding(paddingValues)
         ) {
             composable(BottomNavItem.Home.route) {
+                val context = androidx.compose.ui.platform.LocalContext.current
                 Column(
                     modifier = Modifier.fillMaxSize().padding(AQATokens.Spacing.s6),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -123,7 +124,15 @@ fun DashboardScreen(
                     
                     AQAButton(
                         text = "Share Link",
-                        onClick = { /* Share intent */ }
+                        onClick = {
+                            val sendIntent = android.content.Intent().apply {
+                                action = android.content.Intent.ACTION_SEND
+                                putExtra(android.content.Intent.EXTRA_TEXT, "Ask me anything on AQA! https://aqa.app/ask/you")
+                                type = "text/plain"
+                            }
+                            val shareIntent = android.content.Intent.createChooser(sendIntent, null)
+                            context.startActivity(shareIntent)
+                        }
                     )
                 }
             }

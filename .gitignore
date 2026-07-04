@@ -47,3 +47,5 @@ yarn-error.log*
 .idea/
 *.swp
 *.swo
+android/jdk17/
+android/jdk17.tar.gz

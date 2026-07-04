@@ -26,6 +26,22 @@ interface SupabaseApi {
         @Header("apikey") apiKey: String,
         @Body request: AuthRequest
     ): AuthResponse
+
+    @GET("rest/v1/profiles")
+    suspend fun getProfile(
+        @Header("apikey") apiKey: String,
+        @Header("Authorization") token: String,
+        @Query("id") id: String,
+        @Query("select") select: String = "*"
+    ): List<ProfileDto>
+
+    @POST("rest/v1/profiles")
+    suspend fun updateProfile(
+        @Header("apikey") apiKey: String,
+        @Header("Authorization") token: String,
+        @Query("id") id: String,
+        @Body request: ProfileUpdateDto
+    )
 }
 
 @Serializable
@@ -53,9 +69,28 @@ data class SupabaseUser(
 data class QuestionDto(
     val id: String,
     val receiver_id: String,
+    val sender_id: String? = null,
     val message: String,
-    val is_read: Boolean,
+    val message_hash: String? = null,
     val status: String,
     val category: String? = null,
+    val is_read: Boolean,
     val created_at: String
+)
+
+@Serializable
+data class ProfileDto(
+    val id: String,
+    val username: String,
+    val display_name: String? = null,
+    val bio: String? = null,
+    val avatar_url: String? = null,
+    val theme_preferences: kotlinx.serialization.json.JsonObject? = null
+)
+
+@Serializable
+data class ProfileUpdateDto(
+    val display_name: String? = null,
+    val bio: String? = null,
+    val avatar_url: String? = null
 )

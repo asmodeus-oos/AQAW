@@ -60,7 +60,7 @@ fun AQAButton(
         if (isLoading) {
             androidx.compose.material3.CircularProgressIndicator(
                 color = contentColor,
-                modifier = Modifier.androidx.compose.foundation.layout.size(24.dp),
+                modifier = Modifier.size(24.dp),
                 strokeWidth = 2.5.dp
             )
         } else {
