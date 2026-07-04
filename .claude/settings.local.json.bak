@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(brew tap *)",
+      "Bash(brew install *)",
+      "Bash(brew trust *)",
+      "Bash(lean-ctx *)"
+    ]
+  }
+}

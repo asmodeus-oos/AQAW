@@ -13,8 +13,8 @@ export const GRADIENTS = [
   { name: 'Cyberpunk', style: 'linear-gradient(135deg, #7c3aed, #d946ef, #06b6d4)', text: 'text-white' },
   { name: 'Mint Breeze', style: 'linear-gradient(135deg, #34d399, #14b8a6, #0891b2)', text: 'text-white' },
   { name: 'Minimal Ink', style: 'linear-gradient(135deg, #0f172a, #1e293b, #000000)', text: 'text-white' },
-  { name: 'Sweet Candy', style: 'linear-gradient(135deg, #fbcfe8, #e9d5ff, #c7d2fe)', text: 'text-slate-900' },
-  { name: 'Glass Ice', style: 'linear-gradient(135deg, #ffffff, #f8fafc, #f1f5f9)', text: 'text-slate-900', border: 'border border-slate-200' }
+  { name: 'Sweet Candy', style: 'linear-gradient(135deg, #fbcfe8, #e9d5ff, #c7d2fe)', text: 'text-textPrimary' },
+  { name: 'Glass Ice', style: 'linear-gradient(135deg, #ffffff, #f8fafc, #f1f5f9)', text: 'text-textPrimary', border: 'border border-border' }
 ];
 
 // Helper functions for dynamic text sizing
@@ -105,18 +105,18 @@ export default function ShareModal({
         onClick={(e) => e.stopPropagation()}
       >
         <button 
-          className="absolute top-5 right-5 h-9 w-9 rounded-full bg-slate-50 hover:bg-slate-100 hidden md:flex items-center justify-center transition-colors z-20 shadow-sm border border-slate-100"
+          className="absolute top-5 right-5 h-9 w-9 rounded-full bg-surface-secondary hover:bg-slate-100 hidden md:flex items-center justify-center transition-colors z-20 shadow-sm border border-border"
           onClick={onClose}
         >
-          <span className="text-[#6B7280]">X</span>
+          <span className="text-textSecondary">X</span>
         </button>
 
-        <div className="md:w-[45%] bg-[#F8FAFC] flex flex-col items-center justify-center p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 shrink-0 min-h-[380px] md:min-h-0 relative select-none">
+        <div className="md:w-[45%] bg-[#F8FAFC] flex flex-col items-center justify-center p-6 md:p-8 border-b md:border-b-0 md:border-r border-border shrink-0 min-h-[380px] md:min-h-0 relative select-none">
           <button 
-            className="absolute top-5 right-5 h-9 w-9 rounded-full bg-white hover:bg-slate-100 md:hidden flex items-center justify-center transition-colors z-20 shadow-sm border border-slate-100"
+            className="absolute top-5 right-5 h-9 w-9 rounded-full bg-surface hover:bg-slate-100 md:hidden flex items-center justify-center transition-colors z-20 shadow-sm border border-border"
             onClick={onClose}
           >
-            <span className="text-[#6B7280]">X</span>
+            <span className="text-textSecondary">X</span>
           </button>
           <span className="text-[10px] font-black uppercase tracking-widest text-[#94A3B8] mb-4">Live Card Preview</span>
           
@@ -139,14 +139,14 @@ export default function ShareModal({
                   }}
                 >
                   <div className="flex justify-center z-10">
-                    <div className="bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                    <div className="bg-surface/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
                       <ShieldCheck className="h-3.5 w-3.5 text-white" />
                       <span className="text-[8px] font-black text-white uppercase tracking-widest">Anonymous Message</span>
                     </div>
                   </div>
                   <div className="flex flex-col gap-2.5 my-auto z-10 w-full">
-                    <div className={cn("bg-white rounded-[24px] shadow-lg flex flex-col w-full border border-black/[0.03] relative transition-all duration-300", storyMsgStyle.padding)}>
-                      <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-1 break-words", storyMsgStyle.fontSize)}>
+                    <div className={cn("bg-surface rounded-[24px] shadow-lg flex flex-col w-full border border-black/[0.03] relative transition-all duration-300", storyMsgStyle.padding)}>
+                      <p className={cn("font-black leading-relaxed text-textPrimary text-center select-all py-1 break-words", storyMsgStyle.fontSize)}>
                         {activeShareQuestion?.isProfileShare 
                           ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                           : activeShareQuestion?.message}
@@ -160,7 +160,7 @@ export default function ShareModal({
                       </div>
                     )}
                   </div>
-                  <div className="bg-white/15 backdrop-blur-md border border-white/20 p-2.5 rounded-2xl flex items-center gap-2 z-10 w-full shadow-inner">
+                  <div className="bg-surface/15 backdrop-blur-md border border-white/20 p-2.5 rounded-2xl flex items-center gap-2 z-10 w-full shadow-inner">
                     <Avatar className="h-8 w-8 border-2 border-white shrink-0 shadow-sm">
                       <AvatarImage src={profile?.avatar_url} className="object-cover" />
                       <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[9px] font-black flex items-center justify-center">
@@ -195,7 +195,7 @@ export default function ShareModal({
                   }}
                 >
                   <div className="flex items-center justify-between z-10 w-full">
-                    <div className="flex items-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/20 px-3 py-2 rounded-full shadow-sm">
+                    <div className="flex items-center gap-2.5 bg-surface/15 backdrop-blur-md border border-white/20 px-3 py-2 rounded-full shadow-sm">
                       <Avatar className="h-6 w-6 border border-white shrink-0 shadow-sm">
                         <AvatarImage src={profile?.avatar_url} className="object-cover" />
                         <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[8px] font-black flex items-center justify-center">
@@ -206,14 +206,14 @@ export default function ShareModal({
                         <p className="text-[10px] font-black truncate max-w-[120px]">{profile?.display_name || profile?.username}</p>
                       </div>
                     </div>
-                    <div className="bg-white/15 backdrop-blur-md border border-white/25 px-3 py-2 rounded-full flex items-center gap-1 shadow-sm text-white">
+                    <div className="bg-surface/15 backdrop-blur-md border border-white/25 px-3 py-2 rounded-full flex items-center gap-1 shadow-sm text-white">
                       <Sparkles className="h-3.5 w-3.5" />
                       <span className="text-[9.5px] font-black uppercase tracking-wider">AQA</span>
                     </div>
                   </div>
                   <div className="flex flex-col gap-2.5 my-auto z-10 w-full items-center">
-                    <div className={cn("bg-white rounded-xl shadow-md flex flex-col w-[94%] border border-black/[0.02] relative transition-all duration-300", postMsgStyle.padding)}>
-                      <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-0.5 break-words", postMsgStyle.fontSize)}>
+                    <div className={cn("bg-surface rounded-xl shadow-md flex flex-col w-[94%] border border-black/[0.02] relative transition-all duration-300", postMsgStyle.padding)}>
+                      <p className={cn("font-black leading-relaxed text-textPrimary text-center select-all py-0.5 break-words", postMsgStyle.fontSize)}>
                         {activeShareQuestion?.isProfileShare 
                           ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                           : activeShareQuestion?.message}
@@ -239,20 +239,20 @@ export default function ShareModal({
 
         <div className="md:w-[55%] flex flex-col justify-between overflow-y-auto p-6 md:p-8 space-y-6 max-h-none md:max-h-[85vh]">
           <div className="pr-0 md:pr-10">
-            <h3 className="text-2xl font-black text-[#111827] tracking-tight">
+            <h3 className="text-2xl font-black text-textPrimary tracking-tight">
               {activeShareQuestion.isProfileShare ? 'Share Ask Link' : 'Share Message'}
             </h3>
-            <p className="text-sm font-semibold text-[#6B7280] mt-1">Design a premium card to post on socials</p>
+            <p className="text-sm font-semibold text-textSecondary mt-1">Design a premium card to post on socials</p>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Select Layout Format</label>
+            <label className="text-xs font-black uppercase tracking-wider text-textSecondary">Select Layout Format</label>
             <div className="flex gap-2 p-1 bg-[#F4F6FA] rounded-2xl">
               <button
                 onClick={() => setShareFormat('story')}
                 className={cn(
                   "flex-1 py-2.5 text-center text-xs font-black rounded-xl transition-all duration-300",
-                  shareFormat === 'story' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                  shareFormat === 'story' ? "bg-surface text-textPrimary shadow-sm" : "text-textSecondary hover:text-textPrimary"
                 )}
               >
                 Insta Story (9:16)
@@ -261,7 +261,7 @@ export default function ShareModal({
                 onClick={() => setShareFormat('post')}
                 className={cn(
                   "flex-1 py-2.5 text-center text-xs font-black rounded-xl transition-all duration-300",
-                  shareFormat === 'post' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                  shareFormat === 'post' ? "bg-surface text-textPrimary shadow-sm" : "text-textSecondary hover:text-textPrimary"
                 )}
               >
                 Square Post (1:1)
@@ -272,7 +272,7 @@ export default function ShareModal({
           {!activeShareQuestion.isProfileShare && (
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Write a Reply (Optional)</label>
+                <label className="text-xs font-black uppercase tracking-wider text-textSecondary">Write a Reply (Optional)</label>
                 <span className="text-[10px] font-bold text-[#94A3B8]">{replyText.length}/120</span>
               </div>
               <textarea
@@ -281,20 +281,20 @@ export default function ShareModal({
                 placeholder="Write your response to embed inside the card image..."
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                className="w-full rounded-2xl border border-slate-100 p-3.5 text-sm font-semibold text-[#111827] placeholder:text-[#6B7280] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none shadow-sm transition-all focus:bg-white bg-slate-50/50"
+                className="w-full rounded-2xl border border-border p-3.5 text-sm font-semibold text-textPrimary placeholder:text-textSecondary focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none shadow-sm transition-all focus:bg-surface bg-surface-secondary/50"
               />
             </div>
           )}
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Background Style</label>
+              <label className="text-xs font-black uppercase tracking-wider text-textSecondary">Background Style</label>
               <div className="flex gap-1 bg-[#F4F6FA] p-0.5 rounded-lg">
                 <button
                   onClick={() => setIsCustomGradient(false)}
                   className={cn(
                     "px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-wider transition-all",
-                    !isCustomGradient ? "bg-[#111827] text-white shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                    !isCustomGradient ? "bg-[#111827] text-white shadow-sm" : "text-textSecondary hover:text-textPrimary"
                   )}
                 >
                   Presets
@@ -303,7 +303,7 @@ export default function ShareModal({
                   onClick={() => setIsCustomGradient(true)}
                   className={cn(
                     "px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-wider transition-all",
-                    isCustomGradient ? "bg-[#111827] text-white shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                    isCustomGradient ? "bg-[#111827] text-white shadow-sm" : "text-textSecondary hover:text-textPrimary"
                   )}
                 >
                   Custom
@@ -327,7 +327,7 @@ export default function ShareModal({
                 ))}
               </div>
             ) : (
-              <div className="flex items-center gap-6 p-4 bg-slate-50 border border-slate-100 rounded-2xl transition-all duration-300">
+              <div className="flex items-center gap-6 p-4 bg-surface-secondary border border-border rounded-2xl transition-all duration-300">
                 <div className="flex items-center gap-4">
                   <div className="flex flex-col items-center gap-1.5">
                     <span className="text-[9px] font-black uppercase text-[#94A3B8]">Start</span>
@@ -349,7 +349,7 @@ export default function ShareModal({
           </div>
 
           <div className="space-y-3">
-            <label className="text-xs font-black uppercase tracking-wider text-[#6B7280] block">Share Image Directly To</label>
+            <label className="text-xs font-black uppercase tracking-wider text-textSecondary block">Share Image Directly To</label>
             <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-4 gap-3">
               {sharePlatforms.filter(p => p.name !== 'Copy Link').map((platform) => (
                 <button
@@ -376,7 +376,7 @@ export default function ShareModal({
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex flex-col gap-2.5">
+          <div className="pt-4 border-t border-border flex flex-col gap-2.5">
             <motion.button 
               whileHover={{ scale: 1.02, y: -1 }}
               whileTap={{ scale: 0.98 }}
@@ -394,7 +394,7 @@ export default function ShareModal({
               whileHover={{ scale: 1.01, backgroundColor: '#F1F5F9' }}
               whileTap={{ scale: 0.99 }}
               onClick={onClose} 
-              className="w-full h-11 rounded-2xl text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-slate-50 transition-colors flex items-center justify-center"
+              className="w-full h-11 rounded-2xl text-xs font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary transition-colors flex items-center justify-center"
             >
               Cancel
             </motion.button>

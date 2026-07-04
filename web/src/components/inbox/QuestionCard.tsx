@@ -111,7 +111,7 @@ export default function QuestionCard({
             <div className="flex items-center gap-2">
               <span className={cn(
                 "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider",
-                question.is_read ? "bg-slate-100 text-slate-500" : "bg-primary/10 text-primary"
+                question.is_read ? "bg-slate-100 text-textSecondary" : "bg-primary/10 text-primary"
               )}>
                 {question.is_read ? 'Read' : 'New'}
               </span>
@@ -129,16 +129,16 @@ export default function QuestionCard({
 
           <p className={cn(
             "text-base md:text-lg leading-relaxed break-words",
-            question.is_read ? "text-slate-600 font-medium" : "text-slate-900 font-bold"
+            question.is_read ? "text-textSecondary font-medium" : "text-textPrimary font-bold"
           )}>
             {question.message}
           </p>
 
           {/* Existing Reply Display */}
           {existingReply && !isEditingReply && (
-            <div className="mt-4 bg-slate-50 border border-slate-100 rounded-2xl p-4 relative group/reply">
+            <div className="mt-4 bg-surface-secondary border border-border rounded-2xl p-4 relative group/reply">
               <div className="flex justify-between items-start mb-1">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-500">Your Reply</span>
+                <span className="text-xs font-black uppercase tracking-wider text-textSecondary">Your Reply</span>
                 <div className="flex gap-1 opacity-0 group-hover/reply:opacity-100 transition-opacity">
                   <button onClick={startEditing} className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors">
                     <Edit2 className="h-3.5 w-3.5" />
@@ -167,13 +167,13 @@ export default function QuestionCard({
                     value={replyDraft}
                     onChange={(e) => setReplyDraft(e.target.value)}
                     placeholder="Write your reply..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 pr-24 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none transition-all"
+                    className="w-full bg-surface-secondary border border-border rounded-2xl p-4 pr-24 text-sm font-medium text-textPrimary placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none transition-all"
                     rows={3}
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-2">
                     <button
                       onClick={cancelEditing}
-                      className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-xl transition-colors"
+                      className="p-2 text-slate-400 hover:text-textSecondary hover:bg-slate-200 rounded-xl transition-colors"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -191,14 +191,14 @@ export default function QuestionCard({
           </AnimatePresence>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-2 mt-5 pt-4 border-t border-slate-100">
+          <div className="flex items-center gap-2 mt-5 pt-4 border-t border-border">
             <button
               onClick={(e) => { e.stopPropagation(); onToggleLike(question.id); }}
               className={cn(
                 "flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
                 isLiked 
                   ? "bg-pink-50 text-pink-600 hover:bg-pink-100" 
-                  : "bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                  : "bg-surface-secondary text-textSecondary hover:bg-slate-100 hover:text-slate-700"
               )}
             >
               <Heart className={cn("h-4 w-4 transition-transform", isLiked && "fill-current scale-110")} />
@@ -207,7 +207,7 @@ export default function QuestionCard({
 
             <button
               onClick={(e) => { e.stopPropagation(); onShare(question); }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-500 hover:bg-primary/10 hover:text-primary transition-all ml-auto"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-surface-secondary text-textSecondary hover:bg-primary/10 hover:text-primary transition-all ml-auto"
             >
               <Share2 className="h-4 w-4" />
               <span className="hidden sm:inline">Share</span>
@@ -216,7 +216,7 @@ export default function QuestionCard({
             {!existingReply && !isReplying && (
               <button
                 onClick={(e) => { e.stopPropagation(); setIsReplying(true); }}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-500 hover:bg-primary/10 hover:text-primary transition-all"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-surface-secondary text-textSecondary hover:bg-primary/10 hover:text-primary transition-all"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span className="hidden sm:inline">Reply</span>
@@ -226,7 +226,7 @@ export default function QuestionCard({
             {question.is_archived ? (
               <button
                 onClick={(e) => { e.stopPropagation(); onRestore(question.id); }}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600 transition-all"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-surface-secondary text-textSecondary hover:bg-emerald-50 hover:text-emerald-600 transition-all"
                 title="Restore from Archive"
               >
                 <ArchiveRestore className="h-4 w-4" />
@@ -234,7 +234,7 @@ export default function QuestionCard({
             ) : (
               <button
                 onClick={(e) => { e.stopPropagation(); onArchive(question.id); }}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-500 hover:bg-orange-50 hover:text-orange-600 transition-all"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-surface-secondary text-textSecondary hover:bg-orange-50 hover:text-orange-600 transition-all"
                 title="Archive"
               >
                 <Archive className="h-4 w-4" />
@@ -243,7 +243,7 @@ export default function QuestionCard({
 
             <button
               onClick={(e) => { e.stopPropagation(); onDelete(question.id); }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all group/btn"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-surface-secondary text-textSecondary hover:bg-red-50 hover:text-red-600 transition-all group/btn"
               title="Delete permanently"
             >
               <Trash2 className="h-4 w-4 group-hover/btn:hidden" />

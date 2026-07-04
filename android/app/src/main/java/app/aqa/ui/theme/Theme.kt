@@ -1,30 +1,44 @@
 package app.aqa.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF111827),
-    secondary = Color(0xFF6B7280),
-    tertiary = Color(0xFF3B82F6),
-    background = Color(0xFFF5F7FA),
-    surface = Color(0xFFFFFFFF),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF111827),
-    onSurface = Color(0xFF111827),
-    outline = Color(0xFFE5E7EB)
+    primary = AQATokens.Colors.Light.primary,
+    onPrimary = AQATokens.Colors.Light.primaryForeground,
+    secondary = AQATokens.Colors.Light.secondary,
+    background = AQATokens.Colors.Light.background,
+    surface = AQATokens.Colors.Light.surfacePrimary,
+    onBackground = AQATokens.Colors.Light.textPrimary,
+    onSurface = AQATokens.Colors.Light.textPrimary,
+    outline = AQATokens.Colors.Light.border,
+    error = AQATokens.Colors.Light.danger
+)
+
+private val DarkColorScheme = darkColorScheme(
+    primary = AQATokens.Colors.Dark.primary,
+    onPrimary = AQATokens.Colors.Dark.primaryForeground,
+    secondary = AQATokens.Colors.Dark.secondary,
+    background = AQATokens.Colors.Dark.background,
+    surface = AQATokens.Colors.Dark.surfacePrimary,
+    onBackground = AQATokens.Colors.Dark.textPrimary,
+    onSurface = AQATokens.Colors.Dark.textPrimary,
+    outline = AQATokens.Colors.Dark.border,
+    error = AQATokens.Colors.Dark.danger
 )
 
 @Composable
 fun AQATheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+
     MaterialTheme(
-        colorScheme = LightColorScheme,
+        colorScheme = colorScheme,
         typography = Typography,
         content = content
     )

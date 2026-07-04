@@ -106,8 +106,8 @@ const GRADIENTS = [
   { name: 'Cyberpunk', style: 'linear-gradient(135deg, #7c3aed, #d946ef, #06b6d4)', text: 'text-white' },
   { name: 'Mint Breeze', style: 'linear-gradient(135deg, #34d399, #14b8a6, #0891b2)', text: 'text-white' },
   { name: 'Minimal Ink', style: 'linear-gradient(135deg, #0f172a, #1e293b, #000000)', text: 'text-white' },
-  { name: 'Sweet Candy', style: 'linear-gradient(135deg, #fbcfe8, #e9d5ff, #c7d2fe)', text: 'text-slate-900' },
-  { name: 'Glass Ice', style: 'linear-gradient(135deg, #ffffff, #f8fafc, #f1f5f9)', text: 'text-slate-900', border: 'border border-slate-200' }
+  { name: 'Sweet Candy', style: 'linear-gradient(135deg, #fbcfe8, #e9d5ff, #c7d2fe)', text: 'text-textPrimary' },
+  { name: 'Glass Ice', style: 'linear-gradient(135deg, #ffffff, #f8fafc, #f1f5f9)', text: 'text-textPrimary', border: 'border border-border' }
 ];
 
 // Helper functions for dynamic text sizing and padding scaling to prevent text overflow
@@ -676,7 +676,7 @@ export default function InboxPage() {
         {/* Grid Skeleton */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
-            <div key={i} className="bg-white border border-slate-100 rounded-[28px] p-6 flex flex-col gap-6 animate-pulse">
+            <div key={i} className="bg-surface border border-border rounded-[28px] p-6 flex flex-col gap-6 animate-pulse">
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2.5">
                   <div className="h-9 w-9 bg-slate-200 rounded-full" />
@@ -692,7 +692,7 @@ export default function InboxPage() {
                 <div className="h-4 w-5/6 bg-slate-200 rounded" />
                 <div className="h-4 w-4/6 bg-slate-200 rounded" />
               </div>
-              <div className="pt-4 border-t border-slate-100 flex justify-between items-center">
+              <div className="pt-4 border-t border-border flex justify-between items-center">
                 <div className="flex gap-2">
                   <div className="h-8 w-8 bg-slate-200 rounded-full" />
                   <div className="h-8 w-8 bg-slate-200 rounded-full" />
@@ -753,14 +753,14 @@ export default function InboxPage() {
           
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#111827]">
+              <h1 className="text-4xl md:text-5xl font-black tracking-tight text-textPrimary">
                 {profile?.display_name || profile?.username}
               </h1>
               <span className="px-3 py-1 bg-primary/10 text-primary text-[12px] font-extrabold rounded-full uppercase tracking-wider">
                 Creator
               </span>
             </div>
-            <p className="text-xl text-[#6B7280] font-semibold mt-1">
+            <p className="text-xl text-textSecondary font-semibold mt-1">
               @{profile?.username}
             </p>
           </div>
@@ -768,15 +768,15 @@ export default function InboxPage() {
 
         {/* Dynamic Glassmorphic Stats Grid with elevated shadows */}
         <div className="grid grid-cols-3 gap-4 xl:w-auto w-full">
-          <div className="bg-white/70 backdrop-blur-md border border-slate-100 p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-lg hover:bg-white">
-            <div className="flex items-center justify-center xl:justify-start gap-1.5 text-[#6B7280]">
+          <div className="bg-surface/70 backdrop-blur-md border border-border p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-lg hover:bg-surface">
+            <div className="flex items-center justify-center xl:justify-start gap-1.5 text-textSecondary">
               <MessageSquare className="h-4 w-4" />
               <span className="text-[12px] font-bold uppercase tracking-wider">Messages</span>
             </div>
-            <span className="text-3xl font-black text-[#111827] mt-1">{questions.length}</span>
+            <span className="text-3xl font-black text-textPrimary mt-1">{questions.length}</span>
           </div>
           
-          <div className="bg-white/70 backdrop-blur-md border border-slate-100 p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left relative overflow-hidden transition-all hover:shadow-lg hover:bg-white">
+          <div className="bg-surface/70 backdrop-blur-md border border-border p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left relative overflow-hidden transition-all hover:shadow-lg hover:bg-surface">
             {unreadCount > 0 && (
               <span className="absolute top-3 right-3 h-2.5 w-2.5 bg-primary rounded-full animate-pulse" />
             )}
@@ -787,7 +787,7 @@ export default function InboxPage() {
             <span className="text-3xl font-black text-primary mt-1">{unreadCount}</span>
           </div>
           
-          <div className="bg-white/70 backdrop-blur-md border border-slate-100 p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-lg hover:bg-white">
+          <div className="bg-surface/70 backdrop-blur-md border border-border p-5 rounded-[24px] shadow-md flex flex-col justify-center min-w-[120px] text-center xl:text-left transition-all hover:shadow-lg hover:bg-surface">
             <div className="flex items-center justify-center xl:justify-start gap-1.5 text-[#7C3AED]">
               <Star className="h-4 w-4 text-[#7C3AED] fill-[#7C3AED]/10" />
               <span className="text-[12px] font-bold uppercase tracking-wider">Starred</span>
@@ -800,25 +800,25 @@ export default function InboxPage() {
       </div>
 
       {/* 2. Personal Link Card & Quick Share Section with elevated shadows */}
-      <div className="bg-white/60 backdrop-blur-lg border border-slate-100 rounded-[32px] p-8 md:p-10 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.06)] mb-12 relative overflow-hidden">
+      <div className="bg-surface/60 backdrop-blur-lg border border-border rounded-[32px] p-8 md:p-10 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.06)] mb-12 relative overflow-hidden">
         <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-gradient-to-tr from-primary/10 to-[#7C3AED]/15 rounded-full blur-3xl -z-10" />
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left: Copy Link Container */}
           <div className="lg:col-span-6 space-y-6">
             <div>
-              <h2 className="text-2xl font-black tracking-tight text-[#111827] mb-2">Personal Ask Link</h2>
-              <p className="text-[15px] font-medium text-[#6B7280]">Share this link with your audience to get anonymous messages.</p>
+              <h2 className="text-2xl font-black tracking-tight text-textPrimary mb-2">Personal Ask Link</h2>
+              <p className="text-[15px] font-medium text-textSecondary">Share this link with your audience to get anonymous messages.</p>
             </div>
 
             <div className="relative group">
               <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-[#7C3AED] rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-300" />
-              <div className="relative flex items-center justify-between bg-white border border-slate-100 rounded-2xl p-5 shadow-inner">
+              <div className="relative flex items-center justify-between bg-surface border border-border rounded-2xl p-5 shadow-inner">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="h-10 w-10 bg-[#F4F6FA] rounded-xl flex items-center justify-center text-primary shrink-0">
                     <ExternalLink className="h-5 w-5" />
                   </div>
-                  <span className="font-mono text-lg font-bold text-[#111827] truncate select-all">
+                  <span className="font-mono text-lg font-bold text-textPrimary truncate select-all">
                     {shareLink}
                   </span>
                 </div>
@@ -847,7 +847,7 @@ export default function InboxPage() {
 
           {/* Right: Quick Social Grid (Clean icon button row, no names, big logos, no crushing, elevated shadows) */}
           <div className="lg:col-span-6 space-y-4">
-            <h3 className="text-lg font-extrabold tracking-tight text-[#111827]">Quick Share Socials</h3>
+            <h3 className="text-lg font-extrabold tracking-tight text-textPrimary">Quick Share Socials</h3>
             <div className="flex flex-wrap gap-3.5 items-center justify-start w-full">
               {sharePlatforms.map((platform) => {
                 return (
@@ -859,7 +859,7 @@ export default function InboxPage() {
                     title={platform.name}
                   >
                     {/* Subtle hover overlay */}
-                    <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-300" />
+                    <div className="absolute inset-0 bg-transparent group-hover:bg-surface/10 transition-colors duration-300" />
                     
                     {/* Explicitly sized SVG icon (flex-shrink-0 to prevent vertical crushing) */}
                     <platform.icon className="w-7 h-7 sm:w-8 sm:h-8 flex-shrink-0 text-white transition-transform duration-300 group-hover:scale-110" />
@@ -889,7 +889,7 @@ export default function InboxPage() {
       {/* 3.1 Filter Controls & Search Popup Trigger with elevated shadows */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         {/* Filter Tabs */}
-        <div className="bg-white/60 backdrop-blur-md border border-slate-200/60 p-1.5 rounded-full flex gap-1 shadow-md self-start">
+        <div className="bg-surface/60 backdrop-blur-md border border-border/60 p-1.5 rounded-full flex gap-1 shadow-md self-start">
           {(['all', 'unread', 'liked', 'archived'] as const).map((tab) => {
             const isActive = filterTab === tab;
             return (
@@ -900,7 +900,7 @@ export default function InboxPage() {
                   "px-5 py-2 rounded-full text-xs font-extrabold capitalize transition-all duration-300 active:scale-95",
                   isActive 
                     ? "bg-[#111827] text-white shadow-sm" 
-                    : "text-[#6B7280] hover:text-[#111827] hover:bg-slate-50"
+                    : "text-textSecondary hover:text-textPrimary hover:bg-surface-secondary"
                 )}
               >
                 {tab === 'all' ? 'All Messages' : tab === 'unread' ? `Unread (${unreadCount})` : tab === 'liked' ? 'Starred' : 'Archived'}
@@ -914,7 +914,7 @@ export default function InboxPage() {
           <Button
             onClick={() => setSortOrder(prev => prev === 'newest' ? 'oldest' : 'newest')}
             variant="outline"
-            className="h-11 px-5 rounded-full border-slate-200 bg-white hover:bg-slate-50 text-[#6B7280] hover:text-[#111827] flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 font-bold text-xs"
+            className="h-11 px-5 rounded-full border-border bg-surface hover:bg-surface-secondary text-textSecondary hover:text-textPrimary flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 font-bold text-xs"
           >
             Sort: {sortOrder === 'newest' ? 'Newest First' : 'Oldest First'}
           </Button>
@@ -923,7 +923,7 @@ export default function InboxPage() {
           <Button
             onClick={() => setIsSearchModalOpen(true)}
             variant="outline"
-            className="h-11 px-5 rounded-full border-slate-200 bg-white hover:bg-slate-50 text-[#6B7280] hover:text-[#111827] flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 font-bold text-xs"
+            className="h-11 px-5 rounded-full border-border bg-surface hover:bg-surface-secondary text-textSecondary hover:text-textPrimary flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 font-bold text-xs"
           >
             <Search className="h-4 w-4" />
             Search
@@ -933,12 +933,12 @@ export default function InboxPage() {
 
       {/* 4. Received Messages Grid (Pure CSS Grid with items-start layout - no column stacking or empty margin bugs) */}
       {filteredQuestions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-white/60 backdrop-blur-md rounded-[32px] border border-slate-100 shadow-xl max-w-2xl mx-auto">
+        <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-surface/60 backdrop-blur-md rounded-[32px] border border-border shadow-xl max-w-2xl mx-auto">
           <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-[#7C3AED]/10 rounded-[32px] flex items-center justify-center mb-6 animate-bounce">
             <MessageSquare className="h-10 w-10 text-primary animate-pulse" />
           </div>
-          <h3 className="text-3xl font-black tracking-tight mb-3 text-[#111827]">Your feed is empty</h3>
-          <p className="text-[16px] font-semibold text-[#6B7280] max-w-sm leading-relaxed mb-8">
+          <h3 className="text-3xl font-black tracking-tight mb-3 text-textPrimary">Your feed is empty</h3>
+          <p className="text-[16px] font-semibold text-textSecondary max-w-sm leading-relaxed mb-8">
             No messages found. Share your personal link on Instagram, X, or Threads to get anonymous messages!
           </p>
           <Button 
@@ -967,10 +967,10 @@ export default function InboxPage() {
                   <Card 
                     onClick={() => markAsRead(q.id)}
                     className={cn(
-                      "relative border transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-white hover:-translate-y-1 hover:shadow-2xl",
+                      "relative border transition-all duration-300 rounded-[28px] p-6 sm:p-8 flex flex-col group overflow-visible cursor-pointer bg-surface hover:-translate-y-1 hover:shadow-2xl",
                       !q.is_read 
                         ? "border-primary/25 shadow-[0_12px_40px_-8px_rgba(79,70,229,0.2)] bg-gradient-to-b from-white to-[#F8F9FF]" 
-                        : "border-slate-200/60 shadow-[0_10px_30px_rgba(0,0,0,0.04)] bg-white hover:border-slate-300"
+                        : "border-border/60 shadow-[0_10px_30px_rgba(0,0,0,0.04)] bg-surface hover:border-slate-300"
                     )}
                   >
                     {/* Glowing Accent for Unread Notes */}
@@ -983,20 +983,20 @@ export default function InboxPage() {
                       <div className="flex items-center gap-2.5">
                         <div className={cn(
                           "h-9 w-9 rounded-full flex items-center justify-center shrink-0 shadow-inner",
-                          !q.is_read ? "bg-primary/10 text-primary" : "bg-slate-100 text-[#6B7280]"
+                          !q.is_read ? "bg-primary/10 text-primary" : "bg-slate-100 text-textSecondary"
                         )}>
                           <ShieldCheck className="h-4.5 w-4.5" />
                         </div>
                         <div>
-                          <span className="text-sm font-extrabold text-[#111827] block leading-none mb-0.5">Message</span>
-                          <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">Anonymous</span>
+                          <span className="text-sm font-extrabold text-textPrimary block leading-none mb-0.5">Message</span>
+                          <span className="text-[11px] font-bold text-textSecondary uppercase tracking-wider">Anonymous</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         {!q.is_read && (
                           <span className="h-2 w-2 bg-primary rounded-full animate-ping shadow-[0_0_8px_rgba(79,70,229,0.6)]" />
                         )}
-                        <span className="text-[12px] font-bold text-[#6B7280]">
+                        <span className="text-[12px] font-bold text-textSecondary">
                           {formatDistanceToNow(new Date(q.created_at), { addSuffix: true })}
                         </span>
                       </div>
@@ -1004,15 +1004,15 @@ export default function InboxPage() {
 
                     {/* Content (Fully Visible, sized dynamically by its text) */}
                     <div className="flex-1 mb-4">
-                      <p className="text-[17px] leading-[1.7] text-[#111827] font-medium whitespace-pre-wrap break-words selection:bg-primary/20">
+                      <p className="text-[17px] leading-[1.7] text-textPrimary font-medium whitespace-pre-wrap break-words selection:bg-primary/20">
                         {q.message}
                       </p>
                     </div>
 
                     {q.replies && q.replies.length > 0 && (
-                      <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-6 relative">
+                      <div className="bg-surface-secondary border border-border rounded-2xl p-4 mb-6 relative">
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-xs font-black uppercase tracking-wider text-slate-500">Your Reply</span>
+                          <span className="text-xs font-black uppercase tracking-wider text-textSecondary">Your Reply</span>
                           {q.replies[0].visibility === 'public' 
                             ? <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md uppercase">Public</span>
                             : <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md uppercase">Private</span>
@@ -1029,7 +1029,7 @@ export default function InboxPage() {
                           whileHover={{ scale: 1.08, y: -2 }}
                           whileTap={{ scale: 0.95 }}
                           onClick={(e) => { e.stopPropagation(); deleteMessage(q.id); }}
-                          className="w-11 h-11 rounded-[16px] bg-slate-50 border border-slate-100 flex items-center justify-center text-[#6B7280] hover:text-red-500 hover:bg-red-50 hover:border-red-100 transition-all duration-300 shadow-sm hover:shadow-md"
+                          className="w-11 h-11 rounded-[16px] bg-surface-secondary border border-border flex items-center justify-center text-textSecondary hover:text-red-500 hover:bg-red-50 hover:border-red-100 transition-all duration-300 shadow-sm hover:shadow-md"
                           title="Delete Message"
                         >
                           <Trash2 className="h-5 w-5" />
@@ -1043,7 +1043,7 @@ export default function InboxPage() {
                             "w-11 h-11 rounded-[16px] border flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-md",
                             q.status === 'archived'
                               ? "bg-emerald-50 text-emerald-500 border-emerald-100 hover:bg-emerald-100" 
-                              : "bg-slate-50 text-[#6B7280] border-slate-100 hover:bg-orange-50 hover:text-orange-500 hover:border-orange-100"
+                              : "bg-surface-secondary text-textSecondary border-border hover:bg-orange-50 hover:text-orange-500 hover:border-orange-100"
                           )}
                           title={q.status === 'archived' ? "Restore Message" : "Archive Message"}
                         >
@@ -1058,7 +1058,7 @@ export default function InboxPage() {
                             "w-11 h-11 rounded-[16px] border flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-md",
                             isLiked 
                               ? "bg-rose-50 text-rose-500 border-rose-100" 
-                              : "bg-slate-50 text-[#6B7280] border-slate-100 hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100"
+                              : "bg-surface-secondary text-textSecondary border-border hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100"
                           )}
                           title="Favorite Message"
                         >
@@ -1097,25 +1097,25 @@ export default function InboxPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-              className="relative bg-white rounded-[32px] shadow-2xl border border-slate-100 w-full max-w-[900px] overflow-hidden my-auto flex flex-col md:flex-row md:max-h-[85vh] h-auto"
+              className="relative bg-surface rounded-[32px] shadow-2xl border border-border w-full max-w-[900px] overflow-hidden my-auto flex flex-col md:flex-row md:max-h-[85vh] h-auto"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Close Button on Desktop */}
               <button 
-                className="absolute top-5 right-5 h-9 w-9 rounded-full bg-slate-50 hover:bg-slate-100 hidden md:flex items-center justify-center transition-colors z-20 shadow-sm border border-slate-100"
+                className="absolute top-5 right-5 h-9 w-9 rounded-full bg-surface-secondary hover:bg-slate-100 hidden md:flex items-center justify-center transition-colors z-20 shadow-sm border border-border"
                 onClick={() => setIsShareModalOpen(false)}
               >
-                <CloseIcon className="h-4.5 w-4.5 text-[#6B7280]" />
+                <CloseIcon className="h-4.5 w-4.5 text-textSecondary" />
               </button>
 
               {/* LEFT PANE: Preview (Left) */}
-              <div className="md:w-[45%] bg-[#F8FAFC] flex flex-col items-center justify-center p-6 md:p-8 border-b md:border-b-0 md:border-r border-slate-100 shrink-0 min-h-[380px] md:min-h-0 relative select-none">
+              <div className="md:w-[45%] bg-[#F8FAFC] flex flex-col items-center justify-center p-6 md:p-8 border-b md:border-b-0 md:border-r border-border shrink-0 min-h-[380px] md:min-h-0 relative select-none">
                 {/* Close Button on Mobile */}
                 <button 
-                  className="absolute top-5 right-5 h-9 w-9 rounded-full bg-white hover:bg-slate-100 md:hidden flex items-center justify-center transition-colors z-20 shadow-sm border border-slate-100"
+                  className="absolute top-5 right-5 h-9 w-9 rounded-full bg-surface hover:bg-slate-100 md:hidden flex items-center justify-center transition-colors z-20 shadow-sm border border-border"
                   onClick={() => setIsShareModalOpen(false)}
                 >
-                  <CloseIcon className="h-4.5 w-4.5 text-[#6B7280]" />
+                  <CloseIcon className="h-4.5 w-4.5 text-textSecondary" />
                 </button>
 
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#94A3B8] mb-4">Live Card Preview</span>
@@ -1140,12 +1140,12 @@ export default function InboxPage() {
                         }}
                       >
                         {/* Decorative background shapes */}
-                        <div className="absolute -top-10 -left-10 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
+                        <div className="absolute -top-10 -left-10 w-28 h-28 bg-surface/10 rounded-full blur-xl pointer-events-none" />
                         <div className="absolute -bottom-10 -right-10 w-28 h-28 bg-black/10 rounded-full blur-xl pointer-events-none" />
 
                         {/* Top capsule tag */}
                         <div className="flex justify-center z-10">
-                          <div className="bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                          <div className="bg-surface/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
                             <ShieldCheck className="h-3.5 w-3.5 text-white" />
                             <span className="text-[8px] font-black text-white uppercase tracking-widest">Anonymous Message</span>
                           </div>
@@ -1153,8 +1153,8 @@ export default function InboxPage() {
 
                         {/* Messages Container (Fully visible without overflowing) */}
                         <div className="flex flex-col gap-2.5 my-auto z-10 w-full">
-                          <div className={cn("bg-white rounded-[24px] shadow-lg flex flex-col w-full border border-black/[0.03] relative transition-all duration-300", storyMsgStyle.padding)}>
-                            <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-1 break-words", storyMsgStyle.fontSize)}>
+                          <div className={cn("bg-surface rounded-[24px] shadow-lg flex flex-col w-full border border-black/[0.03] relative transition-all duration-300", storyMsgStyle.padding)}>
+                            <p className={cn("font-black leading-relaxed text-textPrimary text-center select-all py-1 break-words", storyMsgStyle.fontSize)}>
                               {activeShareQuestion?.isProfileShare 
                                 ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                                 : activeShareQuestion?.message}
@@ -1171,7 +1171,7 @@ export default function InboxPage() {
                         </div>
 
                         {/* Footer Details (QR Code Removed) */}
-                        <div className="bg-white/15 backdrop-blur-md border border-white/20 p-2.5 rounded-2xl flex items-center gap-2 z-10 w-full shadow-inner">
+                        <div className="bg-surface/15 backdrop-blur-md border border-white/20 p-2.5 rounded-2xl flex items-center gap-2 z-10 w-full shadow-inner">
                           <Avatar className="h-8 w-8 border-2 border-white shrink-0 shadow-sm">
                             <AvatarImage src={profile?.avatar_url} className="object-cover" />
                             <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[9px] font-black flex items-center justify-center">
@@ -1210,7 +1210,7 @@ export default function InboxPage() {
                         
                         {/* Header */}
                         <div className="flex items-center justify-between z-10 w-full">
-                          <div className="flex items-center gap-2.5 bg-white/15 backdrop-blur-md border border-white/20 px-3 py-2 rounded-full shadow-sm">
+                          <div className="flex items-center gap-2.5 bg-surface/15 backdrop-blur-md border border-white/20 px-3 py-2 rounded-full shadow-sm">
                             <Avatar className="h-6 w-6 border border-white shrink-0 shadow-sm">
                               <AvatarImage src={profile?.avatar_url} className="object-cover" />
                               <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-[8px] font-black flex items-center justify-center">
@@ -1222,7 +1222,7 @@ export default function InboxPage() {
                             </div>
                           </div>
 
-                          <div className="bg-white/15 backdrop-blur-md border border-white/25 px-3 py-2 rounded-full flex items-center gap-1 shadow-sm text-white">
+                          <div className="bg-surface/15 backdrop-blur-md border border-white/25 px-3 py-2 rounded-full flex items-center gap-1 shadow-sm text-white">
                             <Sparkles className="h-3.5 w-3.5" />
                             <span className="text-[9.5px] font-black uppercase tracking-wider">AQA</span>
                           </div>
@@ -1230,8 +1230,8 @@ export default function InboxPage() {
 
                         {/* Content */}
                         <div className="flex flex-col gap-2.5 my-auto z-10 w-full items-center">
-                          <div className={cn("bg-white rounded-xl shadow-md flex flex-col w-[94%] border border-black/[0.02] relative transition-all duration-300", postMsgStyle.padding)}>
-                            <p className={cn("font-black leading-relaxed text-[#111827] text-center select-all py-0.5 break-words", postMsgStyle.fontSize)}>
+                          <div className={cn("bg-surface rounded-xl shadow-md flex flex-col w-[94%] border border-black/[0.02] relative transition-all duration-300", postMsgStyle.padding)}>
+                            <p className={cn("font-black leading-relaxed text-textPrimary text-center select-all py-0.5 break-words", postMsgStyle.fontSize)}>
                               {activeShareQuestion?.isProfileShare 
                                 ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                                 : activeShareQuestion?.message}
@@ -1263,21 +1263,21 @@ export default function InboxPage() {
                 
                 {/* Header */}
                 <div className="pr-0 md:pr-10">
-                  <h3 className="text-2xl font-black text-[#111827] tracking-tight">
+                  <h3 className="text-2xl font-black text-textPrimary tracking-tight">
                     {activeShareQuestion.isProfileShare ? 'Share Ask Link' : 'Share Message'}
                   </h3>
-                  <p className="text-sm font-semibold text-[#6B7280] mt-1">Design a premium card to post on socials</p>
+                  <p className="text-sm font-semibold text-textSecondary mt-1">Design a premium card to post on socials</p>
                 </div>
 
                 {/* Format Toggle */}
                 <div className="space-y-2">
-                  <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Select Layout Format</label>
+                  <label className="text-xs font-black uppercase tracking-wider text-textSecondary">Select Layout Format</label>
                   <div className="flex gap-2 p-1 bg-[#F4F6FA] rounded-2xl">
                     <button
                       onClick={() => setShareFormat('story')}
                       className={cn(
                         "flex-1 py-2.5 text-center text-xs font-black rounded-xl transition-all duration-300",
-                        shareFormat === 'story' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                        shareFormat === 'story' ? "bg-surface text-textPrimary shadow-sm" : "text-textSecondary hover:text-textPrimary"
                       )}
                     >
                       Insta Story (9:16)
@@ -1286,7 +1286,7 @@ export default function InboxPage() {
                       onClick={() => setShareFormat('post')}
                       className={cn(
                         "flex-1 py-2.5 text-center text-xs font-black rounded-xl transition-all duration-300",
-                        shareFormat === 'post' ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                        shareFormat === 'post' ? "bg-surface text-textPrimary shadow-sm" : "text-textSecondary hover:text-textPrimary"
                       )}
                     >
                       Square Post (1:1)
@@ -1298,7 +1298,7 @@ export default function InboxPage() {
                 {!activeShareQuestion.isProfileShare && (
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                      <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Write a Reply (Optional)</label>
+                      <label className="text-xs font-black uppercase tracking-wider text-textSecondary">Write a Reply (Optional)</label>
                       <span className="text-[10px] font-bold text-[#94A3B8]">{replyText.length}/120</span>
                     </div>
                     <textarea
@@ -1307,7 +1307,7 @@ export default function InboxPage() {
                       placeholder="Write your response to embed inside the card image..."
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
-                      className="w-full rounded-2xl border border-slate-100 p-3.5 text-sm font-semibold text-[#111827] placeholder:text-[#6B7280] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none shadow-sm transition-all focus:bg-white bg-slate-50/50"
+                      className="w-full rounded-2xl border border-border p-3.5 text-sm font-semibold text-textPrimary placeholder:text-textSecondary focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none shadow-sm transition-all focus:bg-surface bg-surface-secondary/50"
                     />
                     {replyText.trim() && (
                       <div className="flex gap-2 pt-1">
@@ -1317,7 +1317,7 @@ export default function InboxPage() {
                             "flex-1 py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all border flex items-center justify-center gap-1.5",
                             replyVisibility === 'public' 
                               ? "bg-emerald-50 text-emerald-600 border-emerald-200" 
-                              : "bg-white text-slate-400 border-slate-200 hover:bg-slate-50 hover:text-slate-600"
+                              : "bg-surface text-slate-400 border-border hover:bg-surface-secondary hover:text-textSecondary"
                           )}
                         >
                           🌍 Public
@@ -1328,7 +1328,7 @@ export default function InboxPage() {
                             "flex-1 py-2 px-3 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all border flex items-center justify-center gap-1.5",
                             replyVisibility === 'private' 
                               ? "bg-amber-50 text-amber-600 border-amber-200" 
-                              : "bg-white text-slate-400 border-slate-200 hover:bg-slate-50 hover:text-slate-600"
+                              : "bg-surface text-slate-400 border-border hover:bg-surface-secondary hover:text-textSecondary"
                           )}
                         >
                           🔒 Private
@@ -1341,13 +1341,13 @@ export default function InboxPage() {
                 {/* Background Styling Panel */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-black uppercase tracking-wider text-[#6B7280]">Background Style</label>
+                    <label className="text-xs font-black uppercase tracking-wider text-textSecondary">Background Style</label>
                     <div className="flex gap-1 bg-[#F4F6FA] p-0.5 rounded-lg">
                       <button
                         onClick={() => setIsCustomGradient(false)}
                         className={cn(
                           "px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-wider transition-all",
-                          !isCustomGradient ? "bg-[#111827] text-white shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                          !isCustomGradient ? "bg-[#111827] text-white shadow-sm" : "text-textSecondary hover:text-textPrimary"
                         )}
                       >
                         Presets
@@ -1356,7 +1356,7 @@ export default function InboxPage() {
                         onClick={() => setIsCustomGradient(true)}
                         className={cn(
                           "px-2.5 py-1 rounded-md text-[9px] font-black uppercase tracking-wider transition-all",
-                          isCustomGradient ? "bg-[#111827] text-white shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
+                          isCustomGradient ? "bg-[#111827] text-white shadow-sm" : "text-textSecondary hover:text-textPrimary"
                         )}
                       >
                         Custom
@@ -1385,7 +1385,7 @@ export default function InboxPage() {
                     </div>
                   ) : (
                     /* Custom Hex Color Pickers */
-                    <div className="flex items-center gap-6 p-4 bg-slate-50 border border-slate-100 rounded-2xl transition-all duration-300">
+                    <div className="flex items-center gap-6 p-4 bg-surface-secondary border border-border rounded-2xl transition-all duration-300">
                       <div className="flex items-center gap-4">
                         <div className="flex flex-col items-center gap-1.5">
                           <span className="text-[9px] font-black uppercase text-[#94A3B8]">Start</span>
@@ -1423,8 +1423,8 @@ export default function InboxPage() {
                       </div>
 
                       <div className="flex-1 flex flex-col justify-center gap-0.5">
-                        <span className="text-xs font-black text-[#111827]">Multi-Color Gradient</span>
-                        <p className="text-[10px] font-semibold text-[#6B7280]">Click the colored circles to custom design your own background.</p>
+                        <span className="text-xs font-black text-textPrimary">Multi-Color Gradient</span>
+                        <p className="text-[10px] font-semibold text-textSecondary">Click the colored circles to custom design your own background.</p>
                       </div>
                     </div>
                   )}
@@ -1432,7 +1432,7 @@ export default function InboxPage() {
 
                 {/* Quick Share Buttons Grid (Redesigned brand-colored card blocks) */}
                 <div className="space-y-3">
-                  <label className="text-xs font-black uppercase tracking-wider text-[#6B7280] block">Share Image Directly To</label>
+                  <label className="text-xs font-black uppercase tracking-wider text-textSecondary block">Share Image Directly To</label>
                   <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-4 gap-3">
                     {sharePlatforms.filter(p => p.name !== 'Copy Link').map((platform) => (
                       <button
@@ -1460,7 +1460,7 @@ export default function InboxPage() {
                 </div>
 
                 {/* Download and Cancel CTAs (Redesigned with animations, padding, and hover actions) */}
-                <div className="pt-4 border-t border-slate-100 flex flex-col gap-2.5">
+                <div className="pt-4 border-t border-border flex flex-col gap-2.5">
                   <motion.button 
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.98 }}
@@ -1511,7 +1511,7 @@ export default function InboxPage() {
                     whileHover={{ scale: 1.01, backgroundColor: '#F1F5F9' }}
                     whileTap={{ scale: 0.99 }}
                     onClick={() => setIsShareModalOpen(false)} 
-                    className="w-full h-11 rounded-2xl text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-slate-50 transition-colors flex items-center justify-center"
+                    className="w-full h-11 rounded-2xl text-xs font-semibold text-textSecondary hover:text-textPrimary hover:bg-surface-secondary transition-colors flex items-center justify-center"
                   >
                     Cancel
                   </motion.button>
@@ -1536,40 +1536,40 @@ export default function InboxPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-              className="relative bg-white rounded-[32px] shadow-2xl border border-slate-100 w-full max-w-[600px] overflow-hidden my-auto flex flex-col max-h-[80vh]"
+              className="relative bg-surface rounded-[32px] shadow-2xl border border-border w-full max-w-[600px] overflow-hidden my-auto flex flex-col max-h-[80vh]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
-              <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+              <div className="p-6 border-b border-border flex items-center justify-between">
                 <div>
-                  <h3 className="text-xl font-black text-[#111827] tracking-tight">Search Messages</h3>
-                  <p className="text-xs font-semibold text-[#6B7280] mt-0.5">Find questions instantly in your feed</p>
+                  <h3 className="text-xl font-black text-textPrimary tracking-tight">Search Messages</h3>
+                  <p className="text-xs font-semibold text-textSecondary mt-0.5">Find questions instantly in your feed</p>
                 </div>
                 <button 
-                  className="h-9 w-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center transition-colors shadow-sm border border-slate-100"
+                  className="h-9 w-9 rounded-full bg-surface-secondary hover:bg-slate-100 flex items-center justify-center transition-colors shadow-sm border border-border"
                   onClick={closeSearchModal}
                 >
-                  <CloseIcon className="h-4.5 w-4.5 text-[#6B7280]" />
+                  <CloseIcon className="h-4.5 w-4.5 text-textSecondary" />
                 </button>
               </div>
 
               {/* Large Input */}
-              <div className="p-6 border-b border-slate-50 bg-slate-50/30 relative">
-                <Search className="absolute left-10 top-1/2 -translate-y-1/2 h-5 w-5 text-[#6B7280]" />
+              <div className="p-6 border-b border-slate-50 bg-surface-secondary/30 relative">
+                <Search className="absolute left-10 top-1/2 -translate-y-1/2 h-5 w-5 text-textSecondary" />
                 <input
                   type="text"
                   placeholder="Type to search content..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   autoFocus
-                  className="h-14 w-full pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-[16px] font-semibold text-[#111827] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm transition-all"
+                  className="h-14 w-full pl-12 pr-4 bg-surface border border-border rounded-2xl text-[16px] font-semibold text-textPrimary placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm transition-all"
                 />
               </div>
 
               {/* Scrollable Results Pane */}
               <div className="flex-1 overflow-y-auto p-6 space-y-4 min-h-[200px]">
                 {filteredQuestions.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-center text-[#6B7280]">
+                  <div className="flex flex-col items-center justify-center py-12 text-center text-textSecondary">
                     <CloseIcon className="h-10 w-10 text-rose-300 mb-3" />
                     <p className="text-sm font-bold">No matching messages found</p>
                   </div>
@@ -1583,13 +1583,13 @@ export default function InboxPage() {
                           closeSearchModal();
                           handleShareClick(q);
                         }}
-                        className="p-5 rounded-2xl border border-slate-100 bg-white hover:border-primary/20 hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col gap-3 group text-left"
+                        className="p-5 rounded-2xl border border-border bg-surface hover:border-primary/20 hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col gap-3 group text-left"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-extrabold text-[#111827] uppercase">Message</span>
+                            <span className="text-[11px] font-extrabold text-textPrimary uppercase">Message</span>
                             <span className="h-1 w-1 bg-[#6B7280] rounded-full" />
-                            <span className="text-[10px] font-bold text-[#6B7280]">
+                            <span className="text-[10px] font-bold text-textSecondary">
                               {formatDistanceToNow(new Date(q.created_at), { addSuffix: true })}
                             </span>
                           </div>
@@ -1598,7 +1598,7 @@ export default function InboxPage() {
                             {!q.is_read && <span className="h-2 w-2 bg-primary rounded-full animate-pulse" />}
                           </div>
                         </div>
-                        <p className="text-[14px] leading-relaxed text-[#111827] font-semibold break-words">
+                        <p className="text-[14px] leading-relaxed text-textPrimary font-semibold break-words">
                           {q.message}
                         </p>
                         <div className="text-[10px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
@@ -1652,7 +1652,7 @@ export default function InboxPage() {
           
           {/* Header */}
           <div className="flex items-center gap-4 z-10">
-            <div className="h-14 w-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30 shadow-md">
+            <div className="h-14 w-14 bg-surface/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30 shadow-md">
               <Sparkles className="h-7 w-7 text-white" />
             </div>
             <div>
@@ -1672,18 +1672,18 @@ export default function InboxPage() {
             const expStoryReplyClass = getExportStoryReplyStyle(replyText, activeShareQuestion?.message?.length || 0);
             return (
               <div className="flex flex-col gap-8 items-center justify-center z-10 flex-1 w-full">
-                <div className={cn("w-[600px] bg-white rounded-[32px] shadow-[0_20px_60px_-10px_rgba(0,0,0,0.1)] border border-white/20 flex flex-col relative", expStoryMsgStyle.padding)}>
+                <div className={cn("w-[600px] bg-surface rounded-[32px] shadow-[0_20px_60px_-10px_rgba(0,0,0,0.1)] border border-white/20 flex flex-col relative", expStoryMsgStyle.padding)}>
                   <div className="flex items-center gap-3.5 mb-5">
                     <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="text-[16px] font-black text-[#111827] block">Message</span>
-                      <span className="text-[12px] font-bold text-[#6B7280]">Anonymous</span>
+                      <span className="text-[16px] font-black text-textPrimary block">Message</span>
+                      <span className="text-[12px] font-bold text-textSecondary">Anonymous</span>
                     </div>
                   </div>
 
-                  <p className={cn("font-bold leading-[1.6] text-[#111827] whitespace-pre-wrap break-words text-center py-1.5", expStoryMsgStyle.fontSize)}>
+                  <p className={cn("font-bold leading-[1.6] text-textPrimary whitespace-pre-wrap break-words text-center py-1.5", expStoryMsgStyle.fontSize)}>
                     {activeShareQuestion?.isProfileShare 
                       ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                       : activeShareQuestion?.message}
@@ -1703,7 +1703,7 @@ export default function InboxPage() {
           })()}
 
           {/* Footer details (No QR) */}
-          <div className="bg-white/15 backdrop-blur-md border border-white/20 p-4 rounded-[24px] flex items-center justify-between z-10 w-full shadow-inner">
+          <div className="bg-surface/15 backdrop-blur-md border border-white/20 p-4 rounded-[24px] flex items-center justify-between z-10 w-full shadow-inner">
             <div className="flex items-center gap-5">
               <div className="relative">
                 {profile?.avatar_url ? (
@@ -1746,7 +1746,7 @@ export default function InboxPage() {
           
           {/* Header */}
           <div className="flex items-center justify-between z-10 w-full">
-            <div className="flex items-center gap-4 bg-white/15 backdrop-blur-md border border-white/20 px-5 py-3 rounded-full shadow-sm">
+            <div className="flex items-center gap-4 bg-surface/15 backdrop-blur-md border border-white/20 px-5 py-3 rounded-full shadow-sm">
               {profile?.avatar_url ? (
                 <img 
                   src={profile.avatar_url} 
@@ -1764,7 +1764,7 @@ export default function InboxPage() {
               </div>
             </div>
 
-            <div className="bg-white/15 backdrop-blur-md border border-white/25 px-5 py-3 rounded-full flex items-center gap-2.5 shadow-sm text-white">
+            <div className="bg-surface/15 backdrop-blur-md border border-white/25 px-5 py-3 rounded-full flex items-center gap-2.5 shadow-sm text-white">
               <Sparkles className="h-6 w-6" />
               <span className="text-[16px] font-black uppercase tracking-wider">AQA</span>
             </div>
@@ -1781,8 +1781,8 @@ export default function InboxPage() {
             const expPostReplyClass = getExportPostReplyStyle(replyText, activeShareQuestion?.message?.length || 0);
             return (
               <div className="flex flex-col gap-8 items-center justify-center z-10 flex-1 my-4 w-full">
-                <div className={cn("w-[94%] bg-white rounded-[32px] shadow-lg border border-white/10 flex flex-col relative", expPostMsgStyle.padding)}>
-                  <p className={cn("font-black leading-snug text-[#111827] text-center py-0.5 break-words", expPostMsgStyle.fontSize)}>
+                <div className={cn("w-[94%] bg-surface rounded-[32px] shadow-lg border border-white/10 flex flex-col relative", expPostMsgStyle.padding)}>
+                  <p className={cn("font-black leading-snug text-textPrimary text-center py-0.5 break-words", expPostMsgStyle.fontSize)}>
                     {activeShareQuestion?.isProfileShare 
                       ? "💬 Ask me anything anonymously! Send your thoughts without leaving a name."
                       : activeShareQuestion?.message}
