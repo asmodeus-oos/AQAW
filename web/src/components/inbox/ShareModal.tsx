@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import html2canvas from 'html2canvas';
 import { cn } from '@/lib/utils';
 import { getSharePlatforms } from './SocialIcons';
+import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
 
 // Gradient presets
 export const GRADIENTS = [
@@ -88,6 +89,11 @@ export default function ShareModal({
   shareAsImage,
   copiedPlatform
 }: any) {
+  useKeyboardShortcut(
+    { key: 'Escape', preventDefault: true },
+    () => { if (isOpen) onClose(); }
+  );
+
   if (!isOpen || !activeShareQuestion) return null;
   const sharePlatforms = getSharePlatforms();
 
@@ -97,12 +103,19 @@ export default function ShareModal({
       onClick={onClose}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-        className="glass-panel aqa-card w-full max-w-[900px] overflow-hidden my-auto flex flex-col md:flex-row md:max-h-[85vh] h-auto"
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        drag="y"
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={0.2}
+        onDragEnd={(e, info) => {
+          if (info.offset.y > 100 && isOpen) {
+            onClose();
+          }
+        }}
         onClick={(e) => e.stopPropagation()}
+        className="relative bg-surface rounded-[32px] shadow-2xl border border-border w-full max-w-[900px] overflow-hidden my-auto flex flex-col md:flex-row max-h-[90vh] md:max-h-[85vh] h-auto"
       >
         <button 
           className="absolute top-5 right-5 h-9 w-9 rounded-full bg-surface-secondary hover:bg-slate-100 hidden md:flex items-center justify-center transition-colors z-20 shadow-sm border border-border"

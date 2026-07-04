@@ -9,6 +9,8 @@ import { Inbox, Settings, Search, Bell, LogOut, LifeBuoy, X, BarChart2 } from 'l
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
+import { OnboardingModal } from '@/components/onboarding/OnboardingModal';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<any>(null);
@@ -26,6 +28,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       window.dispatchEvent(new CustomEvent('open-inbox-search'));
     }
   };
+
+  useKeyboardShortcut(
+    { key: 'k', metaKey: true, preventDefault: true },
+    handleSearchClick
+  );
+
+  useKeyboardShortcut(
+    { key: 'k', ctrlKey: true, preventDefault: true },
+    handleSearchClick
+  );
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -179,6 +191,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       </header>
+
+      {/* Modals */}
+      {profile && (
+        <OnboardingModal 
+          userProfile={profile} 
+          onComplete={() => setProfile({ ...profile, has_completed_onboarding: true })} 
+        />
+      )}
 
       {/* Main Content Area */}
       <main className={cn(

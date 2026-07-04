@@ -166,7 +166,19 @@ export default function QuestionCard({
                     autoFocus
                     value={replyDraft}
                     onChange={(e) => setReplyDraft(e.target.value)}
-                    placeholder="Write your reply..."
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                        e.preventDefault();
+                        if (replyDraft.trim() && !isSubmitting) {
+                          handleReplySubmit();
+                        }
+                      }
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        cancelEditing();
+                      }
+                    }}
+                    placeholder="Write your reply... (Cmd/Ctrl + Enter to send)"
                     className="w-full bg-surface-secondary border border-border rounded-2xl p-4 pr-24 text-sm font-medium text-textPrimary placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none transition-all"
                     rows={3}
                   />
