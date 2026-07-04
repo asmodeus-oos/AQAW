@@ -33,8 +33,9 @@ interface ModerationIssue {
   message: string;
 }
 
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY");
+const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_MODEL = Deno.env.get("OPENROUTER_MODEL") ?? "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";
 
 // Category definitions with keywords
 const CATEGORIES: Record<string, string[]> = {
@@ -169,7 +170,7 @@ function getTags(message: string): string[] {
   return tags;
 }
 
-async function callGeminiAI(message: string): Promise<ModerationResponse> {
+async function callOpenRouterAI(message: string): Promise<ModerationResponse> {
   const prompt = `
     Analyze the following question for a Q&A platform.
     Question: "${message.replace(/"/g, '\\"')}"
@@ -187,30 +188,38 @@ async function callGeminiAI(message: string): Promise<ModerationResponse> {
     Return ONLY valid JSON, no markdown formatting.
   `;
 
+  if (!OPENROUTER_API_KEY) {
+    throw new Error("OPENROUTER_API_KEY is not configured");
+  }
+
   try {
-    const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+    const response = await fetch(OPENROUTER_API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+        "HTTP-Referer": Deno.env.get("NEXT_PUBLIC_APP_URL") ?? "http://localhost:3000",
+        "X-Title": "AQA Moderation",
       },
       body: JSON.stringify({
-        contents: [{
-          parts: [{ text: prompt }]
-        }]
+        model: OPENROUTER_MODEL,
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.2,
+        response_format: { type: "json_object" },
       })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Gemini API Error:", response.status, errorText);
-      throw new Error(`Gemini API returned ${response.status}`);
+      console.error("OpenRouter API Error:", response.status, errorText);
+      throw new Error(`OpenRouter API returned ${response.status}`);
     }
 
     const data = await response.json();
-    const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const resultText = data?.choices?.[0]?.message?.content;
 
     if (!resultText) {
-      throw new Error("No response from Gemini API");
+      throw new Error("No response from OpenRouter API");
     }
 
     // Clean up JSON response (remove markdown code blocks)
@@ -328,7 +337,7 @@ serve(async (req) => {
   console.log(`Moderation request: ip=${ip}, tokens=${tokenCount}, length=${message.length}`);
 
   // Perform moderation
-  const result = await callGeminiAI(message);
+  const result = await callOpenRouterAI(message);
 
   // If AI indicates unsafe, run additional checks
   if (!result.isSafe) {

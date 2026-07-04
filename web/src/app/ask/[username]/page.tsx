@@ -20,6 +20,7 @@ export default function AskPage() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isToxic, setIsToxic] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
@@ -95,11 +96,16 @@ export default function AskPage() {
     if (!res.ok) {
       const data = await res.json();
       setError(data.error || 'Failed to send question');
+      if (data.isToxic) {
+        setIsToxic(true);
+        setTimeout(() => setIsToxic(false), 600);
+      }
       setSending(false);
     } else {
       setSent(true);
       setSending(false);
       setMessage('');
+      setIsToxic(false);
       triggerConfetti();
     }
   };
@@ -199,13 +205,30 @@ export default function AskPage() {
                   exit={{ opacity: 0 }}
                 >
                   <h2 className="text-h3 mb-4 text-center">Ask me anything anonymously</h2>
+                  {error && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: -10 }} 
+                      animate={{ opacity: 1, y: 0 }} 
+                      className="mb-4 text-center text-[14px] font-medium text-danger"
+                    >
+                      {error}
+                    </motion.div>
+                  )}
                   <div className="mb-6 relative">
-                    <textarea
+                    <motion.textarea
                       placeholder="Type your message here..."
                       value={message}
-                      onChange={(e) => setMessage(e.target.value)}
+                      animate={isToxic ? { x: [-10, 10, -10, 10, -5, 5, 0] } : {}}
+                      transition={{ duration: 0.4 }}
+                      onChange={(e) => {
+                        setMessage(e.target.value);
+                        if (error) setError(null);
+                      }}
                       maxLength={500}
-                      className="aqa-input min-h-[160px] py-4 resize-none !rounded-2xl"
+                      className={cn(
+                        "aqa-input min-h-[160px] py-4 resize-none !rounded-2xl transition-colors duration-300",
+                        isToxic ? "border-danger/50 bg-danger/5 text-danger focus:border-danger focus:ring-danger/20" : ""
+                      )}
                     />
                     <div className="absolute bottom-4 right-4 text-caption font-medium">
                       <span className={message.length >= 500 ? "text-danger" : "text-textSecondary"}>{message.length}</span> / 500

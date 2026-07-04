@@ -24,7 +24,10 @@ export interface Database {
           privacy_settings: Json;
           created_at: string;
           updated_at: string;
-          last_active: string | null;
+          \n          subscription_tier?: string | null;
+          subscription_status?: string | null;
+          stripe_customer_id?: string | null;
+          custom_domain?: string | null;
         };
         Insert: {
           id: string;
@@ -41,7 +44,10 @@ export interface Database {
           privacy_settings?: Json;
           created_at?: string;
           updated_at?: string;
-          last_active?: string | null;
+          \n          subscription_tier?: string | null;
+          subscription_status?: string | null;
+          stripe_customer_id?: string | null;
+          custom_domain?: string | null;
         };
         Update: {
           id?: string;
@@ -58,7 +64,10 @@ export interface Database {
           privacy_settings?: Json;
           created_at?: string;
           updated_at?: string;
-          last_active?: string | null;
+          \n          subscription_tier?: string | null;
+          subscription_status?: string | null;
+          stripe_customer_id?: string | null;
+          custom_domain?: string | null;
         };
       };
 
@@ -69,7 +78,10 @@ export interface Database {
           sender_id: string | null;
           message: string;
           message_hash: string;
-          is_anonymous: boolean;
+          \n          sender_hash?: string | null;
+          ai_sentiment_score?: Json | null;
+          is_flagged?: boolean | null;
+          flagged_reason?: string | null;
           status: string;
           category: string;
           ai_moderation_result: Json | null;
@@ -90,7 +102,10 @@ export interface Database {
           sender_id?: string | null;
           message: string;
           message_hash: string;
-          is_anonymous?: boolean;
+          \n          sender_hash?: string | null;
+          ai_sentiment_score?: Json | null;
+          is_flagged?: boolean | null;
+          flagged_reason?: string | null;
           status?: string;
           category?: string;
           ai_moderation_result?: Json | null;
@@ -111,7 +126,10 @@ export interface Database {
           sender_id?: string | null;
           message?: string;
           message_hash?: string;
-          is_anonymous?: boolean;
+          \n          sender_hash?: string | null;
+          ai_sentiment_score?: Json | null;
+          is_flagged?: boolean | null;
+          flagged_reason?: string | null;
           status?: string;
           category?: string;
           ai_moderation_result?: Json | null;
@@ -133,7 +151,9 @@ export interface Database {
           id: string;
           question_id: string;
           reply: string;
-          reply_hash: string;
+          \n          media_url?: string | null;
+          text_overlay_coords?: Json | null;
+          background_theme_id?: string | null;
           is_pinned: boolean;
           is_draft: boolean;
           visibility: string;
@@ -148,7 +168,9 @@ export interface Database {
           id?: string;
           question_id: string;
           reply: string;
-          reply_hash: string;
+          \n          media_url?: string | null;
+          text_overlay_coords?: Json | null;
+          background_theme_id?: string | null;
           is_pinned?: boolean;
           is_draft?: boolean;
           visibility?: string;
@@ -163,7 +185,9 @@ export interface Database {
           id?: string;
           question_id?: string;
           reply?: string;
-          reply_hash?: string;
+          \n          media_url?: string | null;
+          text_overlay_coords?: Json | null;
+          background_theme_id?: string | null;
           is_pinned?: boolean;
           is_draft?: boolean;
           visibility?: string;
@@ -176,7 +200,56 @@ export interface Database {
         };
       };
 
-      analytics: {
+      
+      reports: {
+        Row: {
+          id: string;
+          question_id: string;
+          reporter_id: string;
+          reason: string;
+          status: string | null;
+          created_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          question_id: string;
+          reporter_id: string;
+          reason: string;
+          status?: string | null;
+          created_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          question_id?: string;
+          reporter_id?: string;
+          reason?: string;
+          status?: string | null;
+          created_at?: string | null;
+        };
+      };
+
+      blocks: {
+        Row: {
+          id: string;
+          blocker_id: string;
+          blocked_hash: string;
+          created_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          blocker_id: string;
+          blocked_hash: string;
+          created_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          blocker_id?: string;
+          blocked_hash?: string;
+          created_at?: string | null;
+        };
+      };
+
+analytics: {
         Row: {
           id: string;
           user_id: string;

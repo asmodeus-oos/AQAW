@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -42,9 +43,27 @@ export default function AskPage() {
     e.preventDefault();
     if (!message.trim()) return;
     setSending(true);
+    setError(null);
 
-    // Call moderation function (simulated for now, would call supabase.functions.invoke('moderate-question'))
-    // For now, directly insert as 'pending'
+    const { data: moderationData, error: moderationError } = await supabase.functions.invoke('moderate-question', {
+      body: { message }
+    });
+
+    if (moderationError) {
+      setError('Failed to review question');
+      setSending(false);
+      return;
+    }
+
+    const moderation = moderationData?.data ?? moderationData;
+    const isSafe = moderation?.isSafe !== false;
+
+    if (!isSafe) {
+      setError(moderation?.reason || 'This question was flagged and cannot be sent.');
+      setSending(false);
+      return;
+    }
+
     const { error: insertError } = await supabase
       .from('questions')
       .insert({
@@ -132,7 +151,7 @@ export default function AskPage() {
         </CardContent>
         <CardFooter className="justify-center border-t border-border bg-accent/5 p-4">
           <p className="text-xs text-secondary flex items-center gap-1">
-            Protected by AQA Gemini AI <Shield className="h-3 w-3" />
+            Protected by AQA OpenRouter AI <Shield className="h-3 w-3" />
           </p>
         </CardFooter>
       </Card>
