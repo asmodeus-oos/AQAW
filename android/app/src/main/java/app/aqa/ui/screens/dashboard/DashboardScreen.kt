@@ -74,14 +74,11 @@ fun DashboardScreen(
                 }
             }
             composable(BottomNavItem.Inbox.route) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Inbox Screen")
-                }
+                val inboxViewModel: app.aqa.viewmodel.InboxViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+                app.aqa.ui.screens.inbox.InboxScreen(viewModel = inboxViewModel)
             }
             composable(BottomNavItem.Profile.route) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Profile Screen")
-                }
+                app.aqa.ui.screens.profile.ProfileScreen(navController = mainNavController)
             }
         }
     }

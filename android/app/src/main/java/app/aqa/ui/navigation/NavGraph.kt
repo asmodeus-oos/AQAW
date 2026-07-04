@@ -30,5 +30,8 @@ fun AQANavGraph(
         composable(Screen.Main.route) {
             DashboardScreen(mainNavController = navController)
         }
+        composable(Screen.Settings.route) {
+            app.aqa.ui.screens.settings.SettingsScreen(navController = navController)
+        }
     }
 }

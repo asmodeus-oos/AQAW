@@ -264,6 +264,7 @@ export default function InboxPage() {
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'liked' | 'archived'>('all');
   const [likedMessages, setLikedMessages] = useState<Record<string, boolean>>({});
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
@@ -727,6 +728,10 @@ export default function InboxPage() {
       return matchesSearch && !!likedMessages[q.id];
     }
     return matchesSearch;
+  }).sort((a, b) => {
+    const timeA = new Date(a.created_at).getTime();
+    const timeB = new Date(b.created_at).getTime();
+    return sortOrder === 'newest' ? timeB - timeA : timeA - timeB;
   });
 
   return (
@@ -898,21 +903,32 @@ export default function InboxPage() {
                     : "text-[#6B7280] hover:text-[#111827] hover:bg-slate-50"
                 )}
               >
-                {tab === 'all' ? 'All Messages' : tab === 'unread' ? `Unread (${unreadCount})` : 'Starred'}
+                {tab === 'all' ? 'All Messages' : tab === 'unread' ? `Unread (${unreadCount})` : tab === 'liked' ? 'Starred' : 'Archived'}
               </button>
             );
           })}
         </div>
 
-        {/* Search Messages Popup Trigger */}
-        <Button
-          onClick={() => setIsSearchModalOpen(true)}
-          variant="outline"
-          className="h-11 px-5 rounded-full border-slate-200 bg-white hover:bg-slate-50 text-[#6B7280] hover:text-[#111827] flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 self-stretch sm:self-auto font-bold text-xs"
-        >
-          <Search className="h-4 w-4" />
-          Search messages...
-        </Button>
+        <div className="flex gap-2 self-stretch sm:self-auto">
+          {/* Sort Order Toggle */}
+          <Button
+            onClick={() => setSortOrder(prev => prev === 'newest' ? 'oldest' : 'newest')}
+            variant="outline"
+            className="h-11 px-5 rounded-full border-slate-200 bg-white hover:bg-slate-50 text-[#6B7280] hover:text-[#111827] flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 font-bold text-xs"
+          >
+            Sort: {sortOrder === 'newest' ? 'Newest First' : 'Oldest First'}
+          </Button>
+
+          {/* Search Messages Popup Trigger */}
+          <Button
+            onClick={() => setIsSearchModalOpen(true)}
+            variant="outline"
+            className="h-11 px-5 rounded-full border-slate-200 bg-white hover:bg-slate-50 text-[#6B7280] hover:text-[#111827] flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 font-bold text-xs"
+          >
+            <Search className="h-4 w-4" />
+            Search
+          </Button>
+        </div>
       </div>
 
       {/* 4. Received Messages Grid (Pure CSS Grid with items-start layout - no column stacking or empty margin bugs) */}

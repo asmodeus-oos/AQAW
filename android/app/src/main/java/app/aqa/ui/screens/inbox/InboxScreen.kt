@@ -19,11 +19,17 @@ import androidx.compose.ui.unit.sp
 import app.aqa.data.local.QuestionEntity
 import app.aqa.viewmodel.InboxViewModel
 
+import androidx.compose.runtime.LaunchedEffect
+
 @Composable
 fun InboxScreen(
     viewModel: InboxViewModel
 ) {
     val questions by viewModel.questions.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.refresh()
+    }
 
     Column(
         modifier = Modifier

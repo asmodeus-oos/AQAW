@@ -24,6 +24,7 @@ export default function ProfilePage() {
   const [username, setUsername] = useState('');
   const [bio, setBio] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [socialLinks, setSocialLinks] = useState({ instagram: '', twitter: '', tiktok: '', website: '' });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -43,6 +44,9 @@ export default function ProfilePage() {
         setUsername(data.username || '');
         setBio(data.bio || '');
         setAvatarUrl(data.avatar_url || '');
+        if (data.social_links) {
+          setSocialLinks(prev => ({ ...prev, ...data.social_links }));
+        }
       }
       setLoading(false);
     };
@@ -61,7 +65,8 @@ export default function ProfilePage() {
         display_name: displayName,
         username: username,
         bio: bio,
-        avatar_url: avatarUrl
+        avatar_url: avatarUrl,
+        social_links: socialLinks
       })
       .eq('id', profile.id);
 
@@ -253,6 +258,52 @@ export default function ProfilePage() {
                   placeholder="Tell the world a little bit about yourself..."
                   className="min-h-[140px]"
                 />
+              </div>
+            </div>
+
+            {/* Social Links */}
+            <div className="space-y-6 pt-6 border-t border-border">
+              <div>
+                <h3 className="text-lg font-bold text-textPrimary mb-1">Social Links</h3>
+                <p className="text-sm text-textSecondary mb-4">Connect your profiles so visitors can find you elsewhere.</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="instagram" className="text-label">Instagram</Label>
+                  <Input
+                    id="instagram"
+                    value={socialLinks.instagram}
+                    onChange={(e) => setSocialLinks({...socialLinks, instagram: e.target.value})}
+                    placeholder="instagram.com/username"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="twitter" className="text-label">Twitter / X</Label>
+                  <Input
+                    id="twitter"
+                    value={socialLinks.twitter}
+                    onChange={(e) => setSocialLinks({...socialLinks, twitter: e.target.value})}
+                    placeholder="x.com/username"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="tiktok" className="text-label">TikTok</Label>
+                  <Input
+                    id="tiktok"
+                    value={socialLinks.tiktok}
+                    onChange={(e) => setSocialLinks({...socialLinks, tiktok: e.target.value})}
+                    placeholder="tiktok.com/@username"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="website" className="text-label">Website</Label>
+                  <Input
+                    id="website"
+                    value={socialLinks.website}
+                    onChange={(e) => setSocialLinks({...socialLinks, website: e.target.value})}
+                    placeholder="https://yourwebsite.com"
+                  />
+                </div>
               </div>
             </div>
 

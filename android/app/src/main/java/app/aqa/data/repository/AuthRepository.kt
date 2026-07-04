@@ -8,12 +8,14 @@ import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
+import app.aqa.util.Config
+
 @Singleton
 class AuthRepository @Inject constructor(
     private val api: SupabaseApi,
     private val sessionManager: SessionManager
 ) {
-    private val apiKey = "YOUR_SUPABASE_ANON_KEY" // In a real app this should come from BuildConfig
+    private val apiKey = Config.SUPABASE_ANON_KEY
 
     val accessTokenFlow: Flow<String?> = sessionManager.accessTokenFlow
     

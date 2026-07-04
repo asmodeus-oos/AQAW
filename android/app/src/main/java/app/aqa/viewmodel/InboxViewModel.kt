@@ -11,21 +11,26 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+import app.aqa.data.local.SessionManager
+import kotlinx.coroutines.flow.firstOrNull
+
 @HiltViewModel
 class InboxViewModel @Inject constructor(
-    private val repository: QuestionRepository
+    private val repository: QuestionRepository,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
 
     val questions: StateFlow<List<QuestionEntity>> = repository.questions
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun refresh(apiKey: String? = null, token: String? = null) {
+    fun refresh(apiKey: String? = null, fallbackToken: String? = null) {
         viewModelScope.launch {
             try {
-                if (apiKey != null && token != null) {
-                    repository.refreshQuestions(apiKey, token)
-                } else {
-                    repository.refreshQuestions()
+                val token = sessionManager.accessTokenFlow.firstOrNull() ?: fallbackToken
+                if (token != null) {
+                    repository.refreshQuestions(
+                        token = token
+                    )
                 }
             } catch (e: Exception) {
                 // Handle error
