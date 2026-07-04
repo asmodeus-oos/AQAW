@@ -2,19 +2,20 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, MapPin, Smartphone, Eye, Zap, ArrowRight } from 'lucide-react';
+import { Sparkles, MapPin, Smartphone, Eye, Zap, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase';
-import { useToast } from '@/components/ui/use-toast';
 import Link from 'next/link';
 
 export default function ProPage() {
   const [loading, setLoading] = useState(false);
-  const { toast } = useToast();
+  const [success, setSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const supabase = createClient();
 
   const handleUpgrade = async () => {
     setLoading(true);
+    setErrorMsg('');
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not logged in');
@@ -27,18 +28,12 @@ export default function ProPage() {
 
       if (error) throw error;
 
-      toast({
-        title: 'Welcome to AQA Pro! 🚀',
-        description: 'You have successfully unlocked all premium features.',
-      });
-
-      window.location.href = '/inbox';
+      setSuccess(true);
+      setTimeout(() => {
+        window.location.href = '/inbox';
+      }, 1500);
     } catch (err: any) {
-      toast({
-        title: 'Error upgrading',
-        description: err.message,
-        variant: 'destructive',
-      });
+      setErrorMsg(err.message || 'An error occurred');
     } finally {
       setLoading(false);
     }
@@ -106,14 +101,26 @@ export default function ProPage() {
             ))}
           </div>
 
+          {errorMsg && (
+            <div className="mb-6 p-3 rounded-xl bg-red-50 text-red-600 text-sm font-semibold text-center border border-red-100">
+              {errorMsg}
+            </div>
+          )}
+
+          {success && (
+            <div className="mb-6 p-3 rounded-xl bg-green-50 text-green-600 text-sm font-semibold text-center border border-green-100 flex items-center justify-center gap-2">
+              <CheckCircle2 className="h-4 w-4" /> Unlocked Pro Successfully! Redirecting...
+            </div>
+          )}
+
           <Button 
             size="lg" 
             className="w-full h-14 rounded-2xl text-[17px] font-bold gap-2 shadow-lg hover:-translate-y-0.5 transition-all bg-gradient-to-r from-primary to-[#7C3AED] hover:opacity-90"
             onClick={handleUpgrade}
-            disabled={loading}
+            disabled={loading || success}
           >
-            {loading ? 'Upgrading...' : 'Unlock Now'}
-            {!loading && <ArrowRight className="h-5 w-5" />}
+            {loading ? 'Upgrading...' : success ? 'Unlocked!' : 'Unlock Now'}
+            {!loading && !success && <ArrowRight className="h-5 w-5" />}
           </Button>
           
           <p className="text-center text-xs font-medium text-textSecondary mt-4">
